@@ -1,246 +1,72 @@
-# WireOS - /anki folder
+# WallyOS
 
-**This is where the personality code for WireOS exists.**
+WallyOS is a personal custom firmware for an Anki/DDL **Vector** robot named Wally. It builds the `/anki` folder (the robot's personality, behaviours, animations and sounds) on top of [WireOS](https://github.com/os-vector/wire-os-victor), and brings over the playful features, animations and sounds of [Viccyware](https://github.com/The-Viccyware-Group/Viccyware), while keeping WireOS's text-to-speech voice working.
 
-For the entire OS, check out the [wire-os](https://github.com/os-vector/wire-os) repo. This repo, `wire-os-victor`, is a submodule of that, and just builds the /anki folder which goes into that OS. However, `wire-os-victor` can still be built standalone and deployed to a robot which is running a good base OTA. This is recommended for developers.
+This is a hobby project for one robot. It is not affiliated with Anki, Digital Dream Labs, the WireOS project or the Viccyware Group, and changes are not intended to be sent upstream.
 
-Most changes happen in this repo. If one wants to, for instance, add a new feature; this is where they'd do it.
+## Goals
 
-If you want to add a program to the OS, do that in [wire-os](https://github.com/os-vector/wire-os).
+- **WireOS as the base:** stable, maintained, and with a working voice, so Wally can still answer questions through [wire-pod](https://github.com/kercre123/wire-pod).
+- **Viccyware's personality:** its Cozmo-style face, eyes, reactions, games, singing, performances and behaviour tuning.
+- **Both at once:** Viccyware's sound banks dropped the event that plays Vector's voice. WallyOS merges the sound banks so that every Viccyware sound plays *and* the voice keeps working.
+- **Wally's own touches:** new original animations and small features of our own.
+- **Easy to keep current:** WallyOS's changes sit on top of WireOS as separate commits, so new WireOS releases can be rebased in.
 
-Check [vector-docs](https://os-vector.github.io/vector-docs) for more information about the source code leak, what we can do with this, and general Vector info.
+## Status
 
-## What is WireOS?
+| Phase | Contents | State |
+|---|---|---|
+| 1 | Build the WireOS base and deploy it to the robot | Done |
+| 2 | Code-only Viccyware features: no snoring at night, keepaway fixes and voice command, sleeping backpack lights, 60 fps support (off by default) | Done, running on Wally |
+| 3 | Viccyware animations, face images and sounds, merged sound banks with the WireOS voice, Wally's own animations | In progress |
+| 4 | Viccyware behaviour tuning (sleep, play and idle behaviour) | Planned |
 
-WireOS serves as a stable, up-to-date, easily-buildable base for CFW, and is a continuation of Anki's work.
+Features that turned out to be in WireOS already (volume mute, CubeDrive, the 24-hour timer) are not duplicated.
 
-Any feature added here should be somewhat objectively applicable to other CFW. Feel free to make a PR. Wire encourages PRs which add things like 3rd-party library upgrades, new behaviors which Anki might have planned to add, code documentation, and optimizations. Wire discourages PRs which significantly alter the experience, like transforming him into a (soulless) GPT box or making him into Cozmo. If you want to do something like that, make your own CFW (instructions in [vector-docs](https://os-vector.github.io/vector-docs)).
+## Branches
+
+- **`wall-e`**: the WallyOS branch. It starts at WireOS commit `ebf38c28`, the source of the official WireOS `3.0.2.36d` release, and adds WallyOS's commits on top.
+- **`main`**: WireOS's upstream history, kept for rebasing.
+
+## Requirements
+
+- A Vector with an unlocked (dev) bootloader, running the **WireOS 3.0.2.36d** base OTA. The `wall-e` branch targets robot compatibility version **209**; newer WireOS `main` targets 210 and needs a newer base OS first.
+- SSH access to the robot as root.
+- A Linux machine (x86_64 or arm64) with Docker and Git for building. The build runs as a normal user, not root.
 
 ## Building
 
-`wire-os-victor` can be built standalone on most Linux distros (arm64 or amd64) and on macOS (arm64/M-series).
-
-For Linux, the Docker method is recommended for now (especially if you have a weird or old Linux distro installed), though bare metal works nicely too.
-
-Note that if you have built in Docker before and want to build on bare metal now (or vice-versa), you should do a [clean](#cleaning) build.
-
-Click an option below for instructions.
-
-<details>
-<summary><strong>Docker: x86_64 or arm64 Linux</strong></summary>
-<br />
-
-- Prerequisites: Make sure you have `docker` and `git` installed.
-
-1. Clone the repo and `cd` into it:
-
-```
-cd ~
-git clone --recurse-submodules https://github.com/os-vector/wire-os-victor
-cd wire-os-victor
-```
-
-2. Make sure you can run Docker as a normal user. This will probably involve:
-
-```
-sudo groupadd docker
-sudo gpasswd -a $USER docker
-newgrp docker
-sudo chown root:docker /var/run/docker.sock
-sudo chmod 660 /var/run/docker.sock
-```
-
-3. Run the build script:
-```
-cd ~/wire-os-victor
+```sh
+git clone --recurse-submodules -b wall-e https://github.com/bornaradusin/WallyOS
+cd WallyOS
 ./build/build-v.sh
 ```
 
-</details>
+The first build downloads the toolchain and dependencies into the repository folder and takes 20 to 30 minutes. Later builds take a few minutes.
 
-<details>
-<summary><strong>Bare Metal: x86_64 or arm64 Linux</strong></summary>
-<br \>
+To start from scratch, delete `_build/` and `generated/`.
 
-- Prerequisites:
-  - glibc 2.35 or above - this means anything Debian Bookworm-era and newer will work.
-  - The following packages need to be installed: `git wget curl openssl ninja g++ gcc pkg-config ccache`
-```
-# Arch Linux:
-sudo pacman -S git wget curl openssl ninja gcc pkgconf ccache
-# Ubuntu/Debian:
-sudo apt-get update && sudo apt-get install -y git wget curl openssl ninja-build gcc g++ pkg-config ccache
-# Fedora
-sudo dnf install -y git wget curl openssl ninja-build gcc gcc-c++ pkgconf-pkg-config ccache
-```
+## Deploying to the robot
 
-1. Clone the repo and `cd` into it:
+1. Put the robot's IP address in `robot_ip.txt` and its SSH private key in `robot_sshkey` in the repository root. Both files are ignored by Git; never commit them.
+2. Run:
 
-```
-cd ~
-git clone --recurse-submodules https://github.com/os-vector/wire-os-victor
-cd wire-os-victor
-```
-
-2. Source `setenv.sh`:
-```
-source setenv.sh
-```
-
-3. (OPTIONAL) Run this so you don't have to perform step 2 every time:
-```
-echo "source \"$(pwd)/setenv.sh\"" >> $HOME/.bashrc
-```
-
-4. Build:
-```
-vbuild
-```
-
-</details>
-
-<details>
-
-<summary><strong>macOS (M-series only)</strong></summary>
-<br />
-
-- Prereqs: Make sure you have [brew](https://brew.sh/) installed.
-  -  Then: `brew install ccache gcc ninja pkg-config upx wget`
-
-1. Clone the repo and cd into it:
-
-```
-cd ~
-git clone --recurse-submodules https://github.com/os-vector/wire-os-victor
-cd victor
-```
-
-2. Run the build script:
-```
-cd ~/wire-os-victor
-./build/build-v.sh
-```
-
-</details>
-
-## Deploying
-
-1. Install WireOS on your robot.
-2. Get your robot's IP through CCIS:
-  - 1. Place your robot on the charger
-  - 2. Double click the button
-  - 3. Lift the lift up then down
-  - 4. Write down the IP address somewhere
-  - 5. Lift the lift up then down again to exit CCIS
-3. One of the following:
-
-<details>
-<summary><strong>(Docker: x86_64 or arm64 Linux) or (macOS M-series)</strong></summary>
-<br \>
-
-- Run:
-
-```
+```sh
 ./build/deploy-v.sh
 ```
-</details>
 
-<details>
-<summary><strong>Bare Metal: x86_64 or arm64 Linux</strong></summary>
-<br \>
+This copies the new `/anki` folder to the robot over SSH and restarts its services. It does not touch the robot's base OS, boot partitions or identity partition.
 
-- Run:
+The 60 fps face is built in but disabled. To enable it, create `/data/data/using-60-fps` on the robot and restart its services; delete the file to go back to 30 fps.
 
-```
-vdeploy
-```
-</details>
+## Credits
 
-## Simulator
+- **Anki** and **Digital Dream Labs** created Vector and its original software.
+- **[WireOS](https://github.com/os-vector/wire-os-victor)** by Kerigan Creighton (kercre123) and contributors: the base of this project.
+- **[Viccyware](https://github.com/The-Viccyware-Group/Viccyware)** by the Viccyware Group (Switch-modder, lrdsnow, thommomc and contributors): the features, animations and sounds brought over. Cherry-picked commits keep their original authors.
+- **[wire-pod](https://github.com/kercre123/wire-pod)**: the voice server Wally talks to.
+- **[wwiser](https://github.com/bnnm/wwiser)** by bnnm: used to inspect Wwise sound banks while merging them.
 
-`wire-os-victor` can be run in WeBots. A mostly fully-featured Vector experience without needing a real robot to deploy to.
+## License
 
-This only works with a relatively beefy x86_64 Linux machine.
-
-To do this: 
-
-1. Follow the prereq instructions in "Bare Metal: x86_64 or arm64 Linux" in the above section
-
-2. Install qemu-static-arm and libasound2-dev, make sure systemd-binfmt is set up to handle ARM programs
-
-```
-# Arch:
-sudo pacman -S qemu-user-static qemu-user-static-binfmt alsa-lib opus
-sudo systemctl enable --now systemd-binfmt.service
-# if already enabled
-sudo systemctl restart systemd-binfmt.service
-
-# Debian / Ubuntu:
-sudo apt install qemu-user-static qemu-user-binfmt libasound2-dev libopus-dev
-sudo systemctl restart systemd-binfmt.service
-
-# Fedora
-sudo dnf install qemu-user-static qemu-user-binfmt alsa-lib opus
-sudo systemctl restart systemd-binfmt.service
-```
-
-3. Run:
-
-```
-./sim.sh
-```
-
-That will eventually open up `mprocs`, a program for managing multiple processes. Press `q` in that terminal window to exit, and click "Close without saving" in WeBots if asked.
-
-## Cozmo
-
-You can run the victor processes on your computer and use Cozmo as the vessel.
-
-If you have a beefy x86_64 Linux machine with a Wi-Fi card, go for it!
-
-Follow the simulator instructions, but instead of `./sim.sh`, run:
-
-```
-./sim.sh -cozmo
-```
-
-Make sure you're connected to the internet while the script is running, as it downloads dependencies.
-
-If you have more than one network adapter, you can have one connected to the internet and one connected to Cozmo at the same time throughout the whole process.
-
-If you only have one, you can just run the script while connected to the internet, and it will tell you when you should change your network over to Cozmo. Also note that if you have run it once, you don't need the internet to run it a second time.
-
-## Cleaning
-
-99% of the time, if you're working on a behavior or something, you don't need to clean any build directories. The CMakeLists are correctly setup to properly rebuild the code which needs to be rebuilt upon a file change.
-
-If you do want to clean anyway:
-
-<details>
-<summary><strong>(Docker: x86_64 or arm64 Linux) or (macOS M-series)</strong></summary>
-<br \>
-
-- Run:
-
-```
-./build/clean.sh
-```
-</details>
-
-<details>
-<summary><strong>Bare Metal: x86_64 or arm64 Linux</strong></summary>
-<br \>
-
-- Run:
-
-```
-vclean
-```
-</details>
-
-## VSCode Code Completion
-
-- After you build for the first time, two files will be generated and placed in the root of the source directory:
-  - `compile_commands.json`
-  - `.clangd`
-- If you install the [`clangd`](https://marketplace.visualstudio.com/items?itemName=llvm-vs-code-extensions.vscode-clangd) extension for VSCode then relaunch VSCode after a build, it will index the code and you will have speedy code completion, error underlining+explanations, function descriptions, and such for the entire codebase.
+See [LICENSE](LICENSE) and [LICENSE-README](LICENSE-README), which apply as in WireOS. Third-party components keep their own licenses.

@@ -53,40 +53,53 @@ SOUNDS = {
     "Play__Wally_Sfx__Peekaboo_Pop": lambda: voice([(0.02, 880, 1000, .2, .9), (0.13, 1000, 1350, .9, 0)], harm=(1, .3), seed=11),
 }
 
-# --- second set (moods, exploring, with you) ---
-def notes(seq, harm=(1, .3, .12), crush=2, seed=21):
-    segs = []
-    for f, d in seq:
-        segs += [(0.012, f * .97, f, 0, .7), (d, f, f * 1.01, .7, .45), (0.02, f, f, .45, 0)] if f else gap(d)
-    return voice(segs, harm=harm, crush=crush, seed=seed)
+# --- second set: remixed from Vector's own sounds (cut, re-pitched, recombined), mostly WireOS-only ones ---
+import wally_voice as _wv
+VDIR = None          # merged sound folder, set by build()
+_S = "Play__Robot_Vic_Sfx__"
+def _src(name, which, semis, where):
+    ev = name if name.startswith("Play__") else _S + name
+    x = _wv.voice(where, ev, which)
+    return _wv.pitch(x, semis) if semis else x
+def W(name, which=0, semis=0.0): return _src(name, which, semis, _wv.WIREOS)   # WireOS's own sound packs
+def M(name, which=0, semis=0.0): return _src(name, which, semis, VDIR)         # merged packs on the robot
+def cut(x, a=0.0, b=None, fade=0.012):
+    x = x[int(a * SR):int(b * SR) if b else len(x)]
+    f = min(int(fade * SR), len(x) // 2)
+    for i in range(f):
+        x[i] *= i / f; x[-1 - i] *= i / f
+    return x
+def amp(x, g): return [s * g for s in x]
+def join(*parts, gap=0.04):
+    out = []
+    for p in parts:
+        if isinstance(p, (int, float)): out += [0.0] * int(p * SR)
+        else: out += list(p) + [0.0] * int(gap * SR)
+    return out
 
 SOUNDS.update({
-    # happy tune: bouncy rising blips
-    "Play__Wally_Sfx__Happy_Tune": lambda: notes([(660, .09), (0, .03), (830, .09), (0, .03), (990, .09), (0, .05), (880, .08), (0, .03), (1320, .2)]),
-    # grumble: low buzzy wobble ending in a short "hmph"
-    "Play__Wally_Sfx__Grumble_Hmph": lambda: voice([(0.5, 210, 180, .3, .45), (0.06, 0, 0, 0, 0), (0.05, 520, 560, .2, .8), (0.13, 560, 300, .8, 0)],
-                                                   harm=(1, .7, .5, .3), vib=(14, .05), crush=5, seed=23),
-    # lonely "hel-lo?": soft falling then questioning rise
-    "Play__Wally_Sfx__Lonely_Hello": lambda: voice([(0.18, 620, 560, .1, .45), (0.06, 0, 0, 0, 0), (0.34, 470, 690, .4, 0)],
-                                                   harm=(1, .2, .06), vib=(6, .02), breath=.05, seed=25),
-    # proud ta-da
-    "Play__Wally_Sfx__Proud_Tada": lambda: notes([(784, .07), (0, .04), (1047, .32)], harm=(1, .45, .25, .1), seed=27),
-    # sniff-sniff: little breathy bursts
-    "Play__Wally_Sfx__Sniff": lambda: voice([(0.07, 0, 0, 0, .6), (0.05, 0, 0, .6, 0), (0.06, 0, 0, 0, 0),
-                                              (0.07, 0, 0, 0, .7), (0.06, 0, 0, .7, 0), (0.05, 0, 0, 0, 0), (0.1, 0, 0, .5, 0)],
-                                             breath=1.0, seed=29),
-    # startled squeak
-    "Play__Wally_Sfx__Startle_Squeak": lambda: voice([(0.03, 900, 1900, .3, .9), (0.12, 1900, 1500, .9, 0)], harm=(1, .25), seed=31),
-    # dreamy hum: soft, slow warble
-    "Play__Wally_Sfx__Dreamy_Hum": lambda: voice([(0.3, 330, 392, 0, .3), (0.5, 392, 349, .3, .3), (0.6, 349, 294, .3, 0)],
-                                                 harm=(1, .1), vib=(4.5, .025), breath=.04, seed=33),
-    # patrol "be-boop"
-    "Play__Wally_Sfx__Patrol_Beep": lambda: notes([(988, .07), (0, .05), (740, .14)], harm=(1, .5, .3, .2), crush=3, seed=35),
-    # shy giggle: three tiny falling blips
-    "Play__Wally_Sfx__Shy_Giggle": lambda: notes([(1250, .05), (0, .04), (1120, .05), (0, .04), (1000, .07)], harm=(1, .2), seed=37),
-    # pick-me chirps: excited rising chirps
-    "Play__Wally_Sfx__PickMe_Chirps": lambda: voice([(0.09, 700, 1150, .2, .8), (0.05, 0, 0, 0, 0), (0.09, 780, 1300, .2, .8),
-                                                     (0.05, 0, 0, 0, 0), (0.14, 860, 1500, .2, 0)], harm=(1, .3, .1), crush=2, seed=39),
+    # happy tune: his happy mood sounds sung up a melody
+    "Play__Wally_Sfx__Happy_Tune": lambda: join(cut(W("Tread_Happy", 0, 0), 0, .24), cut(W("Tread_Happy", 1, 4), 0, .24),
+                                                cut(W("Tread_Happy", 2, 7), 0, .24), .04, cut(W("Tread_Happy_Long", 0, 5), 0, .75), gap=.03),
+    # grumble + hmph: long angry mood sound, then a short angry one
+    "Play__Wally_Sfx__Grumble_Hmph": lambda: join(cut(W("Tread_Angry_Long", 0, -3), 0, .7), .06, cut(W("Tread_Angry", 1, 0), 0, .28)),
+    # lonely "hel-lo?": his hello greeting, softer, then a sad mood sound
+    "Play__Wally_Sfx__Lonely_Hello": lambda: join(amp(cut(W("Emote_Greeting_Hello", 0, -1)), .85), .1, amp(cut(W("Tread_Sad", 0, 0), 0, .5), .7)),
+    # proud ta-da: concentrate-success ding, then a long happy mood sound
+    "Play__Wally_Sfx__Proud_Tada": lambda: join(cut(W("Concentrate_Success", 0, 0)), cut(W("Tread_Happy_Long", 1, 3), 0, .8), gap=.02),
+    # sniff-sniff: three quick pieces of his breath, a little higher
+    "Play__Wally_Sfx__Sniff": lambda: join(*(cut(M("Play__Robot_Vo__Shared_Inhale_Breath_Medium", k, 4), .05, .17, .01) for k in range(3)), gap=.07),
+    # startled squeak: surprised mood sound, a bit higher
+    "Play__Wally_Sfx__Startle_Squeak": lambda: cut(W("Tread_Surprised", 0, 3), 0, .38),
+    # dreamy hum: his "love" feedback emote, a little lower
+    "Play__Wally_Sfx__Dreamy_Hum": lambda: amp(cut(W("Emote_Feedback_Love", 0, -2), 0, None, .1), .85),
+    # patrol be-boop: binary-eyes digit blip, high then low
+    "Play__Wally_Sfx__Patrol_Beep": lambda: join(cut(W("Binary_Eyes_Digit", 0, 3)), cut(W("Binary_Eyes_Digit", 0, -3)), gap=.05),
+    # shy giggle: little happy mood bits, up high
+    "Play__Wally_Sfx__Shy_Giggle": lambda: join(cut(W("Tread_Happy", 3, 6), 0, .15), cut(W("Tread_Happy", 4, 5), 0, .15),
+                                                cut(W("Tread_Happy", 5, 4), 0, .18), gap=.03),
+    # pick-me chirps: curious mood sound three times, rising
+    "Play__Wally_Sfx__PickMe_Chirps": lambda: join(*(cut(W("Tread_Curious", k, s), 0, .22) for k, s in enumerate((0, 3, 6))), gap=.05),
 })
 
 def pcm16(samples, peak=0.7):
@@ -102,6 +115,8 @@ def wem(data):
 
 # ---------- bank ----------
 def build(sound_dir, preview=None):
+    global VDIR
+    VDIR = sound_dir
     tb = dict(chunks(open(os.path.join(sound_dir, TEMPLATE_BANK), "rb").read()))
     objs = dict(hirc_parse(tb[b"HIRC"]))
     s_tpl = objs[TEMPLATE_SOUND]

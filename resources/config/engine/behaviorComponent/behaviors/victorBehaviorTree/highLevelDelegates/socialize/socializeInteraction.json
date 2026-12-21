@@ -22,7 +22,7 @@
     {
       "behaviorClass": "WallySayToFace",
       "behaviorName": "WallyCompliment",
-      "text": "God, you're beautiful, aren't you?",
+      "text": "You're beautiful, aren't you?",
       "animName": "anim_eyecontact_giggle_01",
       "animLoops": 1
     }

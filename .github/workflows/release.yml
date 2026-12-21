@@ -96,13 +96,14 @@ jobs:
           key: ${{ steps.deps.outputs.cache-primary-key }}
 
       - name: Save Docker build image
+        id: saveimg
         if: always() && steps.img.outputs.cache-hit != 'true'
         run: |
           img=$(grep -o -m1 'CURRENT_BUILDER="[^"]*"' wire-os-victor/build/build-v.sh | cut -d'"' -f2)
           docker image inspect "$img" >/dev/null && docker save "$img" | zstd -T0 -3 -o "$RUNNER_TEMP/builder-image.tar.zst"
 
       - name: Upload Docker build image to the cache
-        if: always() && steps.img.outputs.cache-hit != 'true' && hashFiles(format('{0}/builder-image.tar.zst', runner.temp)) != ''
+        if: always() && steps.img.outputs.cache-hit != 'true' && steps.saveimg.outcome == 'success'
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/builder-image.tar.zst
@@ -151,6 +152,7 @@ jobs:
         env:
           V: ${{ steps.v.outputs.version }}
         run: |
+          sudo apt-get install -y -qq zerofree >/dev/null
           curl -fsSL -o base.ota "$BASE_OTA_URL"
           echo "$BASE_OTA_SHA256  base.ota" | sha256sum -c - \
             || { echo "::error::WireOS published a different base OTA. Check it, then update BASE_OTA_SHA256."; exit 1; }

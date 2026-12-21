@@ -98,6 +98,8 @@ try:
         run("sync")
     finally:
         run("umount", mnt)
+    # blank the free space (WireOS's deleted /anki is still in it) so the image compresses well
+    run("zerofree", img)
     new_problems = fsck_problems(img) - base_problems
     if new_problems: sys.exit("file system problems WallyOS added: %s" % sorted(new_problems))
     print("file system check: nothing new compared with the WireOS image")

@@ -221,6 +221,9 @@ void BehaviorReactToRobotShaken::UpdateCurrentReactionLevel()
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 BehaviorReactToRobotShaken::ReactionLevel BehaviorReactToRobotShaken::GetReactionLevelFromMagnitude() const
 {
+  if ( _iVars.shakeReactions.empty() ) {
+    return 0;
+  }
   const size_t maxIndex = ( _iVars.shakeReactions.size() - 1 );
 
   // user our instantaneous magnitude to determine the shake level
@@ -281,17 +284,26 @@ void BehaviorReactToRobotShaken::LoadReactionAnimations( const Json::Value& conf
 {
   const std::string& debugString = "BehaviorReactToRobotShaken.LoadReactionAnimations";
 
+  // WallyOS: the snow-globe set (Nov-Feb) only when this config has it; Viccyware's ReactToRobotShakenSnowGlobe
+  // has only the plain keys, and asking it for the snow-globe ones left it with no reactions (crash when shaken)
+  const bool snow = ShouldUseSnowglobe();
+  const auto pick = [&config, snow]( const char* snowKey, const char* plainKey ) {
+    return ( snow && config.isMember( snowKey ) ) ? snowKey : plainKey;
+  };
+
   // Do we want to render these animations in the eye hue, or use the rgb from the animations themselves
-  _iVars.renderInEyeHue = config.get( ShouldUseSnowglobe() ? kKey_RenderInEyeHueSnowglobe : kKey_RenderInEyeHue, true ).asBool();
+  _iVars.renderInEyeHue = config.get( pick( kKey_RenderInEyeHueSnowglobe, kKey_RenderInEyeHue ), true ).asBool();
 
   // load our get-in animation
-  ASSERT_NAMED_EVENT( config.isMember( ShouldUseSnowglobe() ? kKey_AnimGetIn : kKey_AnimGetIn ), debugString.c_str(), "must specify get-in animation (%s)", ShouldUseSnowglobe() ? kKey_AnimGetIn : kKey_AnimGetIn );
-  const std::string& getInAnimString = JsonTools::ParseString( config, ShouldUseSnowglobe() ? kKey_AnimGetInSnowGlobe : kKey_AnimGetIn, debugString );
+  const char* getInKey = pick( kKey_AnimGetInSnowGlobe, kKey_AnimGetIn );
+  ASSERT_NAMED_EVENT( config.isMember( getInKey ), debugString.c_str(), "must specify get-in animation (%s)", getInKey );
+  const std::string& getInAnimString = JsonTools::ParseString( config, getInKey, debugString );
   _iVars.getInAnimation = AnimationTriggerFromString( getInAnimString );
 
   // load all of our reaction animations
-  ASSERT_NAMED_EVENT( config.isMember( ShouldUseSnowglobe() ? kKey_AnimationsSnowGlobe : kKey_Animations ), debugString.c_str(), "missing required field (%s)", ShouldUseSnowglobe() ? kKey_AnimationsSnowGlobe : kKey_Animations );
-  for ( const auto& reactionConfig : config[ShouldUseSnowglobe() ? kKey_AnimationsSnowGlobe : kKey_Animations] )
+  const char* animsKey = pick( kKey_AnimationsSnowGlobe, kKey_Animations );
+  ASSERT_NAMED_EVENT( config.isMember( animsKey ), debugString.c_str(), "missing required field (%s)", animsKey );
+  for ( const auto& reactionConfig : config[animsKey] )
   {
     _iVars.shakeReactions.emplace_back( reactionConfig );
   }
@@ -314,7 +326,11 @@ AnimationTrigger BehaviorReactToRobotShaken::GetReactionAnimation( EReactionAnim
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - -- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 AnimationTrigger BehaviorReactToRobotShaken::GetReactionAnimation( ReactionLevel level, EReactionAnimation type ) const
 {
-  return _iVars.shakeReactions[level].animations[static_cast<uint8_t>(type)];
+  if ( _iVars.shakeReactions.empty() ) {
+    return AnimationTrigger::InvalidAnimTrigger;
+  }
+  const size_t index = std::min( static_cast<size_t>(level), _iVars.shakeReactions.size() - 1 );
+  return _iVars.shakeReactions[index].animations[static_cast<uint8_t>(type)];
 }
 
 } // namespace Vector

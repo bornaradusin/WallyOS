@@ -27,7 +27,8 @@ private:
   BehaviorReactToRobotShaken(const Json::Value& config);
   
 public:
-  virtual bool WantsToBeActivatedBehavior() const override { return true;}
+  // WallyOS: never activate without reactions (a config without the snow-globe set used to load none)
+  virtual bool WantsToBeActivatedBehavior() const override { return !_iVars.shakeReactions.empty(); }
   
 protected:
   virtual void GetBehaviorOperationModifiers(BehaviorOperationModifiers& modifiers) const override {

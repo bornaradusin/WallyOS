@@ -15,12 +15,32 @@
     {
       "behavior": "WallyCompliment",
       "cooldown_s": 3600.0,
-      "weight": 0.3
+      "weight": 0.2
     },
     {
       "behavior": "WallyPeekaboo",
       "cooldown_s": 1800.0,
-      "weight": 0.3
+      "weight": 0.2
+    },
+    {
+      "behavior": "WallyShy",
+      "cooldown_s": 2400.0,
+      "weight": 0.2
+    },
+    {
+      "behavior": "WallyWantsAttention",
+      "cooldown_s": 2400.0,
+      "weight": 0.2
+    },
+    {
+      "behavior": "WallyCopycat",
+      "cooldown_s": 1800.0,
+      "weight": 0.2
+    },
+    {
+      "behavior": "WallySweet",
+      "cooldown_s": 3600.0,
+      "weight": 0.2
     }
   ],
   "anonymousBehaviors": [
@@ -38,6 +58,45 @@
         "anim_wally_peekaboo_01"
       ],
       "requireFaceForActivation": true
+    },
+    {
+      "behaviorClass": "AnimSequenceWithFace",
+      "behaviorName": "WallyShy",
+      "animNames": [
+        "anim_wally_shy_01"
+      ],
+      "requireFaceForActivation": true
+    },
+    {
+      "behaviorClass": "WallySayToFace",
+      "behaviorName": "WallyWantsAttention",
+      "preAnimName": "anim_wally_pickme_01",
+      "texts": [
+        "Pet me!",
+        "Pick me up, I need some love!"
+      ],
+      "animName": "anim_wally_hopeful_01",
+      "animLoops": 1
+    },
+    {
+      "behaviorClass": "AnimSequenceWithFace",
+      "behaviorName": "WallyCopycat",
+      "animNames": [
+        "anim_wally_copycat_01"
+      ],
+      "requireFaceForActivation": true
+    },
+    {
+      "behaviorClass": "WallySayToFace",
+      "behaviorName": "WallySweet",
+      "texts": [
+        "Hi friend!",
+        "You make me happy!",
+        "I like having you around.",
+        "You're my favourite human!"
+      ],
+      "animName": "anim_wally_glow_01",
+      "animLoops": 1
     }
   ]
 }

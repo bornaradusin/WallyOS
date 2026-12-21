@@ -53,6 +53,42 @@ SOUNDS = {
     "Play__Wally_Sfx__Peekaboo_Pop": lambda: voice([(0.02, 880, 1000, .2, .9), (0.13, 1000, 1350, .9, 0)], harm=(1, .3), seed=11),
 }
 
+# --- second set (moods, exploring, with you) ---
+def notes(seq, harm=(1, .3, .12), crush=2, seed=21):
+    segs = []
+    for f, d in seq:
+        segs += [(0.012, f * .97, f, 0, .7), (d, f, f * 1.01, .7, .45), (0.02, f, f, .45, 0)] if f else gap(d)
+    return voice(segs, harm=harm, crush=crush, seed=seed)
+
+SOUNDS.update({
+    # happy tune: bouncy rising blips
+    "Play__Wally_Sfx__Happy_Tune": lambda: notes([(660, .09), (0, .03), (830, .09), (0, .03), (990, .09), (0, .05), (880, .08), (0, .03), (1320, .2)]),
+    # grumble: low buzzy wobble ending in a short "hmph"
+    "Play__Wally_Sfx__Grumble_Hmph": lambda: voice([(0.5, 210, 180, .3, .45), (0.06, 0, 0, 0, 0), (0.05, 520, 560, .2, .8), (0.13, 560, 300, .8, 0)],
+                                                   harm=(1, .7, .5, .3), vib=(14, .05), crush=5, seed=23),
+    # lonely "hel-lo?": soft falling then questioning rise
+    "Play__Wally_Sfx__Lonely_Hello": lambda: voice([(0.18, 620, 560, .1, .45), (0.06, 0, 0, 0, 0), (0.34, 470, 690, .4, 0)],
+                                                   harm=(1, .2, .06), vib=(6, .02), breath=.05, seed=25),
+    # proud ta-da
+    "Play__Wally_Sfx__Proud_Tada": lambda: notes([(784, .07), (0, .04), (1047, .32)], harm=(1, .45, .25, .1), seed=27),
+    # sniff-sniff: little breathy bursts
+    "Play__Wally_Sfx__Sniff": lambda: voice([(0.07, 0, 0, 0, .6), (0.05, 0, 0, .6, 0), (0.06, 0, 0, 0, 0),
+                                              (0.07, 0, 0, 0, .7), (0.06, 0, 0, .7, 0), (0.05, 0, 0, 0, 0), (0.1, 0, 0, .5, 0)],
+                                             breath=1.0, seed=29),
+    # startled squeak
+    "Play__Wally_Sfx__Startle_Squeak": lambda: voice([(0.03, 900, 1900, .3, .9), (0.12, 1900, 1500, .9, 0)], harm=(1, .25), seed=31),
+    # dreamy hum: soft, slow warble
+    "Play__Wally_Sfx__Dreamy_Hum": lambda: voice([(0.3, 330, 392, 0, .3), (0.5, 392, 349, .3, .3), (0.6, 349, 294, .3, 0)],
+                                                 harm=(1, .1), vib=(4.5, .025), breath=.04, seed=33),
+    # patrol "be-boop"
+    "Play__Wally_Sfx__Patrol_Beep": lambda: notes([(988, .07), (0, .05), (740, .14)], harm=(1, .5, .3, .2), crush=3, seed=35),
+    # shy giggle: three tiny falling blips
+    "Play__Wally_Sfx__Shy_Giggle": lambda: notes([(1250, .05), (0, .04), (1120, .05), (0, .04), (1000, .07)], harm=(1, .2), seed=37),
+    # pick-me chirps: excited rising chirps
+    "Play__Wally_Sfx__PickMe_Chirps": lambda: voice([(0.09, 700, 1150, .2, .8), (0.05, 0, 0, 0, 0), (0.09, 780, 1300, .2, .8),
+                                                     (0.05, 0, 0, 0, 0), (0.14, 860, 1500, .2, 0)], harm=(1, .3, .1), crush=2, seed=39),
+})
+
 def pcm16(samples, peak=0.7):
     m = max(1e-9, max(abs(s) for s in samples))
     return b"".join(struct.pack("<h", int(32767 * peak * s / m)) for s in samples)

@@ -13,12 +13,15 @@
 #include "engine/actions/trackFaceAction.h"
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/behaviorExternalInterface.h"
 #include "coretech/common/engine/jsonTools.h"
+#include "util/random/randomGenerator.h"
 
 namespace Anki {
 namespace Vector {
 
 namespace {
   const char* kTextKey      = "text";
+  const char* kTextsKey     = "texts";
+  const char* kPreAnimKey   = "preAnimName";
   const char* kAnimNameKey  = "animName";
   const char* kAnimLoopsKey = "animLoops";
 }
@@ -27,14 +30,20 @@ BehaviorWallySayToFace::BehaviorWallySayToFace(const Json::Value& config)
 : ICozmoBehavior(config)
 {
   const std::string debugName = "BehaviorWallySayToFace.Constructor";
-  _iConfig.text      = JsonTools::ParseString(config, kTextKey, debugName);
+  if( config.isMember(kTextsKey) ) {
+    for( const auto& t : config[kTextsKey] ) { _iConfig.texts.push_back(t.asString()); }
+  } else {
+    _iConfig.texts.push_back(JsonTools::ParseString(config, kTextKey, debugName));
+  }
+  ANKI_VERIFY(!_iConfig.texts.empty(), "BehaviorWallySayToFace.Constructor.NoText", "needs text or texts");
+  _iConfig.preAnimName = config.get(kPreAnimKey, "").asString();
   _iConfig.animName  = JsonTools::ParseString(config, kAnimNameKey, debugName);
   _iConfig.animLoops = config.get(kAnimLoopsKey, 1).asUInt();
 }
 
 void BehaviorWallySayToFace::GetBehaviorJsonKeys(std::set<const char*>& expectedKeys) const
 {
-  const char* list[] = { kTextKey, kAnimNameKey, kAnimLoopsKey };
+  const char* list[] = { kTextKey, kTextsKey, kPreAnimKey, kAnimNameKey, kAnimLoopsKey };
   expectedKeys.insert(std::begin(list), std::end(list));
 }
 
@@ -63,12 +72,22 @@ void BehaviorWallySayToFace::OnBehaviorActivated()
     return;
   }
   // look at them first; say the line even if the turn fails
-  DelegateIfInControl(new TurnTowardsFaceAction(_dVars.face), [this]() { SayLine(); });
+  DelegateIfInControl(new TurnTowardsFaceAction(_dVars.face), [this]() { PlayPreAnim(); });
+}
+
+void BehaviorWallySayToFace::PlayPreAnim()
+{
+  if( _iConfig.preAnimName.empty() ) {
+    SayLine();
+    return;
+  }
+  DelegateIfInControl(new PlayAnimationAction(_iConfig.preAnimName), [this]() { SayLine(); });
 }
 
 void BehaviorWallySayToFace::SayLine()
 {
-  DelegateIfInControl(new SayTextAction(_iConfig.text), [this]() { PlayWhileTracking(); });
+  const auto& line = _iConfig.texts[ GetRNG().RandInt( (int)_iConfig.texts.size() ) ];
+  DelegateIfInControl(new SayTextAction(line), [this]() { PlayWhileTracking(); });
 }
 
 void BehaviorWallySayToFace::PlayWhileTracking()

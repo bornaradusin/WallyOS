@@ -13,16 +13,9 @@
       "cooldown_s": 300.0
     },
     {
-      "behavior": "WallyTidyUp",
-      "cooldown_s": 1200.0
-    },
-    {
-      "behavior": "WallyTreasureHunt",
-      "cooldown_s": 1800.0
-    },
-    {
-      "behavior": "WallyCuriousPeek",
-      "cooldown_s": 900.0
+      "behavior": "WallyExploreExtras",
+      "cooldown_s": 420.0,
+      "cooldown_random_factor": 0.5
     },
     {
       "behavior": "ExploringInternal",
@@ -44,24 +37,162 @@
       }
     },
     {
-      "behaviorClass": "AnimSequence",
-      "behaviorName": "WallyTidyUp",
-      "animNames": [
-        "anim_wally_tidy_01"
-      ]
-    },
-    {
-      "behaviorClass": "AnimSequence",
-      "behaviorName": "WallyTreasureHunt",
-      "animNames": [
-        "anim_wally_treasure_01"
-      ]
-    },
-    {
-      "behaviorClass": "AnimSequence",
-      "behaviorName": "WallyCuriousPeek",
-      "animNames": [
-        "anim_wally_peek_01"
+      "behaviorName": "WallyExploreExtras",
+      "behaviorClass": "DispatcherRandom",
+      "behaviors": [
+        {
+          "behavior": "WallyTidyUp",
+          "weight": 1.0,
+          "cooldown_s": 1200.0
+        },
+        {
+          "behavior": "WallyTreasureHunt",
+          "weight": 1.0,
+          "cooldown_s": 1800.0
+        },
+        {
+          "behavior": "WallyCuriousPeek",
+          "weight": 1.0,
+          "cooldown_s": 900.0
+        },
+        {
+          "behavior": "WallySniff",
+          "weight": 1.0,
+          "cooldown_s": 1800.0
+        },
+        {
+          "behavior": "WallyStartled",
+          "weight": 1.0,
+          "cooldown_s": 1800.0
+        },
+        {
+          "behavior": "WallyDaydream",
+          "weight": 1.0,
+          "cooldown_s": 1800.0
+        },
+        {
+          "behavior": "WallyPatrol",
+          "weight": 1.0,
+          "cooldown_s": 1800.0
+        },
+        {
+          "behavior": "WallyHappyWiggle",
+          "weight": 2.0,
+          "cooldown_s": 2700.0
+        },
+        {
+          "behavior": "WallyGrumpy",
+          "weight": 2.0,
+          "cooldown_s": 2700.0
+        },
+        {
+          "behavior": "WallyLonely",
+          "weight": 2.0,
+          "cooldown_s": 2700.0
+        },
+        {
+          "behavior": "WallyProud",
+          "weight": 2.0,
+          "cooldown_s": 2700.0
+        }
+      ],
+      "anonymousBehaviors": [
+        {
+          "behaviorClass": "AnimSequence",
+          "behaviorName": "WallyTidyUp",
+          "animNames": [
+            "anim_wally_tidy_01"
+          ]
+        },
+        {
+          "behaviorClass": "AnimSequence",
+          "behaviorName": "WallyTreasureHunt",
+          "animNames": [
+            "anim_wally_treasure_01"
+          ]
+        },
+        {
+          "behaviorClass": "AnimSequence",
+          "behaviorName": "WallyCuriousPeek",
+          "animNames": [
+            "anim_wally_peek_01"
+          ]
+        },
+        {
+          "behaviorClass": "AnimSequence",
+          "behaviorName": "WallySniff",
+          "animNames": [
+            "anim_wally_sniff_01"
+          ]
+        },
+        {
+          "behaviorClass": "AnimSequence",
+          "behaviorName": "WallyStartled",
+          "animNames": [
+            "anim_wally_startled_01"
+          ]
+        },
+        {
+          "behaviorClass": "AnimSequence",
+          "behaviorName": "WallyDaydream",
+          "animNames": [
+            "anim_wally_daydream_01"
+          ]
+        },
+        {
+          "behaviorClass": "AnimSequence",
+          "behaviorName": "WallyPatrol",
+          "animNames": [
+            "anim_wally_patrol_01"
+          ]
+        },
+        {
+          "behaviorClass": "AnimSequence",
+          "behaviorName": "WallyHappyWiggle",
+          "animNames": [
+            "anim_wally_happy_wiggle_01"
+          ],
+          "wantsToBeActivatedCondition": {
+            "conditionType": "Emotion",
+            "emotion": "Happy",
+            "min": 0.5
+          }
+        },
+        {
+          "behaviorClass": "AnimSequence",
+          "behaviorName": "WallyGrumpy",
+          "animNames": [
+            "anim_wally_grumpy_01"
+          ],
+          "wantsToBeActivatedCondition": {
+            "conditionType": "SimpleMood",
+            "mood": "Frustrated"
+          }
+        },
+        {
+          "behaviorClass": "AnimSequence",
+          "behaviorName": "WallyLonely",
+          "animNames": [
+            "anim_wally_lonely_01"
+          ],
+          "wantsToBeActivatedCondition": {
+            "conditionType": "Emotion",
+            "emotion": "Social",
+            "max": -0.3
+          }
+        },
+        {
+          "behaviorClass": "AnimSequence",
+          "behaviorName": "WallyProud",
+          "animNames": [
+            "anim_wally_proud_01"
+          ],
+          "wantsToBeActivatedCondition": {
+            "conditionType": "Emotion",
+            "emotion": "Confident",
+            "min": 0.5
+          }
+        }
       ]
     }
   ]

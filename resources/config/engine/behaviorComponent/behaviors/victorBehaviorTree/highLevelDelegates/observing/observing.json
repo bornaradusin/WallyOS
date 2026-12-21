@@ -73,6 +73,26 @@
               "behavior": "WallyStretchYawn",
               "weight": 1.0,
               "cooldown_s": 2400.0
+            },
+            {
+              "behavior": "WallyHappyWiggle",
+              "weight": 2.0,
+              "cooldown_s": 2700.0
+            },
+            {
+              "behavior": "WallyGrumpy",
+              "weight": 2.0,
+              "cooldown_s": 2700.0
+            },
+            {
+              "behavior": "WallyLonely",
+              "weight": 2.0,
+              "cooldown_s": 2700.0
+            },
+            {
+              "behavior": "WallyProud",
+              "weight": 2.0,
+              "cooldown_s": 2700.0
             }
           ],
           "anonymousBehaviors": [
@@ -89,6 +109,53 @@
               "animNames": [
                 "anim_wally_yawn_01"
               ]
+            },
+            {
+              "behaviorClass": "AnimSequence",
+              "behaviorName": "WallyHappyWiggle",
+              "animNames": [
+                "anim_wally_happy_wiggle_01"
+              ],
+              "wantsToBeActivatedCondition": {
+                "conditionType": "Emotion",
+                "emotion": "Happy",
+                "min": 0.5
+              }
+            },
+            {
+              "behaviorClass": "AnimSequence",
+              "behaviorName": "WallyGrumpy",
+              "animNames": [
+                "anim_wally_grumpy_01"
+              ],
+              "wantsToBeActivatedCondition": {
+                "conditionType": "SimpleMood",
+                "mood": "Frustrated"
+              }
+            },
+            {
+              "behaviorClass": "AnimSequence",
+              "behaviorName": "WallyLonely",
+              "animNames": [
+                "anim_wally_lonely_01"
+              ],
+              "wantsToBeActivatedCondition": {
+                "conditionType": "Emotion",
+                "emotion": "Social",
+                "max": -0.3
+              }
+            },
+            {
+              "behaviorClass": "AnimSequence",
+              "behaviorName": "WallyProud",
+              "animNames": [
+                "anim_wally_proud_01"
+              ],
+              "wantsToBeActivatedCondition": {
+                "conditionType": "Emotion",
+                "emotion": "Confident",
+                "min": 0.5
+              }
             }
           ]
         }

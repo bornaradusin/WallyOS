@@ -37,7 +37,7 @@
   },
   "master_volume" :
   {
-    "defaultValue" : 4,
+    "defaultValue" : 3,
     "updateCloudOnChange" : false
   },
   "temp_is_fahrenheit" :

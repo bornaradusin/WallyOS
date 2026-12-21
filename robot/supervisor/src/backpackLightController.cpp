@@ -17,7 +17,6 @@
 #include "anki/cozmo/robot/logging.h"
 #include "anki/cozmo/robot/hal.h"
 #include "anki/cozmo/robot/ledController.h"
-#include "engine/components/lightsConfig.h"
 
 #include <string.h>
 #include <sys/stat.h>
@@ -111,28 +110,7 @@ namespace BackpackLightController {
     const u16 kTimeDiff_ms = 1000;
     for(u8 i = 0; i < (u8)LEDId::NUM_BACKPACK_LEDS; i++)
     {
-      u32 color;
-      if (_wireoslights()) {
-        if(i == 0) {
-          color = 0x80ff0000; // red for back led
-        } else if(i == 1) {
-          color = 0x8000ff00; // green for middle led
-        } else if(i == 2) {
-          color = 0x800000ff; // blue for top led
-        } else {
-          color = 0x80808000; // fallback color
-        }
-      } else {
-        if(i == 0) {
-          color = 0xff07b5f5;
-        } else if(i == 1) {
-          color = 0xff07b5f5;
-        } else if(i == 2) {
-          color = 0xff07b5f5;
-        } else {
-          color = 0x80808000; // fallback color
-        }
-      }
+      const u32 color = 0xffcc00ff; // Wally yellow (RRGGBBAA)
 
       _ledParams[(int)BackpackLightLayer::BPL_USER].lights[i] = {
         .onColor = color,

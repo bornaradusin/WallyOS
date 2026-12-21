@@ -49,7 +49,7 @@ WireOS voice keeps working.
 Ready-made downloads are coming to [Releases](https://github.com/bornaradusin/WallyOS/releases). Until then, build it yourself:
 
 ```sh
-git clone --recurse-submodules -b wall-e https://github.com/bornaradusin/WallyOS
+git clone --recurse-submodules https://github.com/bornaradusin/WallyOS
 cd WallyOS
 ./build/build-v.sh
 ```
@@ -60,11 +60,10 @@ To put it on the robot, put its IP address in `robot_ip.txt` and its SSH key in 
 Git, never commit them), run `./build/deploy-v.sh`, then reboot the robot. This replaces only the `/anki` folder;
 it doesn't touch the base OS, boot partitions or the robot's identity.
 
-## Branches
+## Source
 
-- **`wall-e`**: WallyOS. It starts at WireOS commit `ebf38c28`, the source of the official WireOS `3.0.2.36d` release,
-  with WallyOS's commits on top.
-- **`main`**: WireOS's upstream history, kept for updating.
+Everything is on `main`. It starts at WireOS commit `ebf38c28`, the source of the official WireOS `3.0.2.36d`
+release, with WallyOS's commits on top. WireOS updates are taken from [WireOS](https://github.com/os-vector/wire-os-victor) directly.
 
 ## Credits
 

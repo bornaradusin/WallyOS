@@ -1,0 +1,91 @@
+name: Release
+
+# Builds WallyOS and packs it into an OTA on top of the WireOS 3.0.2.36d base, as a draft release.
+# Publishing the draft (by hand) runs robot-update-files.yml, which robots use to update themselves.
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: 'Version number after 3.0.2. (leave empty for the next one)'
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      WALLYOS_ROOT: ${{ github.workspace }}
+      BASE_OTA_URL: http://ota.pvic.xyz/vic/latest/dev.ota
+      BASE_OTA_SHA256: e57bf7bdbeade888f1e6272ecc33ce99ee0152fd042c7f33222416dc2f2029b3   # WireOS 3.0.2.36d
+      WIREOS_COMMIT: a6e4c3a88da42a08085b084791444f736164b62d                              # for ota/ota_test.pass
+    steps:
+      - name: Make room
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+
+      - uses: actions/checkout@v4
+        with:
+          path: wire-os-victor
+          submodules: recursive
+
+      - name: Version
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CODE: ${{ inputs.version_code }}
+        run: |
+          if [ -z "$CODE" ]; then
+            last=$(gh release list -R "$GITHUB_REPOSITORY" --limit 200 --json tagName -q '.[].tagName' \
+                   | sed -n 's/^v3\.0\.2\.\([0-9]*\)d$/\1/p' | sort -n | tail -1)
+            CODE=$(( ${last:-100} + 1 ))
+          fi
+          echo "version=3.0.2.${CODE}d" >> "$GITHUB_OUTPUT"
+          echo "WallyOS 3.0.2.${CODE}d"
+
+      - name: Build
+        working-directory: wire-os-victor
+        run: |
+          export USER=$(id -un)
+          script -qec ./build/build-v.sh /dev/null
+          test -x _build/vicos/Release/bin/vic-engine
+
+      - name: Sounds and animations
+        working-directory: wire-os-victor
+        run: |
+          sh wallyos/prepare_inputs.sh
+          sh wallyos/overlay_assets.sh
+          find _build/vicos/Release/data/assets/cozmo_resources -type d -empty -delete
+
+      - name: Stage /anki
+        working-directory: wire-os-victor
+        run: sudo ./project/victor/scripts/install.sh _build/vicos/Release "$RUNNER_TEMP/dist"
+
+      - name: Pack the OTA
+        env:
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          curl -fsSL -o base.ota "$BASE_OTA_URL"
+          echo "$BASE_OTA_SHA256  base.ota" | sha256sum -c - \
+            || { echo "::error::WireOS published a different base OTA. Check it, then update BASE_OTA_SHA256."; exit 1; }
+          curl -fsSL -o ota.pass "https://raw.githubusercontent.com/os-vector/wire-os/$WIREOS_COMMIT/ota/ota_test.pass"
+          sudo python3 wire-os-victor/wallyos/ci/repack_ota.py base.ota "$RUNNER_TEMP/dist/anki" "$V" "wallyos-$V.ota" ota.pass
+          sudo chown "$(id -u):$(id -g)" "wallyos-$V.ota"
+          sha256sum "wallyos-$V.ota" > SHA256SUMS
+          rm -f base.ota ota.pass
+
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          sed "s/@VERSION@/$V/g; s|@REPO@|$GITHUB_REPOSITORY|g" wire-os-victor/wallyos/ci/release-notes.md > notes.md
+          gh release create "v$V" "wallyos-$V.ota" SHA256SUMS -R "$GITHUB_REPOSITORY" --draft \
+            --target "$GITHUB_SHA" --title "WallyOS $V" --notes-file notes.md

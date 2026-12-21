@@ -45,7 +45,7 @@ std::unordered_map<uint16_t, std::string> kFaultImageMap = {
 };
 
 static const char* kSupportURL        = "error.vicw.xyz";
-static const char* kVectorWillRestart = "Cozmo will restart";
+static const char* kVectorWillRestart = "Wally will restart";
 
 static constexpr float kHeadScale = 0.7f;
 static constexpr int   kHeadThick = 1;
@@ -69,7 +69,7 @@ static int DrawHeading(Vision::ImageRGB& img, int baselineY)
 static void DrawMultiline(uint16_t code, std::string txt, bool willRestart)
 {
   if (willRestart) {
-    txt = txt + " Cozmo will restart.";
+    txt = txt + " Wally will restart.";
   } else {
     if (code == 801 || code == 980 || code == 981 || code == 990) {
       txt = txt + " Robot reboot recommended.";

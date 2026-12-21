@@ -65,11 +65,10 @@
 #include <sys/reboot.h>
 #endif
 
-// CHANGE THIS TO BE YOUR PROJECT'S STUFF
-const std::string OSProject = "Viccyware";
-const std::string OSVerName = "Beta 7";
-const std::string Creator = "Built by the Viccyware Team";
-const std::string CreatorWebsite = "vicw.froggitti.net";
+const std::string OSProject = "WallyOS";
+const std::string OSVerName = "1.0";
+const std::string Creator = "Based on WireOS+Viccyware";
+const std::string CreatorWebsite = "bornaradusin/WallyOS";
 
 // Log options
 #define LOG_CHANNEL    "FaceInfoScreenManager"
@@ -226,7 +225,7 @@ void FaceInfoScreenManager::Init(Anim::AnimContext* context, Anim::AnimationStre
   ADD_SCREEN_WITH_TEXT(UserDataSubmenu, UserDataSubmenu, {"DATA OPTIONS"});
   ADD_SCREEN_WITH_TEXT(ClearUserData, Main, {"CLEAR OUT SOUL?"});
   ADD_SCREEN_WITH_TEXT(ClearUserDataFail, Main, {"UNABLE TO CLEAR SOUL"});
-  ADD_SCREEN_WITH_TEXT(Rebooting, Rebooting, {IsXray() ? "Cozmo will remember..." : "Cozmo will remember that..."});
+  ADD_SCREEN_WITH_TEXT(Rebooting, Rebooting, {IsXray() ? "Wally will remember..." : "Wally will remember that..."});
   ADD_SCREEN_WITH_TEXT(SelfTest, Main, {"START SELF TEST?"});
   ADD_SCREEN(SelfTestRunning, SelfTestRunning)
   ADD_SCREEN(Network, SensorInfo);

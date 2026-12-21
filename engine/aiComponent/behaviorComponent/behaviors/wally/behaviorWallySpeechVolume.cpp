@@ -86,11 +86,12 @@ void BehaviorWallySpeechVolume::OnBehaviorActivated()
     if( intentData != nullptr ) {
       const std::string& req = intentData->intent.Get_wally_speech_volume().volume_level;
       const int asked = std::atoi(req.c_str());
-      if( asked >= kMinLevel && asked <= kMaxLevel ) {
+      const bool digits = !req.empty() && req.find_first_not_of("0123456789") == std::string::npos;
+      if( digits && asked >= 0 && asked <= kMaxLevel ) {   // 0 = muted (wire-pod Mute)
         newLevel = asked;
         SaveLevel(newLevel);
       } else {
-        LOG_WARNING("BehaviorWallySpeechVolume.BadLevel", "ignoring speech volume '%s' (1-10)", req.c_str());
+        LOG_WARNING("BehaviorWallySpeechVolume.BadLevel", "ignoring speech volume '%s' (0-10)", req.c_str());
       }
     }
     LOG_INFO("BehaviorWallySpeechVolume.Level", "speech volume %d -> %d (set)", level, newLevel);

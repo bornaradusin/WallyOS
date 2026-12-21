@@ -78,7 +78,10 @@ namespace {
         level = saved * 2;
       }
     }
-    level = (level < 1) ? 1 : ((level > 10) ? 10 : level);
+    if (level <= 0) {
+      return 0.0f;   // muted from wire-pod: he still moves his face, without sound
+    }
+    level = (level > 10) ? 10 : level;
     return kSpeechGains[level - 1];
   }
 

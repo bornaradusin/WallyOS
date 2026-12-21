@@ -1,6 +1,7 @@
 {
   "behaviorID": "WallyVoiceCommands",
   "behaviorClass": "DispatcherStrictPriority",
+  "linkScope": true,
   "behaviors": [
     "WallySing",
     "WallyRollDice",
@@ -13,7 +14,8 @@
     "WallyPlayDead",
     "WallyBeatbox",
     "WallyTalkLouder",
-    "WallyTalkQuieter"
+    "WallyTalkQuieter",
+    "WallySetSpeechVolume"
   ],
   "anonymousBehaviors": [
     {
@@ -510,6 +512,12 @@
       "step": -1,
       "text": "Is this better?",
       "limitText": "This is my quietest voice."
+    },
+    {
+      "behaviorClass": "WallySpeechVolume",
+      "behaviorName": "WallySetSpeechVolume",
+      "respondToUserIntents": [{"type": "wally_speech_volume"}],
+      "setLevelFromIntent": true
     }
   ]
 }

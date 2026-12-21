@@ -207,6 +207,7 @@ union dupes_allowed UserIntent
   UserIntent_Void             wally_staring_contest,
   UserIntent_Void             wally_talk_louder,
   UserIntent_Void             wally_talk_quieter,
+  UserIntent_Volume           wally_speech_volume,
 
   // used for validation to know when the above "normal intents" end
   UserIntent_Void               test_SEPARATOR,

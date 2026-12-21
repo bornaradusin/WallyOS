@@ -50,10 +50,10 @@ WK += [(t + 150, L(**SQ), Rr(**SQ), [0, 0, 0, 1, 1], -4, 50),
        (t + 300, L(**WIDE), Rr(**WIDE), [0, 0, -4, 1.06, 1.06], 14, 88),       # throw!
        (t + 600, L(**WIDE), Rr(**WIDE), [0, 0, -4, 1.06, 1.06], 14, 32),
        (2400, L(**WIDE), Rr(**WIDE), [0, 0, 0, 1.04, 1.04], 12, 32)]
-anim("anim_wally_dice_roll_01", WK, [ws(250, "Dice_Rattle"), sprite(t + 350, "wally_dice_roll", "Clear")]
+anim("anim_wally_dice_roll_01", WK, [ws(250, "Dice_Rattle"), sprite(t + 350, "wally_die_roll", "Clear")]
      + audio([(t + 300, ["Lift_High_Up_Micro_Surprised", "Chirp"])])[0])
 for n in range(1, 7):
-    held("anim_wally_dice_%d" % n, "wally_dice_%d" % n)
+    held("anim_wally_dice_%d" % n, "wally_die_%d" % n)
 
 # --- flip a coin: flicks it up with his lift, follows it up and down with his head
 WK = [(0, L(), Rr(), F0, 0, 32), (300, L(**SQ), Rr(**SQ), [0, 0, 4, 1, 1], -4, 45),

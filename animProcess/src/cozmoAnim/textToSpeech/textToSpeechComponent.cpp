@@ -56,21 +56,29 @@ namespace {
   // Enable write to /tmp/tts.pcm?
   CONSOLE_VAR(bool, kWriteTTSFile, "TextToSpeech", false);
 
-  // WallyOS: his speech has its own volume on top of the master volume. Level 1-5, written by the engine
-  // ("talk louder" / "talk quieter", BehaviorWallySpeechVolume); without the file he talks at level 4,
-  // a bit louder than his other sounds.
-  const char* kSpeechVolumePath = "/data/data/com.anki.victor/persistent/wally/speech_volume";
-  constexpr int kDefaultSpeechVolume = 4;
-  constexpr float kSpeechGains[] = { 0.45f, 0.7f, 1.0f, 1.45f, 2.0f };
+  // WallyOS: his speech has its own volume on top of the master volume. Level 1-10 in kSpeechLevelPath, written
+  // by the engine (BehaviorWallySpeechVolume: "talk louder" / "talk quieter", or the app intent
+  // intent_wally_speech_volume). Without it he talks at level 8, a bit louder than his other sounds.
+  // 1.1.0 test builds saved 1-5 in kOldSpeechVolumePath: that counts double.
+  const char* kSpeechLevelPath     = "/data/data/com.anki.victor/persistent/wally/speech_level";
+  const char* kOldSpeechVolumePath = "/data/data/com.anki.victor/persistent/wally/speech_volume";
+  constexpr int kDefaultSpeechLevel = 8;
+  constexpr float kSpeechGains[] = { 0.3f, 0.45f, 0.57f, 0.7f, 0.85f, 1.0f, 1.2f, 1.45f, 1.7f, 2.0f };
 
   float ReadSpeechGain()
   {
-    int level = kDefaultSpeechVolume;
-    std::ifstream in(kSpeechVolumePath);
+    int level = kDefaultSpeechLevel;
     int saved = 0;
+    std::ifstream in(kSpeechLevelPath);
     if (in >> saved) {
-      level = (saved < 1) ? 1 : ((saved > 5) ? 5 : saved);
+      level = saved;
+    } else {
+      std::ifstream old(kOldSpeechVolumePath);
+      if (old >> saved) {
+        level = saved * 2;
+      }
     }
+    level = (level < 1) ? 1 : ((level > 10) ? 10 : level);
     return kSpeechGains[level - 1];
   }
 

@@ -99,6 +99,14 @@ try:
         edit("/etc/os-version-code", lambda s: code + "\n")
         if wallyos_version:
             with open(os.path.join(mnt, "etc/wallyos-version"), "w") as f: f.write(wallyos_version + "\n")
+        # system name: WallyOS instead of the base image's msm-perf (ID stays, in case something reads it)
+        osr = os.path.join(mnt, "etc/os-release")
+        if os.path.islink(osr):
+            l = os.readlink(osr); osr = os.path.join(mnt, l.lstrip("/")) if l.startswith("/") else os.path.join(mnt, "etc", l)
+        if os.path.exists(osr):
+            pretty = "WallyOS " + (wallyos_version or version)
+            lines = [x for x in open(osr).read().splitlines() if not x.startswith(("NAME=", "PRETTY_NAME="))]
+            open(osr, "w").write("\n".join(['NAME="WallyOS"', 'PRETTY_NAME="%s"' % pretty] + lines) + "\n")
         bp = open(os.path.join(mnt, "build.prop")).read()
         assert "ro.anki.version=" + version + "\n" in bp, "version not set in build.prop"
         run("sync")

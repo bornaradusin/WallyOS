@@ -406,6 +406,14 @@
     {
       "cloud_intent": "intent_wally_talkquieter",
       "user_intent": "wally_talk_quieter"
+    },
+    {
+      "user_intent": "wally_speech_volume",
+      "cloud_intent": "intent_wally_speechvolume",
+      "app_intent": "intent_wally_speech_volume",
+      "app_substitutions": {
+        "param": "volume_level"
+      }
     }
   ],
 

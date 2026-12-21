@@ -14,6 +14,7 @@
 *
 */
 
+#include <fstream>
 #include "cozmoAnim/alexa/alexa.h"
 #include "cozmoAnim/animContext.h"
 #include "cozmoAnim/animProcessMessages.h"
@@ -67,7 +68,7 @@
 
 const std::string OSProject = "WallyOS";
 const std::string OSVerName = "1.0";
-const std::string Creator = "Based on WireOS+Viccyware";
+const std::string Creator = "WallyOS";
 const std::string CreatorWebsite = "bornaradusin/WallyOS";
 
 // Log options
@@ -1489,7 +1490,15 @@ void FaceInfoScreenManager::DrawBuildInfo() {
   const std::string osVerName = "BUILD: " + OSVerName;
   const std::string osVer = "VER: " + osstate->GetOSBuildVersion();
   const std::string sha = "SHA: " + osstate->GetBuildSha();
-  const std::string creator = Creator;
+  // WallyOS version (/etc/wallyos-version, written when the OTA is packed), e.g. "WallyOS 1.1.0"
+  std::string creator = Creator;
+  {
+    std::ifstream f("/etc/wallyos-version");
+    std::string v;
+    if (f && std::getline(f, v) && !v.empty() && v.size() <= 12) {
+      creator += " " + v;
+    }
+  }
   const std::string creatorWebsite = CreatorWebsite;
   DrawTextOnScreen({osProject, branch, osVerName, osVer, sha, creator, creatorWebsite});
 }

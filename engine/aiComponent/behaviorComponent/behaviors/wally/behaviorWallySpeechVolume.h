@@ -33,6 +33,7 @@ protected:
 
 private:
   struct InstanceConfig {
+    bool setLevelFromIntent = false; // set the level from the wally_speech_volume intent, say nothing
     int step = 1;               // +1 louder, -1 quieter
     std::string text;           // said at the new volume
     std::string limitText;      // said when it can't go any further

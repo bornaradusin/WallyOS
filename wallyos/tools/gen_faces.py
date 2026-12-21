@@ -170,11 +170,11 @@ def write_seq(outdir, name, frames):
     return frames
 
 def build(outdir):
-    seqs = {'wally_dice_roll': dice_roll(), 'wally_coin_spin': coin_spin(),
+    seqs = {'wally_die_roll': dice_roll(), 'wally_coin_spin': coin_spin(),
             'wally_coin_heads': [coin_face('H', 'HEADS')], 'wally_coin_tails': [coin_face('T', 'TAILS')],
             'wally_x_eyes': [x_eyes()] * 90}       # 3 s, then his eyes come back
     for n in range(1, 7):
-        seqs['wally_dice_%d' % n] = [die(n)]
+        seqs['wally_die_%d' % n] = [die(n)]
     for k in ('rock', 'paper', 'scissors'):
         seqs['wally_rps_' + k] = [rps(k)]
     for k, w in ANSWERS.items():
@@ -188,6 +188,6 @@ def build(outdir):
 if __name__ == '__main__':
     s = build(sys.argv[1])
     if len(sys.argv) > 2:
-        pick = ['wally_dice_4', 'wally_coin_heads', 'wally_coin_tails', 'wally_rps_rock', 'wally_rps_paper',
+        pick = ['wally_die_4', 'wally_coin_heads', 'wally_coin_tails', 'wally_rps_rock', 'wally_rps_paper',
                 'wally_rps_scissors', 'wally_8ball_likely', 'wally_8ball_yes', 'wally_8ball_later', 'wally_x_eyes']
         png([s[p][-1] for p in pick], sys.argv[2], 1)

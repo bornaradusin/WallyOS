@@ -506,6 +506,16 @@ void BehaviorReactToVoiceCommand::BehaviorUpdate()
     return;
   }
 
+  // WallyOS: a new wake word (or button press) while we're only reacting to the last one (thinking, or the
+  // "I don't know" response) means listen again: stop here so the pending trigger word activates us afresh
+  if( ( ( _dVars.state == EState::Thinking ) || ( _dVars.state == EState::IntentReceived ) ) &&
+      GetBehaviorComp<UserIntentComponent>().IsTriggerWordPending() ) {
+    LOG_INFO( "BehaviorReactToVoiceCommand.NewTriggerWordWhileResponding",
+              "New wake word while responding to the last one, listening again" );
+    CancelSelf();
+    return;
+  }
+
   DEV_ASSERT( ( GetStreamingDuration() >= ( MicData::kStreamingTimeout_ms / 1000.0 ) ),
               "BehaviorReactToVoiceCommand: Behavior streaming timeout is less than mic streaming timeout" );
 

@@ -1,12 +1,9 @@
 {
-  "behaviorID" : "ObservingOnCharger",
-  "behaviorClass" : "DispatcherStrictPriorityWithCooldown",
-
+  "behaviorID": "ObservingOnCharger",
+  "behaviorClass": "DispatcherStrictPriorityWithCooldown",
   "interruptActiveBehavior": true,
   "linkScope": true,
-
   "associatedActiveFeature": "ObservingOnCharger",
-  
   "behaviors": [
     {
       "behavior": "WiggleBackOntoChargerFromPlatform",
@@ -22,22 +19,43 @@
       "cooldown_s": 0.0
     },
     {
+      "behavior": "WallySolarRecharge",
+      "cooldown_s": 2400.0
+    },
+    {
       "behavior": "ObservingOnChargerIdle",
       "cooldown_s": 0.0
     }
   ],
-
-  "anonymousBehaviors" : [
+  "anonymousBehaviors": [
     {
       "behaviorClass": "DispatcherPassThrough",
       "behaviorName": "ReactToMotionOnCharger",
-
       "wantsToBeActivatedCondition": {
         "conditionType": "OnCharger"
       },
-
       "delegateID": "ReactToMotion"
+    },
+    {
+      "behaviorClass": "AnimSequence",
+      "behaviorName": "WallySolarRecharge",
+      "wantsToBeActivatedCondition": {
+        "conditionType": "Compound",
+        "and": [
+          {
+            "conditionType": "OnCharger"
+          },
+          {
+            "conditionType": "Compound",
+            "not": {
+              "conditionType": "IsNightTime"
+            }
+          }
+        ]
+      },
+      "animNames": [
+        "anim_wally_solar_01"
+      ]
     }
   ]
 }
-

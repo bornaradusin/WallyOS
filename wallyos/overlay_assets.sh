@@ -47,6 +47,8 @@ if [ -d "$STAGE" ]; then
   python3 "$T/add_to_manifest.py" "$STAGE/assets/anim_manifest.json" "$R"/wallyos/animations/*.json
   # Wally's boot screen (solar charge panel), drawn by the generator
   python3 "$T/gen_boot.py" "$STAGE/config/engine/animations/boot_anim.raw"
+  # image sequence shown by anim_wally_solar_01 (the boot screen panel)
+  python3 "$T/gen_boot.py" seq "$STAGE/config/sprites/spriteSequences" wally_solar_charge 0 110
   echo "WallyOS assets staged in $STAGE"
 else
   echo "no staging folder at $STAGE (build first); merged sets left in $WORK"

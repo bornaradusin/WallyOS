@@ -1,7 +1,7 @@
 """WallyOS boot screen: solar-charge control panel.
 Writes boot_anim.raw (184x96, RGB565 little-endian, 33 ms/frame, loops while loading)
 and a preview PNG.  Format from animProcess/src/bootAnim/bootAnim.cpp."""
-import math, struct, sys, zlib
+import os, math, struct, sys, zlib
 
 W, H, N = 184, 96, 120          # 120 frames = 4 s loop
 YEL = (255, 200, 0)
@@ -127,7 +127,22 @@ def png(frames, path, z=2):
     open(path, 'wb').write(b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', w, H * z, 8, 2, 0, 0, 0))
                            + ch(b'IDAT', zlib.compress(raw)) + ch(b'IEND', b''))
 
+def png1(fr, path):
+    raw = b''.join(b'\x00' + b''.join(bytes(px) for px in row) for row in fr.p)
+    ch = lambda t, b: struct.pack('>I', len(b)) + t + b + struct.pack('>I', zlib.crc32(t + b))
+    open(path, 'wb').write(b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', W, H, 8, 2, 0, 0, 0))
+                           + ch(b'IDAT', zlib.compress(raw)) + ch(b'IEND', b''))
+
+def seq(outdir, name, start, end):
+    # frames as a sprite sequence (name_00.png ...) for animations that show the panel on the face
+    os.makedirs(os.path.join(outdir, name), exist_ok=True)
+    for i, f in enumerate(range(start, end)):
+        png1(draw(f), os.path.join(outdir, name, '%s_%03d.png' % (name, i)))
+    print(name, end - start, 'frames')
+
 if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1] == 'seq':
+        seq(sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5])); sys.exit()
     out = sys.argv[1] if len(sys.argv) > 1 else 'boot_anim.raw'
     frames = [draw(f) for f in range(N)]
     open(out, 'wb').write(b''.join(to565(fr) for fr in frames))

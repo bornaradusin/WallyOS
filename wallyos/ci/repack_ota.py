@@ -96,6 +96,11 @@ try:
              .replace("ro.build.version.incremental=" + old.rstrip("d").split(".")[-1] + "\n",
                       "ro.build.version.incremental=" + code + "\n"))
         edit("/etc/os-version", lambda s: version + "\n")
+        # compat version of the /anki now inside (WireOS's newer toolchain is 210, the 3.0.2.36d base says 209;
+        # /anki carries its own libc++, so the base runs it). Only deploy scripts read this file.
+        compat = os.path.join(A, "etc/victor-compat-version")
+        if os.path.exists(compat):
+            shutil.copyfile(compat, os.path.join(mnt, "etc/victor-compat-version"))
         edit("/etc/os-version-code", lambda s: code + "\n")
         if wallyos_version:
             with open(os.path.join(mnt, "etc/wallyos-version"), "w") as f: f.write(wallyos_version + "\n")

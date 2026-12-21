@@ -15,7 +15,8 @@
     "WallyBeatbox",
     "WallyTalkLouder",
     "WallyTalkQuieter",
-    "WallySetSpeechVolume"
+    "WallySetSpeechVolume",
+    "WallySetFps60"
   ],
   "anonymousBehaviors": [
     {
@@ -518,6 +519,11 @@
       "behaviorName": "WallySetSpeechVolume",
       "respondToUserIntents": [{"type": "wally_speech_volume"}],
       "setLevelFromIntent": true
+    },
+    {
+      "behaviorClass": "WallyFps60",
+      "behaviorName": "WallySetFps60",
+      "respondToUserIntents": [{"type": "wally_fps60"}]
     }
   ]
 }

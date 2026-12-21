@@ -414,6 +414,14 @@
       "app_substitutions": {
         "param": "volume_level"
       }
+    },
+    {
+      "user_intent": "wally_fps60",
+      "cloud_intent": "intent_wally_fps60",
+      "app_intent": "intent_wally_fps60",
+      "app_substitutions": {
+        "param": "on_off"
+      }
     }
   ],
 

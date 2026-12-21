@@ -23,7 +23,9 @@ jobs:
     env:
       WALLYOS_ROOT: ${{ github.workspace }}
       BASE_OTA_URL: http://ota.pvic.xyz/vic/latest/dev.ota
-      BASE_OTA_SHA256: e57bf7bdbeade888f1e6272ecc33ce99ee0152fd042c7f33222416dc2f2029b3   # WireOS 3.0.2.36d
+      # WireOS 3.0.2.36d, still WireOS's newest OTA. WallyOS since 1.2.0 is built with WireOS's newer toolchain
+      # (compat 210): its /anki brings its own libc++, so it runs on this base; repack_ota.py sets the compat file.
+      BASE_OTA_SHA256: e57bf7bdbeade888f1e6272ecc33ce99ee0152fd042c7f33222416dc2f2029b3
       WIREOS_COMMIT: a6e4c3a88da42a08085b084791444f736164b62d                              # for ota/ota_test.pass
     steps:
       - name: Make room
@@ -70,7 +72,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: wire-os-victor/anki-deps
-          key: anki-deps-${{ hashFiles('wire-os-victor/build/build-v.sh', 'wire-os-victor/project/victor/scripts/fetch-build-deps*.sh', 'wire-os-victor/project/buildScripts/dependencies.py', 'wire-os-victor/DEPS') }}
+          key: anki-deps-${{ hashFiles('wire-os-victor/build/build-v.sh', 'wire-os-victor/project/victor/scripts/fetch-build-deps*.sh', 'wire-os-victor/project/buildScripts/dependencies.py', 'wire-os-victor/DEPS', 'wire-os-victor/project/VICOS_SDK_VERSION') }}
 
       - name: Restore Docker build image
         id: img

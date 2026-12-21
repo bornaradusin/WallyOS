@@ -347,7 +347,10 @@ namespace Vector {
     struct stat buffer;
 
     if (!initialized) {
-      value = (stat("/data/data/using-60-fps", &buffer) == 0);
+      // WallyOS: off by default; on when persistent/wally/fps60 exists (written by the app intent
+      // intent_wally_fps60, e.g. from wire-pod). WireOS's own file works too. Read once when a process starts.
+      value = (stat("/data/data/com.anki.victor/persistent/wally/fps60", &buffer) == 0) ||
+              (stat("/data/data/using-60-fps", &buffer) == 0);
       initialized = true;
     }
 

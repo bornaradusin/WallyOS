@@ -518,7 +518,7 @@ int main(int argc, char **argv)
 
   // get content-length
   {
-    std::string curl_head = "curl -sI \"" + url + "\" 2>/dev/null";
+    std::string curl_head = "curl -sIL \"" + url + "\" 2>/dev/null";  // WallyOS: follow redirects (GitHub releases)
     std::string hdrs = run_command_capture_stdout(curl_head);
     std::string content_length = "0";
     std::istringstream iss(hdrs);
@@ -537,8 +537,7 @@ int main(int argc, char **argv)
           auto b = val.find_last_not_of(" \t\r\n");
           val = val.substr(a, b - a + 1);
         }
-        content_length = val;
-        break;
+        content_length = val;  // no break: the last response is the file itself
       }
     }
     write_status(EXPECTED_DOWNLOAD_SIZE_FILE, content_length);

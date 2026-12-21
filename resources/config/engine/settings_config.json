@@ -14,10 +14,10 @@
   "custom_eye_color" :
   {
     "defaultValue" : {
-      "hue": 0,
-      "saturation": 0,
-      "enabled": false      
-    },
+      "hue": 0.10,
+      "saturation": 0.90,
+      "enabled": true
+    },  // WallyOS: amber-gold eyes by default (can still be changed in the app)
     "updateCloudOnChange" : false
   },
   "default_location" :

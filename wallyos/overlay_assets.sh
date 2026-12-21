@@ -4,8 +4,9 @@
 set -e
 R=$(cd "$(dirname "$0")/.." && pwd)
 T=$R/wallyos/tools
-WORK=${WALLYOS_WORK:-/mnt/media/builder/projects/wireos/banks-work}
-VL=${VICCY_AUDIO:-/mnt/media/builder/projects/wireos/viccyware-assets/EXTERNALS/victor-audio-assets/victor_robot/victor_linux}
+export WALLYOS_ROOT=${WALLYOS_ROOT:-/mnt/media/builder/projects/wireos}
+WORK=${WALLYOS_WORK:-$WALLYOS_ROOT/banks-work}
+VL=${VICCY_AUDIO:-$WALLYOS_ROOT/viccyware-assets/EXTERNALS/victor-audio-assets/victor_robot/victor_linux}
 WL=$R/EXTERNALS/victor-audio-assets/victor_robot/victor_linux
 STAGE=${1:-$R/_build/vicos/Release/data/assets/cozmo_resources}
 S=$WORK/sound-test

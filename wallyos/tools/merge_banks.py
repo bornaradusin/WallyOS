@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """WallyOS sound-bank merge: Viccyware banks + WireOS voice (Wwise bank v128)."""
 import struct, sys, os, json
-W="/mnt/media/builder/projects/wireos/banks-work/wireos"; V="/mnt/media/builder/projects/wireos/banks-work/viccy"
-OUT="/mnt/media/builder/projects/wireos/banks-work/merged"
+W=os.environ.get("WALLYOS_ROOT", "/mnt/media/builder/projects/wireos") + "/banks-work/wireos"; V=os.environ.get("WALLYOS_ROOT", "/mnt/media/builder/projects/wireos") + "/banks-work/viccy"
+OUT=os.environ.get("WALLYOS_ROOT", "/mnt/media/builder/projects/wireos") + "/banks-work/merged"
 def fnv1(s):
     h=2166136261
     for c in s.lower().encode(): h=(h*16777619)&0xFFFFFFFF; h^=c

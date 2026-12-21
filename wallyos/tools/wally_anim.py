@@ -4,7 +4,7 @@ and treads as keyframes with durations; backpack glow; audio only from events pr
 Original work: no film assets, only parameters and Vector SFX already on the robot."""
 import json, os, glob, re, sys
 
-ROOT   = "/mnt/media/builder/projects/wireos"
+ROOT   = os.environ.get("WALLYOS_ROOT", "/mnt/media/builder/projects/wireos")
 ENG    = ROOT + "/banks-work/anim-merge/robot/config/engine/animations"
 BANKS  = ROOT + "/banks-work/sound-test"
 OUTDIR = ROOT + "/wire-os-victor/wallyos/animations"

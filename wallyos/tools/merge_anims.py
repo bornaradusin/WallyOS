@@ -11,7 +11,7 @@ Rules applied per clip name:
 Non-animation files (groups, sprites, composite images): Viccyware's, WireOS fills missing paths.
 Output mirrors the robot's assets layout in banks-work/anim-merge/robot."""
 import os, sys, shutil, tarfile, json, glob, subprocess, tempfile, re
-ROOT = "/mnt/media/builder/projects/wireos"
+ROOT = os.environ.get("WALLYOS_ROOT", "/mnt/media/builder/projects/wireos")
 REPO = ROOT + "/wire-os-victor"
 WIREOS_BASE = "ebf38c28"                     # stock WireOS commit WallyOS started from
 VI = ROOT + "/viccyware-assets/EXTERNALS/animation-assets"

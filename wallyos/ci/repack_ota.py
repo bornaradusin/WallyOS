@@ -6,11 +6,15 @@ rampost, sets the WallyOS version, and packs it again exactly like WireOS's ota/
 openssl aes-256-ctr with the published dev OTA password, manifest.ini first in the tar). The boot image is kept
 as it is. Needs root (loop mount).
 
-usage: sudo repack_ota.py BASE.ota ANKI_DIR VERSION OUT.ota OTA_PASS_FILE
+usage: sudo repack_ota.py BASE.ota ANKI_DIR VERSION OUT.ota OTA_PASS_FILE [WALLYOS_VERSION]
+
+VERSION is the robot software version, WireOS style (3.0.2.<N>d): update-engine, vic-cloud and osState read
+it as numbers. WALLYOS_VERSION (1.2.0) is the public WallyOS version, written to /etc/wallyos-version.
 """
 import configparser, hashlib, os, shutil, stat, subprocess, sys, tempfile
 
 base, anki, version, out, pas = sys.argv[1:6]
+wallyos_version = sys.argv[6] if len(sys.argv) > 6 else ""
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOOT, SYS = "apq8009-robot-boot.img.gz", "apq8009-robot-sysfs.img.gz"
 
@@ -93,6 +97,8 @@ try:
                       "ro.build.version.incremental=" + code + "\n"))
         edit("/etc/os-version", lambda s: version + "\n")
         edit("/etc/os-version-code", lambda s: code + "\n")
+        if wallyos_version:
+            with open(os.path.join(mnt, "etc/wallyos-version"), "w") as f: f.write(wallyos_version + "\n")
         bp = open(os.path.join(mnt, "build.prop")).read()
         assert "ro.anki.version=" + version + "\n" in bp, "version not set in build.prop"
         run("sync")

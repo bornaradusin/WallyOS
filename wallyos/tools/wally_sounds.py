@@ -102,6 +102,167 @@ SOUNDS.update({
     "Play__Wally_Sfx__PickMe_Chirps": lambda: join(*(cut(W("Tread_Curious", k, s), 0, .22) for k, s in enumerate((0, 3, 6))), gap=.05),
 })
 
+# --- third set (synthesised, Vector-style): sneeze, humming tunes, giggle, gasp, ta-da, beatbox, found-you and
+# the sounds for the games. Hums use public-domain melodies from his own songbook.
+def noise(dur, a0, a1, lp=0.3, hp=0.0, seed=1):
+    """filtered noise: one-pole low-pass lp (0..1, higher = brighter); hp subtracts a slower low-pass"""
+    rnd = random.Random(seed); n = int(dur * SR); out = []; l1 = 0.0; l2 = 0.0
+    for i in range(n):
+        u = i / max(1, n - 1); x = rnd.uniform(-1, 1)
+        l1 += lp * (x - l1); l2 += hp * (l1 - l2)
+        out.append((a0 + (a1 - a0) * u) * (l1 - l2 if hp else l1))
+    e = min(int(0.003 * SR), n // 2)
+    for i in range(e): out[i] *= i / e; out[-1 - i] *= i / e
+    return out
+
+def mix(length, *parts):
+    """parts: (start_s, samples[, gain])"""
+    out = [0.0] * int(length * SR)
+    for p in parts:
+        t, x = p[0], p[1]; g = p[2] if len(p) > 2 else 1.0; o = int(t * SR)
+        for i, s in enumerate(x):
+            if o + i < len(out): out[o + i] += g * s
+    return out
+
+def drive(x, k=2.5):
+    return [math.tanh(k * s) for s in x]
+
+NOTE = lambda m: 440.0 * 2 ** ((m - 69) / 12)
+
+def hum(notes, root, beat, seed=1):
+    """notes: (semitones from root or None for a rest, beats); soft closed-mouth tone with little glides"""
+    segs = []; prev = None
+    for st, b in notes:
+        d = b * beat
+        if st is None:
+            segs += gap(d); prev = None; continue
+        f = NOTE(root + st)
+        g = min(0.035, d * .2)
+        if prev: segs.append((g, prev, f, .42, .5))
+        else: segs.append((g, f * .97, f, .1, .5))
+        segs.append((d - g - 0.02, f, f, .5, .44)); segs.append((0.02, f, f, .44, .3))
+        prev = f
+    return voice(segs + gap(.05), harm=(1, .32, .1, .04), vib=(5.5, .012), breath=.025, crush=2, seed=seed)
+
+C, D, E, F, G, A, B = 0, 2, 4, 5, 7, 9, 11
+TUNES = {   # (melody, root midi, seconds per beat)
+    # Offenbach, Galop infernal ("Can-Can")
+    "CanCan": ([(C, .5), (C, .5), (D, .5), (F, .5), (E, .5), (D, .5), (G, .5), (G, .5), (G, .5), (A, .5), (E, .5), (F, .5),
+                (D, .5), (D, .5), (D, .5), (F, .5), (E, .5), (D, .5), (C, .5), (12, .5), (B, .5), (A, .5), (G, .5), (F, .5),
+                (E, .5), (D, .5), (C, 1)], 67, .3),
+    # Grieg, In the Hall of the Mountain King
+    "MountainKing": ([(0, .5), (2, .5), (3, .5), (5, .5), (7, .5), (3, .5), (7, 1), (6, .5), (2, .5), (6, 1), (5, .5), (1, .5),
+                      (5, 1), (0, .5), (2, .5), (3, .5), (5, .5), (7, .5), (3, .5), (7, .5), (12, .5), (10, .5), (7, .5),
+                      (3, .5), (7, .5), (10, 1.5)], 69, .32),
+    # Beethoven, Symphony No. 5
+    "Beethoven5": ([(7, .5), (7, .5), (7, .5), (3, 2), (None, .5), (5, .5), (5, .5), (5, .5), (2, 2.5), (None, .5),
+                    (7, .5), (7, .5), (7, .5), (3, .5), (8, .5), (8, .5), (8, .5), (7, .5), (15, .5), (15, .5), (15, .5), (12, 2)], 67, .28),
+    # Londonderry Air ("Danny Boy")
+    "DannyBoy": ([(C - 5, .5), (D - 5, .5), (E - 5, .5), (F - 5, 1.5), (E - 5, .5), (F - 5, .5), (A - 5, .5), (G - 5, .5),
+                  (F - 5, .5), (D - 5, 1.5), (C - 5, .5), (D - 5, .5), (F - 5, .5), (A - 5, .5), (B - 5, .5), (12 - 5, 2.5)], 72, .42),
+    # Frere Jacques
+    "FrereJacques": ([(C, 1), (D, 1), (E, 1), (C, 1), (C, 1), (D, 1), (E, 1), (C, 1), (E, 1), (F, 1), (G, 2), (E, 1), (F, 1),
+                      (G, 2), (G, .5), (A, .5), (G, .5), (F, .5), (E, 1), (C, 1), (G, .5), (A, .5), (G, .5), (F, .5),
+                      (E, 1), (C, 1), (C, 1), (G - 12, 1), (C, 2)], 67, .24),
+}
+
+def kick():
+    n = int(.13 * SR); out = []; ph = 0.0
+    for i in range(n):
+        u = i / n; f = 230 * (1 - u) + 85 * u; ph += 2 * math.pi * f / SR
+        out.append((1 - u) ** 2 * (math.sin(ph) + .3 * math.sin(2 * ph)))
+    return out
+def snare(seed): return [a + b for a, b in zip(noise(.11, .8, 0, .5, .05, seed), voice([(.11, 330, 300, .5, 0)], harm=(1, .2)))]
+def hat(seed): return noise(.035, .5, 0, .9, .4, seed)
+def bip(f0, f1, d=.07): return voice([(d, f0, f1, .6, .3)], harm=(1, .3, .1), crush=3)
+
+def beatbox():
+    st = .15; parts = []; rnd = random.Random(5)
+    for bar in range(4):
+        b0 = bar * 16 * st
+        for k in range(16):
+            t = b0 + k * st
+            if k in (0, 6, 10): parts.append((t, kick(), 1.0))
+            if k in (4, 12): parts.append((t, snare(bar * 16 + k), .8))
+            if k % 2 == 0: parts.append((t, hat(k + bar), .35))
+        if bar % 2 == 1:        # Vector "bip-boop" fills
+            parts += [(b0 + 14 * st, bip(900, 1300), .5), (b0 + 15 * st, bip(1100, 700), .5)]
+        else:
+            parts.append((b0 + 8 * st, bip(700, 1000, .1), .45))
+    parts.append((64 * st, kick(), 1.0)); parts.append((64 * st, bip(800, 1600, .25), .5))
+    return mix(64 * st + .35, *parts)
+
+def power_chord(f, d, mute=False):
+    n = int(d * SR); out = []; ph1 = ph2 = 0.0
+    for i in range(n):
+        u = i / n; ph1 += 2 * math.pi * f / SR; ph2 += 2 * math.pi * f * 1.5 / SR
+        s = sum(math.sin(k * ph1) / k + math.sin(k * ph2) / k for k in range(1, 7))
+        env = (1 - u) ** (3 if mute else .6)
+        out.append(.25 * env * s)
+    return drive(out, 3.0)
+
+def air_guitar():
+    riff = [(40, .18, 1), (40, .18, 1), (43, .18, 0), (45, .36, 0), (40, .18, 1), (40, .18, 1), (46, .18, 0), (45, .36, 0),
+            (40, .18, 1), (40, .18, 1), (43, .18, 0), (45, .27, 0), (43, .27, 0), (40, .9, 0)]
+    parts = []; t = 0
+    for m, d, mute in riff:
+        parts.append((t, power_chord(NOTE(m + 12), d + .05, mute), .8)); t += d
+    out = mix(t + .2, *parts)
+    return [out[i - i % 3] for i in range(len(out))]       # a bit of digital grit
+
+SOUNDS.update({
+    # sneeze: "ah... ah... CHOO!" then a tiny sniffle
+    "Play__Wally_Sfx__Sneeze": lambda: mix(1.7,
+        (0, voice([(.35, 480, 640, .1, .45)], harm=(1, .3, .1), breath=.2, vib=(6, .01), seed=21)),
+        (.55, voice([(.4, 560, 860, .15, .55)], harm=(1, .3, .1), breath=.25, vib=(7, .015), seed=22)),
+        (1.05, noise(.22, 1.0, 0, .6, .05, 23), 1.1),
+        (1.05, voice([(.2, 950, 320, .7, 0)], harm=(1, .5, .2), crush=3, seed=24)),
+        (1.45, noise(.09, .35, 0, .35, 0, 25))),
+    # giggle: quick "hee-hee-hee" bubbles, tumbling down
+    "Play__Wally_Sfx__Giggle": lambda: join(*(voice([(.07, f * 1.05, f, .6, .25)], harm=(1, .35, .12), vib=(30, .03), crush=2, seed=30 + k)
+                                              for k, f in enumerate((1250, 1180, 1120, 1060, 1000, 940))), gap=.045),
+    # gasp: quick breath in and an "oh!"
+    "Play__Wally_Sfx__Gasp": lambda: mix(.6, (0, noise(.16, .1, .6, .45, .1, 31)), (.12, voice([(.28, 520, 980, .6, .1)], harm=(1, .3, .1), crush=2, seed=32))),
+    # ta-da: two bright notes, the second one held with vibrato and a sparkle
+    "Play__Wally_Sfx__Tada": lambda: mix(1.1, (0, voice([(.12, NOTE(79), NOTE(79), .7, .6)], harm=(1, .35, .15, .05), crush=2)),
+                                         (.16, voice([(.8, NOTE(84), NOTE(84), .8, 0)], harm=(1, .35, .15, .05), vib=(7, .02), crush=2)),
+                                         (.2, voice([(.6, NOTE(96), NOTE(96), .15, 0)], harm=(1,)), .6)),
+    # found you: rising "ba-da-dah!"
+    "Play__Wally_Sfx__Found_You": lambda: join(voice([(.08, NOTE(76), NOTE(76), .6, .5)], harm=(1, .3, .1), crush=2),
+                                               voice([(.08, NOTE(79), NOTE(79), .6, .5)], harm=(1, .3, .1), crush=2),
+                                               voice([(.5, NOTE(84), NOTE(86), .7, 0)], harm=(1, .3, .1), vib=(8, .02), crush=2), gap=.03),
+    "Play__Wally_Sfx__Beatbox": beatbox,
+    "Play__Wally_Sfx__Air_Guitar": air_guitar,
+    # tiptoe: four tiny careful steps
+    "Play__Wally_Sfx__Tiptoe": lambda: join(*(voice([(.04, 1500 + 80 * (k % 2), 1400, .35, 0)], harm=(1, .2)) for k in range(4)), gap=.36),
+    # tired grumble when his battery is getting low
+    "Play__Wally_Sfx__Grumble_Tired": lambda: join(voice([(.9, 330, 190, .5, .35), (.3, 190, 170, .35, 0)], harm=(1, .6, .4, .2),
+                                                         vib=(9, .04), breath=.06, crush=4, seed=41), .1,
+                                                   noise(.5, .25, 0, .25, 0, 42)),
+    # dice rattle in his "hands"
+    "Play__Wally_Sfx__Dice_Rattle": lambda: mix(.9, *((random.Random(50 + k).uniform(0, .8), noise(.025, .7, 0, .85, .3, 60 + k), .7) for k in range(16))),
+    # coin flick "ting"
+    "Play__Wally_Sfx__Coin_Ting": lambda: mix(.9, (0, voice([(.8, 2100, 2100, .6, 0)], harm=(1, 0, .2))), (0, voice([(.6, 3170, 3170, .25, 0)], harm=(1,)))),
+    # magic answer appearing: shimmering rising chord
+    "Play__Wally_Sfx__Magic_Reveal": lambda: mix(1.0, *((k * .08, voice([(.7, NOTE(m), NOTE(m) * 1.01, .4, 0)], harm=(1, .2), vib=(9, .015)), .5)
+                                                     for k, m in enumerate((72, 76, 79, 84)))),
+    # dramatic fall (playing dead): sliding down, then a soft thump
+    "Play__Wally_Sfx__Dramatic_Fall": lambda: mix(1.5, (0, voice([(1.0, 1300, 220, .6, .4)], harm=(1, .15), vib=(6, .02), seed=70)), (1.05, kick(), 1.0)),
+    # pop back up: boing
+    "Play__Wally_Sfx__Boing": lambda: voice([(.35, 300, 900, .7, 0)], harm=(1, .3), vib=(18, .08), crush=2),
+    # dizzy whirr (chasing his tail)
+    "Play__Wally_Sfx__Dizzy_Whirr": lambda: join(voice([(1.2, 500, 1100, .3, .5)], harm=(1, .3, .1), vib=(14, .05), crush=3),
+                                                 voice([(.8, 900, 600, .5, 0)], harm=(1, .3), vib=(5, .08), crush=3)),
+    # losing the staring contest: wah-wah-waaah
+    "Play__Wally_Sfx__Lose_Wah": lambda: join(*(voice([(d, NOTE(m), NOTE(m) * (.94 if d > .5 else 1), .6, 0)], harm=(1, .45, .25, .1), vib=(6, .03 if d > .5 else .005), crush=2)
+                                                for m, d in ((67, .3), (66, .3), (65, .9))), gap=.05),
+    # counting beeps for hide and seek
+    "Play__Wally_Sfx__Count_Beeps": lambda: join(*(voice([(.09, 880, 880, .5, .3)], harm=(1, .2), crush=2) for _ in range(3)), gap=.5),
+})
+for _k, (_mel, _root, _beat) in TUNES.items():
+    SOUNDS["Play__Wally_Sfx__Hum_" + _k] = (lambda m=_mel, r=_root, b=_beat: hum(m, r, b))
+
+
 def pcm16(samples, peak=0.7):
     m = max(1e-9, max(abs(s) for s in samples))
     return b"".join(struct.pack("<h", int(32767 * peak * s / m)) for s in samples)

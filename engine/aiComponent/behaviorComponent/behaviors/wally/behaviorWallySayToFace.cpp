@@ -12,6 +12,7 @@
 #include "engine/actions/sayTextAction.h"
 #include "engine/actions/trackFaceAction.h"
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/behaviorExternalInterface.h"
+#include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/beiRobotInfo.h"
 #include "coretech/common/engine/jsonTools.h"
 #include "util/random/randomGenerator.h"
 
@@ -19,31 +20,57 @@ namespace Anki {
 namespace Vector {
 
 namespace {
-  const char* kTextKey      = "text";
-  const char* kTextsKey     = "texts";
-  const char* kPreAnimKey   = "preAnimName";
-  const char* kAnimNameKey  = "animName";
-  const char* kAnimLoopsKey = "animLoops";
+  const char* kTextKey        = "text";
+  const char* kTextsKey       = "texts";
+  const char* kPreAnimKey     = "preAnimName";
+  const char* kSpeakAnimKey   = "speakAnimName";
+  const char* kAnimNameKey    = "animName";
+  const char* kAnimLoopsKey   = "animLoops";
+  const char* kChoicesKey     = "choices";
+  const char* kRequireFaceKey = "requireFace";
+  const char* kSeekFaceKey    = "seekFace";
+  const char* kMissAnimKey    = "missAnimName";
+}
+
+BehaviorWallySayToFace::Choice BehaviorWallySayToFace::ParseChoice(const Json::Value& config, const Choice& defaults)
+{
+  Choice c = defaults;
+  if( config.isMember(kTextsKey) ) {
+    c.texts.clear();
+    for( const auto& t : config[kTextsKey] ) { c.texts.push_back(t.asString()); }
+  } else if( config.isMember(kTextKey) ) {
+    c.texts = { config[kTextKey].asString() };
+  }
+  c.preAnimName   = config.get(kPreAnimKey,   c.preAnimName).asString();
+  c.speakAnimName = config.get(kSpeakAnimKey, c.speakAnimName).asString();
+  c.animName      = config.get(kAnimNameKey,  c.animName).asString();
+  c.animLoops     = config.get(kAnimLoopsKey, c.animLoops).asUInt();
+  return c;
 }
 
 BehaviorWallySayToFace::BehaviorWallySayToFace(const Json::Value& config)
 : ICozmoBehavior(config)
 {
-  const std::string debugName = "BehaviorWallySayToFace.Constructor";
-  if( config.isMember(kTextsKey) ) {
-    for( const auto& t : config[kTextsKey] ) { _iConfig.texts.push_back(t.asString()); }
+  // top-level keys are the defaults for every choice
+  const Choice defaults = ParseChoice(config, Choice());
+  if( config[kChoicesKey].isArray() ) {
+    for( const auto& c : config[kChoicesKey] ) { _iConfig.choices.push_back(ParseChoice(c, defaults)); }
   } else {
-    _iConfig.texts.push_back(JsonTools::ParseString(config, kTextKey, debugName));
+    _iConfig.choices.push_back(defaults);
   }
-  ANKI_VERIFY(!_iConfig.texts.empty(), "BehaviorWallySayToFace.Constructor.NoText", "needs text or texts");
-  _iConfig.preAnimName = config.get(kPreAnimKey, "").asString();
-  _iConfig.animName  = JsonTools::ParseString(config, kAnimNameKey, debugName);
-  _iConfig.animLoops = config.get(kAnimLoopsKey, 1).asUInt();
+  for( const auto& c : _iConfig.choices ) {
+    ANKI_VERIFY(!c.texts.empty(), "BehaviorWallySayToFace.Constructor.NoText", "%s: every choice needs text or texts",
+                GetDebugLabel().c_str());
+  }
+  _iConfig.requireFace  = config.get(kRequireFaceKey, true).asBool();
+  _iConfig.seekFace     = config.get(kSeekFaceKey, false).asBool();
+  _iConfig.missAnimName = config.get(kMissAnimKey, "").asString();
 }
 
 void BehaviorWallySayToFace::GetBehaviorJsonKeys(std::set<const char*>& expectedKeys) const
 {
-  const char* list[] = { kTextKey, kTextsKey, kPreAnimKey, kAnimNameKey, kAnimLoopsKey };
+  const char* list[] = { kTextKey, kTextsKey, kPreAnimKey, kSpeakAnimKey, kAnimNameKey, kAnimLoopsKey,
+                         kChoicesKey, kRequireFaceKey, kSeekFaceKey, kMissAnimKey };
   expectedKeys.insert(std::begin(list), std::end(list));
 }
 
@@ -60,15 +87,24 @@ SmartFaceID BehaviorWallySayToFace::GetBestFace() const
 
 bool BehaviorWallySayToFace::WantsToBeActivatedBehavior() const
 {
-  // only with someone to say it to
-  return GetBestFace().IsValid();
+  // normally only with someone to say it to; voice commands run anyway
+  return !_iConfig.requireFace || GetBestFace().IsValid();
 }
 
 void BehaviorWallySayToFace::OnBehaviorActivated()
 {
   _dVars = DynamicVariables();
+  _dVars.choice = (size_t) GetRNG().RandInt( (int)_iConfig.choices.size() );
   _dVars.face = GetBestFace();
+  // voice commands on the charger: no turning or following with the treads, he stays where he is
+  if( !_iConfig.requireFace && GetBEI().GetRobotInfo().IsOnChargerPlatform() ) {
+    _dVars.face.Reset();
+  }
   if( !_dVars.face.IsValid() ) {
+    if( _iConfig.requireFace ) {
+      return;
+    }
+    PlayPreAnim();
     return;
   }
   // look at them first; say the line even if the turn fails
@@ -77,24 +113,64 @@ void BehaviorWallySayToFace::OnBehaviorActivated()
 
 void BehaviorWallySayToFace::PlayPreAnim()
 {
-  if( _iConfig.preAnimName.empty() ) {
-    SayLine();
+  const auto& c = _iConfig.choices[_dVars.choice];
+  auto next = [this]() {
+    if( _iConfig.seekFace && _dVars.face.IsValid() ) {
+      SeekFace();
+    } else {
+      SayLine();
+    }
+  };
+  if( c.preAnimName.empty() ) {
+    next();
     return;
   }
-  DelegateIfInControl(new PlayAnimationAction(_iConfig.preAnimName), [this]() { SayLine(); });
+  DelegateIfInControl(new PlayAnimationAction(c.preAnimName), next);
+}
+
+void BehaviorWallySayToFace::SeekFace()
+{
+  // turn back to where they were; only a face he really sees counts
+  auto* turn = new TurnTowardsFaceAction(_dVars.face);
+  turn->SetRequireFaceConfirmation(true);
+  turn->SetLockOnClosestFaceAfterTurn(true);
+  DelegateIfInControl(turn, [this](ActionResult res) {
+    if( res == ActionResult::SUCCESS ) {
+      SayLine();
+    } else if( !_iConfig.missAnimName.empty() ) {
+      DelegateIfInControl(new PlayAnimationAction(_iConfig.missAnimName));
+    }
+  });
 }
 
 void BehaviorWallySayToFace::SayLine()
 {
-  const auto& line = _iConfig.texts[ GetRNG().RandInt( (int)_iConfig.texts.size() ) ];
-  DelegateIfInControl(new SayTextAction(line), [this]() { PlayWhileTracking(); });
+  const auto& c = _iConfig.choices[_dVars.choice];
+  const auto& line = c.texts[ GetRNG().RandInt( (int)c.texts.size() ) ];
+  auto* say = new SayTextAction(line);
+  if( c.speakAnimName.empty() ) {
+    DelegateIfInControl(say, [this]() { PlayWhileTracking(); });
+    return;
+  }
+  // the animation plays while he talks (face, lift, head); both finish before he moves on
+  auto* anim = new PlayAnimationAction(c.speakAnimName);
+  auto* both = new CompoundActionParallel({ say, anim });
+  DelegateIfInControl(both, [this]() { PlayWhileTracking(); });
 }
 
 void BehaviorWallySayToFace::PlayWhileTracking()
 {
+  const auto& c = _iConfig.choices[_dVars.choice];
+  if( c.animName.empty() ) {
+    return;
+  }
+  if( !_dVars.face.IsValid() ) {
+    DelegateIfInControl(new PlayAnimationAction(c.animName, c.animLoops));
+    return;
+  }
   // the animation drives face, lift and sound; head and treads stay on the face until it finishes
   const u8 tracksToLock = (u8)AnimTrackFlag::HEAD_TRACK | (u8)AnimTrackFlag::BODY_TRACK;
-  auto* anim  = new PlayAnimationAction(_iConfig.animName, _iConfig.animLoops, true, tracksToLock);
+  auto* anim  = new PlayAnimationAction(c.animName, c.animLoops, true, tracksToLock);
   auto* track = new TrackFaceAction(_dVars.face);
   auto* both  = new CompoundActionParallel({ anim, track });
   both->SetShouldEndWhenFirstActionCompletes(true);

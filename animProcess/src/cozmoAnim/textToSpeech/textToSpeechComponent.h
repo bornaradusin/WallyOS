@@ -166,12 +166,13 @@ private:
                            float durationScalar,
                            float pitchScalar,
                            const StreamingWaveDataPtr & data,
-                           bool & done);
+                           bool & done,
+                           float gain = 1.0f);
 
   // Get next chunk of TTS audio.
   // Returns RESULT_OK on success, else error code.
   // Sets done to true when audio generation is complete.
-  Result GetNextAudioData(const StreamingWaveDataPtr & data, bool & done);
+  Result GetNextAudioData(const StreamingWaveDataPtr & data, bool & done, float gain = 1.0f);
 
   // Get bundle for given ID
   // Returns nullptr if ID is not found

@@ -11,6 +11,7 @@
  **/
 
 #include "engine/aiComponent/beiConditions/conditions/conditionBatteryLevel.h"
+#include "engine/components/battery/batteryComponent.h"
 
 #include "clad/types/batteryTypes.h"
 #include "coretech/common/engine/jsonTools.h"
@@ -28,12 +29,21 @@ ConditionBatteryLevel::ConditionBatteryLevel(const Json::Value& config)
               "ConditionBatteryLevel.Config.IncorrectString",
               "%s is not a valid BatteryLevel",
               targetLevelStr.c_str());
+  _maxVolts = config.get("maxVolts", 0.f).asFloat();
 }
 
 bool ConditionBatteryLevel::AreConditionsMetInternal(BehaviorExternalInterface& bei) const
 {
   const auto currBatteryLevel = bei.GetRobotInfo().GetBatteryLevel();
-  return (currBatteryLevel == _targetBatteryLevel);
+  if( currBatteryLevel != _targetBatteryLevel ) {
+    return false;
+  }
+  if( _maxVolts > 0.f ) {
+    const auto& robotInfo = bei.GetRobotInfo();
+    const float volts = robotInfo.GetBatteryComponent().GetBatteryVolts();
+    return !robotInfo.IsOnChargerContacts() && (volts > 0.f) && (volts <= _maxVolts);
+  }
+  return true;
 }
 
 }

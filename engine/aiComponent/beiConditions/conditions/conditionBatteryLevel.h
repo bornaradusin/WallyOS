@@ -29,6 +29,10 @@ public:
 
 private:
   BatteryLevel _targetBatteryLevel;
+
+  // WallyOS: optional "maxVolts": also needs the (filtered) battery voltage at or below this, off the charger.
+  // Lets behaviours react to a battery that's getting low before it reaches the Low level.
+  float _maxVolts = 0.f;
   
 };
 

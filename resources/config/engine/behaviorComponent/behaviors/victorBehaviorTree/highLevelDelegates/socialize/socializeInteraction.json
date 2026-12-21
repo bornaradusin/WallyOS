@@ -41,6 +41,11 @@
       "behavior": "WallySweet",
       "cooldown_s": 3600.0,
       "weight": 0.2
+    },
+    {
+      "behavior": "WallyHideAndSeek",
+      "cooldown_s": 2400.0,
+      "weight": 0.2
     }
   ],
   "anonymousBehaviors": [
@@ -97,6 +102,19 @@
       ],
       "animName": "anim_wally_glow_01",
       "animLoops": 1
+    },
+    {
+      "behaviorClass": "WallySayToFace",
+      "behaviorName": "WallyHideAndSeek",
+      "preAnimName": "anim_wally_hide_seek_01",
+      "seekFace": true,
+      "texts": [
+        "Found you!",
+        "Gotcha! Found you!"
+      ],
+      "animName": "anim_wally_found_you_01",
+      "animLoops": 1,
+      "missAnimName": "anim_wally_seek_miss_01"
     }
   ]
 }

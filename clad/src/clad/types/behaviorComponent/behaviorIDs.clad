@@ -364,6 +364,7 @@ enum uint_16 BehaviorID {
   CubeTrickDispatcher,
 
   // victorBehaviorTree/highLevelDelegates/voiceCommands
+  WallyVoiceCommands,
   WhatsMyNameVoiceCommand,
 
   // victorBehaviorTree/highLevelDelegates

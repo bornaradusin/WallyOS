@@ -1,0 +1,515 @@
+{
+  "behaviorID": "WallyVoiceCommands",
+  "behaviorClass": "DispatcherStrictPriority",
+  "behaviors": [
+    "WallySing",
+    "WallyRollDice",
+    "WallyFlipCoin",
+    "WallyRockPaperScissors",
+    "WallyHighFive",
+    "WallyCountToTen",
+    "WallyMagic8Ball",
+    "WallyStaringContest",
+    "WallyPlayDead",
+    "WallyBeatbox",
+    "WallyTalkLouder",
+    "WallyTalkQuieter"
+  ],
+  "anonymousBehaviors": [
+    {
+      "behaviorClass": "DispatcherQueue",
+      "behaviorName": "WallySing",
+      "respondToUserIntents": [
+        {
+          "type": "wally_sing"
+        }
+      ],
+      "wantsToBeActivatedCondition": {
+        "conditionType": "Compound",
+        "or": [
+          {
+            "conditionType": "OffTreadsState",
+            "targetState": "OnTreads"
+          },
+          {
+            "conditionType": "OnCharger"
+          }
+        ]
+      },
+      "behaviors": [
+        "DriveOffChargerFace",
+        "WallySongbook"
+      ],
+      "anonymousBehaviors": [
+        {
+          "behaviorClass": "DispatcherRandom",
+          "behaviorName": "WallySongbook",
+          "behaviors": [
+            {
+              "behavior": "Singing_AbaDaba",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_BeautifulDreamer",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_Beethovens5th",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_Bingo",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_BuffaloGals",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_Camptown",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_CanCan1",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_CanCan2",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_DannyBoy",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_EntryOfTheGladiators",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_FarmerInTheDell",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_FrereJacques",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_HelloMyBaby",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_ItsyBitsySpider",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_LaPaloma",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_LondonBridge",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_MaryHadALittleLamb",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_MountainKing",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_MuffinMan",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_MulberryBush",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_MussIDenn",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_OdeToJoy",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_PachebelCanon",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_PopGoesTheWeasel",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_RowYourBoat",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_Sakura",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_SilveryMoon",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_TaRaRaBoom",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_TakeMeOutToTheBallgame",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_TisketTasket",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_Toccata",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_TurkeyInTheStraw",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_TwinkleTwinkle",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_VivaldiSpring",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_WaterMusic",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_WildAboutHarry",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_WilliamTell",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_YankeeDoodle",
+              "weight": 1.0
+            },
+            {
+              "behavior": "Singing_YellowRose",
+              "weight": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "behaviorClass": "WallySayToFace",
+      "behaviorName": "WallyRollDice",
+      "respondToUserIntents": [
+        {
+          "type": "wally_roll_dice"
+        }
+      ],
+      "requireFace": false,
+      "preAnimName": "anim_wally_dice_roll_01",
+      "choices": [
+        {
+          "speakAnimName": "anim_wally_dice_1",
+          "texts": [
+            "You rolled a one!",
+            "One!"
+          ]
+        },
+        {
+          "speakAnimName": "anim_wally_dice_2",
+          "texts": [
+            "You rolled a two!",
+            "Two!"
+          ]
+        },
+        {
+          "speakAnimName": "anim_wally_dice_3",
+          "texts": [
+            "You rolled a three!",
+            "Three!"
+          ]
+        },
+        {
+          "speakAnimName": "anim_wally_dice_4",
+          "texts": [
+            "You rolled a four!",
+            "Four!"
+          ]
+        },
+        {
+          "speakAnimName": "anim_wally_dice_5",
+          "texts": [
+            "You rolled a five!",
+            "Five!"
+          ]
+        },
+        {
+          "speakAnimName": "anim_wally_dice_6",
+          "texts": [
+            "You rolled a six!",
+            "Six!"
+          ]
+        }
+      ]
+    },
+    {
+      "behaviorClass": "WallySayToFace",
+      "behaviorName": "WallyFlipCoin",
+      "respondToUserIntents": [
+        {
+          "type": "wally_flip_coin"
+        }
+      ],
+      "requireFace": false,
+      "preAnimName": "anim_wally_coin_flip_01",
+      "choices": [
+        {
+          "speakAnimName": "anim_wally_coin_heads",
+          "texts": [
+            "Heads!",
+            "It's heads!"
+          ]
+        },
+        {
+          "speakAnimName": "anim_wally_coin_tails",
+          "texts": [
+            "Tails!",
+            "It's tails!"
+          ]
+        }
+      ]
+    },
+    {
+      "behaviorClass": "WallySayToFace",
+      "behaviorName": "WallyRockPaperScissors",
+      "respondToUserIntents": [
+        {
+          "type": "wally_rock_paper_scissors"
+        }
+      ],
+      "requireFace": false,
+      "preAnimName": "anim_wally_rps_01",
+      "choices": [
+        {
+          "speakAnimName": "anim_wally_rps_rock",
+          "texts": [
+            "Rock!",
+            "Rock! Did I win?"
+          ]
+        },
+        {
+          "speakAnimName": "anim_wally_rps_paper",
+          "texts": [
+            "Paper!",
+            "Paper! Did I win?"
+          ]
+        },
+        {
+          "speakAnimName": "anim_wally_rps_scissors",
+          "texts": [
+            "Scissors!",
+            "Scissors! Did I win?"
+          ]
+        }
+      ]
+    },
+    {
+      "behaviorClass": "DispatcherQueue",
+      "behaviorName": "WallyHighFive",
+      "respondToUserIntents": [
+        {
+          "type": "wally_high_five"
+        }
+      ],
+      "wantsToBeActivatedCondition": {
+        "conditionType": "Compound",
+        "or": [
+          {
+            "conditionType": "OffTreadsState",
+            "targetState": "OnTreads"
+          },
+          {
+            "conditionType": "OnCharger"
+          }
+        ]
+      },
+      "behaviors": [
+        "DriveOffChargerFace",
+        "WallyHighFiveInternal"
+      ],
+      "anonymousBehaviors": [
+        {
+          "behaviorClass": "FistBump",
+          "behaviorName": "WallyHighFiveInternal",
+          "abortIfNoFaceFound": false,
+          "maxTimeToLookForFace_s": 0.0,
+          "requestAnimName": "anim_wally_highfive_request_01",
+          "idleAnimName": "anim_wally_highfive_wait_01",
+          "successAnimName": "anim_wally_highfive_yay_01"
+        }
+      ]
+    },
+    {
+      "behaviorClass": "WallySayToFace",
+      "behaviorName": "WallyCountToTen",
+      "respondToUserIntents": [
+        {
+          "type": "wally_count_to_ten"
+        }
+      ],
+      "requireFace": false,
+      "text": "One! Two! Three! Four! Five! Six! Seven! Eight! Nine! Ten!",
+      "speakAnimName": "anim_wally_count_01",
+      "animName": "anim_wally_tada_01"
+    },
+    {
+      "behaviorClass": "WallySayToFace",
+      "behaviorName": "WallyMagic8Ball",
+      "respondToUserIntents": [
+        {
+          "type": "wally_magic_8_ball"
+        }
+      ],
+      "requireFace": false,
+      "preAnimName": "anim_wally_8ball_shake_01",
+      "choices": [
+        {
+          "speakAnimName": "anim_wally_8ball_yes",
+          "texts": [
+            "Yes!",
+            "Definitely yes!"
+          ]
+        },
+        {
+          "speakAnimName": "anim_wally_8ball_no",
+          "texts": [
+            "No!",
+            "Nope, no way!"
+          ]
+        },
+        {
+          "speakAnimName": "anim_wally_8ball_maybe",
+          "texts": [
+            "Maybe...",
+            "Hmm, maybe."
+          ]
+        },
+        {
+          "speakAnimName": "anim_wally_8ball_likely",
+          "texts": [
+            "Very likely!",
+            "Signs point to yes!"
+          ]
+        },
+        {
+          "speakAnimName": "anim_wally_8ball_doubt",
+          "texts": [
+            "I doubt it.",
+            "Don't count on it."
+          ]
+        },
+        {
+          "speakAnimName": "anim_wally_8ball_later",
+          "texts": [
+            "Ask me again later.",
+            "Too foggy. Ask me later!"
+          ]
+        }
+      ]
+    },
+    {
+      "behaviorClass": "WallySayToFace",
+      "behaviorName": "WallyStaringContest",
+      "respondToUserIntents": [
+        {
+          "type": "wally_staring_contest"
+        }
+      ],
+      "requireFace": false,
+      "preAnimName": "anim_wally_stare_01",
+      "texts": [
+        "Noooo! I blinked! You win!",
+        "Aww, you win! My eyes got so dry!"
+      ],
+      "animName": "anim_wally_stare_lose_01"
+    },
+    {
+      "behaviorClass": "DispatcherQueue",
+      "behaviorName": "WallyPlayDead",
+      "respondToUserIntents": [
+        {
+          "type": "wally_play_dead"
+        }
+      ],
+      "wantsToBeActivatedCondition": {
+        "conditionType": "Compound",
+        "or": [
+          {
+            "conditionType": "OffTreadsState",
+            "targetState": "OnTreads"
+          },
+          {
+            "conditionType": "OnCharger"
+          }
+        ]
+      },
+      "behaviors": [
+        "DriveOffChargerFace",
+        "WallyPlayDeadInternal"
+      ],
+      "anonymousBehaviors": [
+        {
+          "behaviorClass": "AnimSequence",
+          "behaviorName": "WallyPlayDeadInternal",
+          "animNames": [
+            "anim_wally_play_dead_01"
+          ]
+        }
+      ]
+    },
+    {
+      "behaviorClass": "AnimSequence",
+      "behaviorName": "WallyBeatbox",
+      "respondToUserIntents": [
+        {
+          "type": "wally_beatbox"
+        }
+      ],
+      "animNames": [
+        "anim_wally_beatbox_01"
+      ]
+    },
+    {
+      "behaviorClass": "WallySpeechVolume",
+      "behaviorName": "WallyTalkLouder",
+      "respondToUserIntents": [
+        {
+          "type": "wally_talk_louder"
+        }
+      ],
+      "step": 1,
+      "text": "Is this better?",
+      "limitText": "This is as loud as I can talk!"
+    },
+    {
+      "behaviorClass": "WallySpeechVolume",
+      "behaviorName": "WallyTalkQuieter",
+      "respondToUserIntents": [
+        {
+          "type": "wally_talk_quieter"
+        }
+      ],
+      "step": -1,
+      "text": "Is this better?",
+      "limitText": "This is my quietest voice."
+    }
+  ]
+}

@@ -5,8 +5,8 @@ name: Release
 on:
   workflow_dispatch:
     inputs:
-      version_code:
-        description: 'Version number after 3.0.2. (leave empty for the next one)'
+      version:
+        description: 'WallyOS version, like 1.2.0 (leave empty for the newest notes file in wallyos/release-notes)'
         required: false
 
 permissions:
@@ -41,15 +41,27 @@ jobs:
         id: v
         env:
           GH_TOKEN: ${{ github.token }}
-          CODE: ${{ inputs.version_code }}
+          IN: ${{ inputs.version }}
         run: |
-          if [ -z "$CODE" ]; then
-            last=$(gh release list -R "$GITHUB_REPOSITORY" --limit 200 --json tagName -q '.[].tagName' \
-                   | sed -n 's/^v3\.0\.2\.\([0-9]*\)d$/\1/p' | sort -n | tail -1)
-            CODE=$(( ${last:-100} + 1 ))
+          # public version (1.2.0) from the input or the newest release notes file
+          V=$IN
+          if [ -z "$V" ]; then
+            V=$(ls wire-os-victor/wallyos/release-notes | sed -n 's/^\([0-9]*\.[0-9]*\.[0-9]*\)\.md$/\1/p' | sort -V | tail -1)
           fi
-          echo "version=3.0.2.${CODE}d" >> "$GITHUB_OUTPUT"
-          echo "WallyOS 3.0.2.${CODE}d"
+          echo "$V" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "::error::'$V' is not a version like 1.2.0"; exit 1; }
+          if gh release view "v$V" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::WallyOS $V is already released. Write wallyos/release-notes/<new version>.md first."; exit 1
+          fi
+          # no release without its notes: fail now, not after the build
+          sh wire-os-victor/wallyos/ci/make_notes.sh "$V" "$GITHUB_REPOSITORY" > /dev/null
+          # robot software version: stays WireOS style (3.0.2.<N>d), robots and apps read it as numbers.
+          # N goes up by one from the newest version in the robot update files.
+          last=$(gh release view full -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' 2>/dev/null \
+                 | sed -n 's/^3\.0\.2\.\([0-9]*\)d\.ota$/\1/p' | sort -n | tail -1)
+          OS="3.0.2.$(( ${last:-100} + 1 ))d"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "os_version=$OS" >> "$GITHUB_OUTPUT"
+          echo "WallyOS $V (robot software $OS)"
 
       # caches: toolchain, Docker build image, compiler caches, asset inputs (saved right after use,
       # so a failure in a later step still speeds up the next run)
@@ -151,13 +163,14 @@ jobs:
       - name: Pack the OTA
         env:
           V: ${{ steps.v.outputs.version }}
+          OS: ${{ steps.v.outputs.os_version }}
         run: |
           sudo apt-get install -y -qq zerofree >/dev/null
           curl -fsSL -o base.ota "$BASE_OTA_URL"
           echo "$BASE_OTA_SHA256  base.ota" | sha256sum -c - \
             || { echo "::error::WireOS published a different base OTA. Check it, then update BASE_OTA_SHA256."; exit 1; }
           curl -fsSL -o ota.pass "https://raw.githubusercontent.com/os-vector/wire-os/$WIREOS_COMMIT/ota/ota_test.pass"
-          sudo python3 wire-os-victor/wallyos/ci/repack_ota.py base.ota "$RUNNER_TEMP/dist/anki" "$V" "wallyos-$V.ota" ota.pass
+          sudo python3 wire-os-victor/wallyos/ci/repack_ota.py base.ota "$RUNNER_TEMP/dist/anki" "$OS" "wallyos-$V.ota" ota.pass "$V"
           sudo chown "$(id -u):$(id -g)" "wallyos-$V.ota"
           sha256sum "wallyos-$V.ota" > SHA256SUMS
           rm -f base.ota ota.pass
@@ -167,6 +180,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           V: ${{ steps.v.outputs.version }}
         run: |
-          sed "s/@VERSION@/$V/g; s|@REPO@|$GITHUB_REPOSITORY|g" wire-os-victor/wallyos/ci/release-notes.md > notes.md
+          # what's new from wallyos/release-notes/<version>.md, with the shared Install section (wallyos/ci/release-notes.md)
+          sh wire-os-victor/wallyos/ci/make_notes.sh "$V" "$GITHUB_REPOSITORY" > notes.md
           gh release create "v$V" "wallyos-$V.ota" SHA256SUMS -R "$GITHUB_REPOSITORY" --draft \
             --target "$GITHUB_SHA" --title "WallyOS $V" --notes-file notes.md

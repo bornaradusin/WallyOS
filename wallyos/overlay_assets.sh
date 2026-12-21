@@ -51,6 +51,8 @@ if [ -d "$STAGE" ]; then
   python3 "$T/gen_boot.py" "$STAGE/config/engine/animations/boot_anim.raw"
   # image sequence shown by anim_wally_solar_01 (the boot screen panel)
   python3 "$T/gen_boot.py" seq "$STAGE/config/sprites/spriteSequences" wally_solar_charge 0 110
+  # face pictures for the voice games: dice, coin, rock paper scissors, magic 8-ball answers, X eyes
+  python3 "$T/gen_faces.py" "$STAGE/config/sprites/spriteSequences"
   echo "WallyOS assets staged in $STAGE"
 else
   echo "no staging folder at $STAGE (build first); merged sets left in $WORK"

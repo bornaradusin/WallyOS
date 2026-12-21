@@ -62,6 +62,10 @@ private:
     Complete
   };
 
+  // WallyOS: the named animation when the config gives one, else the fist bump trigger
+  IActionRunner* MakeAnimAction(const std::string& animName, AnimationTrigger trigger,
+                                u32 numLoops = 1, bool interruptRunning = true, u8 tracksToLock = 0) const;
+
   struct InstanceConfig {
     InstanceConfig(const Json::Value& config);
     f32  maxTimeToLookForFace_s;
@@ -71,6 +75,11 @@ private:
     // purpose of affecting trigger cooldown times
     bool updateLastCompletionTime;
     std::set<IFistBumpListener*> fistBumpListeners;
+
+    // WallyOS: optional animations by name instead of the fist bump ones (high five)
+    std::string requestAnimName;
+    std::string idleAnimName;
+    std::string successAnimName;
   };
 
   struct DynamicVariables {

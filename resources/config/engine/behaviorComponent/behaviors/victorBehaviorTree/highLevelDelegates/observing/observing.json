@@ -93,6 +93,16 @@
               "behavior": "WallyProud",
               "weight": 2.0,
               "cooldown_s": 2700.0
+            },
+            {
+              "behavior": "WallySneeze",
+              "weight": 1.0,
+              "cooldown_s": 2400.0
+            },
+            {
+              "behavior": "WallyMirror",
+              "weight": 1.0,
+              "cooldown_s": 2700.0
             }
           ],
           "anonymousBehaviors": [
@@ -156,6 +166,20 @@
                 "emotion": "Confident",
                 "min": 0.5
               }
+            },
+            {
+              "behaviorClass": "AnimSequence",
+              "behaviorName": "WallySneeze",
+              "animNames": [
+                "anim_wally_sneeze_01"
+              ]
+            },
+            {
+              "behaviorClass": "AnimSequence",
+              "behaviorName": "WallyMirror",
+              "animNames": [
+                "anim_wally_mirror_01"
+              ]
             }
           ]
         }

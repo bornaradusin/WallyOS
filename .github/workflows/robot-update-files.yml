@@ -3,6 +3,8 @@ name: Robot update files
 # When a WallyOS release is published, copy its OTA to where robots look for updates:
 #   full/latest.ota, full/lkg.ota, full/<version>.ota   ("update-os latest", or a specific version)
 #   diff/<every earlier WallyOS version>.ota            (automatic updates)
+# These names use the robot software version (3.0.2.<N>d, read from the OTA's manifest), which is what
+# update-engine asks for; the release itself is named by the WallyOS version (v1.2.0).
 on:
   release:
     types: [published]
@@ -16,7 +18,7 @@ concurrency:
 
 jobs:
   update:
-    if: startsWith(github.event.release.tag_name, 'v3.')
+    if: startsWith(github.event.release.tag_name, 'v')
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -24,19 +26,21 @@ jobs:
       TAG: ${{ github.event.release.tag_name }}
     steps:
       - run: |
-          V=${TAG#v}
-          gh release download "$TAG" -p "wallyos-$V.ota"
+          W=${TAG#v}
+          gh release download "$TAG" -p "wallyos-$W.ota"
           gh release download "$TAG" -p SHA256SUMS
           sha256sum -c SHA256SUMS
+          V=$(tar -xOf "wallyos-$W.ota" manifest.ini | sed -n 's/^update_version=//p')
+          echo "$V" | grep -Eq '^3\.0\.2\.[0-9]+d$' || { echo "::error::robot software version '$V' in the OTA is not 3.0.2.<N>d"; exit 1; }
           for t in full diff; do
             gh release view "$t" >/dev/null 2>&1 || gh release create "$t" --prerelease --title "Robot update files ($t)" \
-              --notes "Used by WallyOS robots to update themselves. To install WallyOS, use the newest WallyOS release instead."
+              --notes "Files WallyOS robots download for automatic updates. To install WallyOS, use the latest WallyOS release."
           done
           earlier=$(gh release view full --json assets -q '.assets[].name' | sed -n 's/^\(3\.0\.2\.[0-9]*d\)\.ota$/\1/p')
-          for n in "$V.ota" latest.ota lkg.ota; do cp "wallyos-$V.ota" "$n"; done
+          for n in "$V.ota" latest.ota lkg.ota; do cp "wallyos-$W.ota" "$n"; done
           gh release upload full "$V.ota" latest.ota lkg.ota --clobber
           for p in $earlier; do
             [ "$p" = "$V" ] && continue
-            cp "wallyos-$V.ota" "$p.ota"; gh release upload diff "$p.ota" --clobber; rm "$p.ota"
+            cp "wallyos-$W.ota" "$p.ota"; gh release upload diff "$p.ota" --clobber; rm "$p.ota"
           done
-          echo "full: $V, latest, lkg | diff: $(echo $earlier | wc -w) earlier versions point to $V"
+          echo "WallyOS $W = $V | full: $V, latest, lkg | diff: $(echo $earlier | wc -w) earlier versions point to $V"

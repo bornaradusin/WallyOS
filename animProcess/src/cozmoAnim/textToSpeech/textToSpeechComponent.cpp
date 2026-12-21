@@ -34,6 +34,8 @@
 #include "util/logging/logging.h"
 #include "util/time/universalTime.h"
 
+#include <cmath>
+#include <fstream>
 #include <memory>
 #include <fcntl.h>
 #include <unistd.h>
@@ -53,6 +55,42 @@ namespace {
 
   // Enable write to /tmp/tts.pcm?
   CONSOLE_VAR(bool, kWriteTTSFile, "TextToSpeech", false);
+
+  // WallyOS: his speech has its own volume on top of the master volume. Level 1-5, written by the engine
+  // ("talk louder" / "talk quieter", BehaviorWallySpeechVolume); without the file he talks at level 4,
+  // a bit louder than his other sounds.
+  const char* kSpeechVolumePath = "/data/data/com.anki.victor/persistent/wally/speech_volume";
+  constexpr int kDefaultSpeechVolume = 4;
+  constexpr float kSpeechGains[] = { 0.45f, 0.7f, 1.0f, 1.45f, 2.0f };
+
+  float ReadSpeechGain()
+  {
+    int level = kDefaultSpeechVolume;
+    std::ifstream in(kSpeechVolumePath);
+    int saved = 0;
+    if (in >> saved) {
+      level = (saved < 1) ? 1 : ((saved > 5) ? 5 : saved);
+    }
+    return kSpeechGains[level - 1];
+  }
+
+  // gain with a soft limiter, so a louder voice gets fuller instead of clipping
+  void ApplySpeechGain(Anki::AudioUtil::AudioChunk& chunk, float gain)
+  {
+    if (gain == 1.0f) {
+      return;
+    }
+    constexpr float kKnee = 0.6f;
+    for (auto& s : chunk) {
+      float x = (s * gain) / 32768.0f;
+      const float a = std::fabs(x);
+      if (a > kKnee) {
+        x = std::copysign(kKnee + (1.0f - kKnee) * std::tanh((a - kKnee) / (1.0f - kKnee)), x);
+      }
+      const float y = x * 32767.0f;
+      s = (short) ((y > 32767.0f) ? 32767.0f : ((y < -32768.0f) ? -32768.0f : y));
+    }
+  }
 
 }
 
@@ -181,7 +219,10 @@ Result TextToSpeechComponent::CreateSpeech(const TTSID_t ttsID,
     // Have we finished generating audio for this utterance?
     bool done = false;
 
-    Result result = GetFirstAudioData(ttsStr, durationScalar, pitchScalar, waveData, done);
+    // WallyOS: speech volume, read for every line so a change applies right away
+    const float gain = ReadSpeechGain();
+
+    Result result = GetFirstAudioData(ttsStr, durationScalar, pitchScalar, waveData, done, gain);
     if (RESULT_OK != result) {
       LOG_ERROR("TextToSpeechComponent.CreateSpeech", "Unable to get first audio data (error %d)", result);
       PushEvent({ttsID, TextToSpeechState::Invalid, 0.f});
@@ -204,7 +245,7 @@ Result TextToSpeechComponent::CreateSpeech(const TTSID_t ttsID,
     }
 
     while (result == RESULT_OK && !done) {
-      result = GetNextAudioData(waveData, done);
+      result = GetNextAudioData(waveData, done, gain);
       if (RESULT_OK != result) {
         LOG_ERROR("TextToSpeechComponent.CreateSpeech", "Unable to get next audio data (error %d)", result);
         PushEvent({ttsID, TextToSpeechState::Invalid, 0.f});
@@ -393,7 +434,8 @@ Result TextToSpeechComponent::GetFirstAudioData(const std::string & text,
                                                 float durationScalar,
                                                 float pitchScalar,
                                                 const StreamingWaveDataPtr & data,
-                                                bool & done)
+                                                bool & done,
+                                                float gain)
 {
   TextToSpeech::TextToSpeechProviderData ttsData;
   const Result result = _pvdr->GetFirstAudioData(text, durationScalar, pitchScalar, ttsData, done);
@@ -403,12 +445,13 @@ Result TextToSpeechComponent::GetFirstAudioData(const std::string & text,
     return result;
   }
 
+  ApplySpeechGain(ttsData.GetChunk(), gain);
   AppendAudioData(data, ttsData, done);
 
   return RESULT_OK;
 } // GetFirstAudioData()
 
-Result TextToSpeechComponent::GetNextAudioData(const StreamingWaveDataPtr & data, bool & done)
+Result TextToSpeechComponent::GetNextAudioData(const StreamingWaveDataPtr & data, bool & done, float gain)
 {
   TextToSpeech::TextToSpeechProviderData ttsData;
   const Result result = _pvdr->GetNextAudioData(ttsData, done);
@@ -418,6 +461,7 @@ Result TextToSpeechComponent::GetNextAudioData(const StreamingWaveDataPtr & data
     return result;
   }
 
+  ApplySpeechGain(ttsData.GetChunk(), gain);
   AppendAudioData(data, ttsData, done);
 
   return RESULT_OK;

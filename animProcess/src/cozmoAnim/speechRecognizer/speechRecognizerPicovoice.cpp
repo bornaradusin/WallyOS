@@ -30,9 +30,9 @@ float default_sensitivity_alexa = 0.50f;
 
 // victor
 const char* custom_ppn   = "/data/data/com.anki.victor/persistent/picovoice/custom_1-5-0.ppn";
-const char* default_ppn  = "/anki/data/assets/cozmo_resources/assets/picovoice/hey_vector.ppn";
+const char* default_ppn  = "/anki/data/assets/cozmo_resources/assets/picovoice/wally.ppn";  // WallyOS: wake word Wally by default (own model in persistent/ still wins)
 const char* sensitivity_path_victor = "/data/data/com.anki.victor/persistent/picovoice/sensitivity2";
-float default_sensitivity_victor = 0.60f;
+float default_sensitivity_victor = 0.80f;  // WallyOS
 
 const uint32_t frame_length = 512;
 const uint64_t keyword_length_samples = 16 * 800;

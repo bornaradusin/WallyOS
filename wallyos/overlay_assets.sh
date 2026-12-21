@@ -42,6 +42,8 @@ if [ -d "$STAGE" ]; then
     rm -rf "$STAGE/$p"; cp -a "$A/$p" "$STAGE/$p"
   done
   cp "$A/assets/anim_manifest.json" "$STAGE/assets/"
+  # Wally's own authored animations (originals) on top
+  for f in "$R"/wallyos/animations/*.json; do [ -e "$f" ] && cp "$f" "$STAGE/config/engine/animations/"; done
   echo "WallyOS assets staged in $STAGE"
 else
   echo "no staging folder at $STAGE (build first); merged sets left in $WORK"

@@ -20,6 +20,7 @@
 #include "engine/aiComponent/behaviorComponent/behaviors/animationWrappers/behaviorAnimGetInLoop.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/animationWrappers/behaviorAnimSequence.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/animationWrappers/behaviorAnimSequenceWithFace.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallySayToFace.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/animationWrappers/behaviorAnimSequenceWithObject.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/animationWrappers/behaviorCountingAnimation.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/animationWrappers/behaviorTextToSpeechLoop.h"
@@ -265,6 +266,11 @@ ICozmoBehaviorPtr BehaviorFactory::CreateBehavior(const Json::Value& config)
     case BehaviorClass::AnimSequenceWithFace:
     {
       newBehavior = ICozmoBehaviorPtr(new BehaviorAnimSequenceWithFace(config));
+      break;
+    }
+    case BehaviorClass::WallySayToFace:
+    {
+      newBehavior = ICozmoBehaviorPtr(new BehaviorWallySayToFace(config));
       break;
     }
     

@@ -271,6 +271,9 @@ enum uint_8 BehaviorClass {
   // weather
   CoordinateWeather,
   DisplayWeather,
+
+  // wally
+  WallySayToFace,
 }
 
 }

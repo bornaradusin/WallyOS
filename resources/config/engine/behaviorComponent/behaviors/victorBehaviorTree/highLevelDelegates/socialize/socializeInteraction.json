@@ -1,8 +1,7 @@
 {
-  "behaviorID" : "SocializeInteraction",
-  "behaviorClass" : "DispatcherRandom",
-
-  "behaviors" : [
+  "behaviorID": "SocializeInteraction",
+  "behaviorClass": "DispatcherRandom",
+  "behaviors": [
     {
       "behavior": "FistBump",
       "cooldown_s": 300.0,
@@ -12,6 +11,20 @@
       "behavior": "FindCubeAndPlayKeepaway",
       "cooldown_s": 500.0,
       "weight": 0.4
+    },
+    {
+      "behavior": "WallyCompliment",
+      "cooldown_s": 3600.0,
+      "weight": 0.3
+    }
+  ],
+  "anonymousBehaviors": [
+    {
+      "behaviorClass": "WallySayToFace",
+      "behaviorName": "WallyCompliment",
+      "text": "God, you're beautiful, aren't you?",
+      "animName": "anim_eyecontact_giggle_01",
+      "animLoops": 1
     }
   ]
 }

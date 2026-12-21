@@ -51,6 +51,36 @@ jobs:
           echo "version=3.0.2.${CODE}d" >> "$GITHUB_OUTPUT"
           echo "WallyOS 3.0.2.${CODE}d"
 
+      # caches: toolchain, Docker build image, compiler caches, asset inputs (saved right after use,
+      # so a failure in a later step still speeds up the next run)
+      - name: Restore toolchain
+        id: deps
+        uses: actions/cache/restore@v4
+        with:
+          path: wire-os-victor/anki-deps
+          key: anki-deps-${{ hashFiles('wire-os-victor/build/build-v.sh', 'wire-os-victor/project/victor/scripts/fetch-build-deps*.sh', 'wire-os-victor/project/buildScripts/dependencies.py', 'wire-os-victor/DEPS') }}
+
+      - name: Restore Docker build image
+        id: img
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/builder-image.tar.zst
+          key: builder-image-${{ hashFiles('wire-os-victor/build/Dockerfile', 'wire-os-victor/build/build-v.sh') }}
+
+      - name: Load Docker build image
+        if: steps.img.outputs.cache-hit == 'true'
+        run: zstd -dc "$RUNNER_TEMP/builder-image.tar.zst" | docker load
+
+      - name: Restore compiler caches
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            wire-os-victor/build/cache/ccache
+            wire-os-victor/build/cache/go
+            wire-os-victor/build/cache/user
+          key: build-cache-${{ github.sha }}
+          restore-keys: build-cache-
+
       - name: Build
         working-directory: wire-os-victor
         run: |
@@ -58,12 +88,60 @@ jobs:
           script -qec ./build/build-v.sh /dev/null
           test -x _build/vicos/Release/bin/vic-engine
 
+      - name: Save toolchain
+        if: always() && steps.deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: wire-os-victor/anki-deps
+          key: ${{ steps.deps.outputs.cache-primary-key }}
+
+      - name: Save Docker build image
+        if: always() && steps.img.outputs.cache-hit != 'true'
+        run: |
+          img=$(grep -o -m1 'CURRENT_BUILDER="[^"]*"' wire-os-victor/build/build-v.sh | cut -d'"' -f2)
+          docker image inspect "$img" >/dev/null && docker save "$img" | zstd -T0 -3 -o "$RUNNER_TEMP/builder-image.tar.zst"
+
+      - name: Upload Docker build image to the cache
+        if: always() && steps.img.outputs.cache-hit != 'true' && hashFiles(format('{0}/builder-image.tar.zst', runner.temp)) != ''
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/builder-image.tar.zst
+          key: ${{ steps.img.outputs.cache-primary-key }}
+
+      - name: Save compiler caches
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            wire-os-victor/build/cache/ccache
+            wire-os-victor/build/cache/go
+            wire-os-victor/build/cache/user
+          key: build-cache-${{ github.sha }}-${{ github.run_id }}
+
+      - name: Restore asset inputs
+        id: inputs
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            viccyware-assets
+            tools
+          key: asset-inputs-${{ hashFiles('wire-os-victor/wallyos/prepare_inputs.sh') }}
+
       - name: Sounds and animations
         working-directory: wire-os-victor
         run: |
           sh wallyos/prepare_inputs.sh
           sh wallyos/overlay_assets.sh
           find _build/vicos/Release/data/assets/cozmo_resources -type d -empty -delete
+
+      - name: Save asset inputs
+        if: always() && steps.inputs.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            viccyware-assets
+            tools
+          key: ${{ steps.inputs.outputs.cache-primary-key }}
 
       - name: Stage /anki
         working-directory: wire-os-victor

@@ -47,13 +47,52 @@
           "cooldown_s": 0.0
         },
         {
+          // WallyOS: hiccups or a stretch & yawn now and then
+          "behavior": "WallyIdleCute",
+          "cooldown_s": 1200.0,
+          "cooldown_random_factor": 0.5
+        },
+        {
           // TODO:(bn) need to make stim go up here if faces are seen. maybe need a general purpose way to do
           // this? Just always do it?
           "behavior": "ObservingOffChargerHeadOnly",
           "cooldown_s": 0.0
         }
+      ],
+      "anonymousBehaviors": [
+        {
+          "behaviorName": "WallyIdleCute",
+          "behaviorClass": "DispatcherRandom",
+          "behaviors": [
+            {
+              "behavior": "WallyHiccups",
+              "weight": 1.0,
+              "cooldown_s": 2700.0
+            },
+            {
+              "behavior": "WallyStretchYawn",
+              "weight": 1.0,
+              "cooldown_s": 2400.0
+            }
+          ],
+          "anonymousBehaviors": [
+            {
+              "behaviorClass": "AnimSequence",
+              "behaviorName": "WallyHiccups",
+              "animNames": [
+                "anim_wally_hiccups_01"
+              ]
+            },
+            {
+              "behaviorClass": "AnimSequence",
+              "behaviorName": "WallyStretchYawn",
+              "animNames": [
+                "anim_wally_yawn_01"
+              ]
+            }
+          ]
+        }
       ]
     }
   ]
 }
-

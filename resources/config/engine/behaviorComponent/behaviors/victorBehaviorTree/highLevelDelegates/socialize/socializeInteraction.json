@@ -16,6 +16,11 @@
       "behavior": "WallyCompliment",
       "cooldown_s": 3600.0,
       "weight": 0.3
+    },
+    {
+      "behavior": "WallyPeekaboo",
+      "cooldown_s": 1800.0,
+      "weight": 0.3
     }
   ],
   "anonymousBehaviors": [
@@ -25,6 +30,14 @@
       "text": "You're beautiful, aren't you?",
       "animName": "anim_eyecontact_giggle_01",
       "animLoops": 1
+    },
+    {
+      "behaviorClass": "AnimSequenceWithFace",
+      "behaviorName": "WallyPeekaboo",
+      "animNames": [
+        "anim_wally_peekaboo_01"
+      ],
+      "requireFaceForActivation": true
     }
   ]
 }

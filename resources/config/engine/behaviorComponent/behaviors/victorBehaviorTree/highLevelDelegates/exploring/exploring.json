@@ -21,6 +21,10 @@
       "cooldown_s": 1800.0
     },
     {
+      "behavior": "WallyCuriousPeek",
+      "cooldown_s": 900.0
+    },
+    {
       "behavior": "ExploringInternal",
       "cooldown_s": 0.0
     }
@@ -51,6 +55,13 @@
       "behaviorName": "WallyTreasureHunt",
       "animNames": [
         "anim_wally_treasure_01"
+      ]
+    },
+    {
+      "behaviorClass": "AnimSequence",
+      "behaviorName": "WallyCuriousPeek",
+      "animNames": [
+        "anim_wally_peek_01"
       ]
     }
   ]

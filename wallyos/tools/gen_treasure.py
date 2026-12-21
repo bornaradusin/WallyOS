@@ -63,7 +63,7 @@ def sampleAt(t):
     return Le,Re,f,lerp(a[4],b[4],u),lerp(a[5],b[5],u)
 
 # ---- audio: pick events that are actually present in the loaded sound packs ----
-sys.path.insert(0, ROOT+"/tools/wallyos")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from merge_banks import chunks, hirc_parse
 loaded=set()
 for f in glob.glob(BANKS+"/**/*.bnk", recursive=True):

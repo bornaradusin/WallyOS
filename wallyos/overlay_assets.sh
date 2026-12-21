@@ -1,0 +1,48 @@
+#!/bin/sh
+# WallyOS: build the merged sound + animation set and put it into the build's staging folder.
+# Run after build/build-v.sh, before build/deploy-v.sh.  Viccyware first, WireOS fills the gaps.
+set -e
+R=$(cd "$(dirname "$0")/.." && pwd)
+T=$R/wallyos/tools
+WORK=${WALLYOS_WORK:-/mnt/media/builder/projects/wireos/banks-work}
+VL=${VICCY_AUDIO:-/mnt/media/builder/projects/wireos/viccyware-assets/EXTERNALS/victor-audio-assets/victor_robot/victor_linux}
+WL=$R/EXTERNALS/victor-audio-assets/victor_robot/victor_linux
+STAGE=${1:-$R/_build/vicos/Release/data/assets/cozmo_resources}
+S=$WORK/sound-test
+# --- sounds
+rm -rf "$S"; mkdir -p "$S"
+for z in "$VL"/*.zip; do (cd "$S" && unzip -q -o "$z"); done
+python3 "$T/merge_banks.py" | tail -1
+cp "$WORK/merged/Init.bnk" "$WORK/merged/Wally_TTS.bnk" "$S/"
+[ -f "$S/audioBehaviorSceneEvents.json" ] || cp "$WL/audioBehaviorSceneEvents.json" "$S/"
+python3 - "$VL" "$WL" "$S" <<'PY'
+import json, os, shutil, sys
+vl, wl, s = sys.argv[1:]
+d = json.load(open(os.path.join(vl, "SoundbankBundleInfo.json")))
+d.append({"bundle_name": "Wally_TTS", "language": "SFX", "path": "Wally_TTS.bnk", "soundbank_name": "Wally_TTS"})
+json.dump(d, open(os.path.join(s, "SoundbankBundleInfo.json"), "w"))
+have = {f for _, _, fs in os.walk(s) for f in fs if f.endswith(".wem")}
+n = 0
+for dp, _, fs in os.walk(wl):
+    for f in fs:
+        if f.endswith(".wem") and f not in have:
+            rel = os.path.relpath(os.path.join(dp, f), wl)
+            os.makedirs(os.path.dirname(os.path.join(s, rel)), exist_ok=True)
+            shutil.copy2(os.path.join(dp, f), os.path.join(s, rel)); n += 1
+print("WireOS-only streamed sounds added:", n)
+PY
+python3 "$T/extra_bank.py" | tail -2
+# --- animations
+python3 "$T/merge_anims.py" | tail -3
+# --- into the staging folder
+if [ -d "$STAGE" ]; then
+  rm -rf "$STAGE/sound"; cp -a "$S" "$STAGE/sound"
+  A=$WORK/anim-merge/robot
+  for p in assets/animations assets/animationGroups assets/sprites assets/compositeImageResources config/engine/animations; do
+    rm -rf "$STAGE/$p"; cp -a "$A/$p" "$STAGE/$p"
+  done
+  cp "$A/assets/anim_manifest.json" "$STAGE/assets/"
+  echo "WallyOS assets staged in $STAGE"
+else
+  echo "no staging folder at $STAGE (build first); merged sets left in $WORK"
+fi

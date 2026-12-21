@@ -24,6 +24,13 @@ def sha256(path):
         for b in iter(lambda: f.read(1 << 20), b""): h.update(b)
     return h.hexdigest()
 
+def fsck_problems(img):
+    """e2fsck -fn, read-only: the set of problems it reports (exit 0 = none)"""
+    r = subprocess.run(["e2fsck", "-fn", img], capture_output=True, text=True)
+    print(r.stdout.strip(), flush=True)
+    if r.returncode not in (0, 4): sys.exit("e2fsck failed: %d" % r.returncode)
+    return {l.strip() for l in r.stdout.splitlines() if l.rstrip().endswith("? no")}
+
 w = tempfile.mkdtemp(prefix="wallyos-ota-")
 mnt = os.path.join(w, "mnt"); os.mkdir(mnt)
 try:
@@ -42,6 +49,7 @@ try:
     assert os.path.getsize(img) == int(m["SYSTEM"]["bytes"]) and sha256(img) == m["SYSTEM"]["sha256"], \
         "base system image does not match its manifest"
     print("base system image OK:", m["META"]["update_version"])
+    base_problems = fsck_problems(img)   # what WireOS's own image already has (e.g. inode bitmap padding)
 
     run("mount", "-o", "loop", img, mnt)
     try:
@@ -90,7 +98,9 @@ try:
         run("sync")
     finally:
         run("umount", mnt)
-    run("e2fsck", "-fn", img)
+    new_problems = fsck_problems(img) - base_problems
+    if new_problems: sys.exit("file system problems WallyOS added: %s" % sorted(new_problems))
+    print("file system check: nothing new compared with the WireOS image")
 
     # pack the system image like WireOS's ota/Makefile
     gz = os.path.join(w, "sysfs.img.gz")

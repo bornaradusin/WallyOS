@@ -35,6 +35,7 @@ jobs:
         with:
           path: wire-os-victor
           submodules: recursive
+          fetch-depth: 0   # merge_anims.py reads WireOS animations from the base commit
 
       - name: Version
         id: v

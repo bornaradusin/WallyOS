@@ -45,6 +45,8 @@ if [ -d "$STAGE" ]; then
   # Wally's own authored animations (originals) on top
   for f in "$R"/wallyos/animations/*.json; do [ -e "$f" ] && cp "$f" "$STAGE/config/engine/animations/"; done
   python3 "$T/add_to_manifest.py" "$STAGE/assets/anim_manifest.json" "$R"/wallyos/animations/*.json
+  # Wally's boot screen (solar charge panel), drawn by the generator
+  python3 "$T/gen_boot.py" "$STAGE/config/engine/animations/boot_anim.raw"
   echo "WallyOS assets staged in $STAGE"
 else
   echo "no staging folder at $STAGE (build first); merged sets left in $WORK"

@@ -17,6 +17,8 @@ Requires an **unlocked (dev) Vector on the WireOS 3.0.2.36d base** and a voice s
 
 ## Credits & license
 
+**Author:** [bornaradusin](https://github.com/bornaradusin)
+
 Thanks to Anki, Digital Dream Labs, [WireOS](https://github.com/os-vector/wire-os-victor), [Viccyware](https://github.com/The-Viccyware-Group/Viccyware) and all upstream contributors. [Full credits](https://github.com/bornaradusin/WallyOS/wiki#credits) · [License](LICENSE) · [License notes](LICENSE-README)
 
 An independent hobby project, not affiliated with Anki, Digital Dream Labs, WireOS or the Viccyware Group.

@@ -25,7 +25,7 @@
 
 #define CONSOLE_GROUP "StayOnCargerUntilCharged"
 
-CONSOLE_VAR(float, kSafeguardTimeout_s, CONSOLE_GROUP, 30*60.0f); // TODO: get better intuition for reasonable defaults
+CONSOLE_VAR(float, kSafeguardTimeout_s, CONSOLE_GROUP, 90*60.0f); // WallyOS: bigger battery needs longer to reach full (charging itself is limited by syscon)
 CONSOLE_VAR(float, kCooldown_s, CONSOLE_GROUP, 20*60.0f);
 CONSOLE_VAR(float, kMinTimeAtNominal_s, CONSOLE_GROUP, 4.0f); // >= time for any drive-off-charger anim to clear charger platform
 

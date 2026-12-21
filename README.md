@@ -1,3 +1,5 @@
+![WallyOS — A little robot. A lot of personality.](docs/wallyos-banner.png)
+
 # WallyOS
 
 A little robot. A lot of personality. Custom firmware for Anki / Digital Dream Labs **Vector**, built on [WireOS](https://github.com/os-vector/wire-os-victor) with playful features, animations and sounds from [Viccyware](https://github.com/The-Viccyware-Group/Viccyware).

@@ -1,7 +1,7 @@
 [
   {
-    "CladEvent": "AlexaNotification",
-    "AnimName": "alexaNotification"
+      "CladEvent": "AlexaNotification",
+      "AnimName": "alexaNotification"
   },
   {
       "CladEvent": "Charging",

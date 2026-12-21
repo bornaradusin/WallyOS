@@ -53,6 +53,7 @@
 #include "util/threading/threadPriority.h"
 
 #include "anki/cozmo/shared/factory/faultCodes.h"
+#include "anki/cozmo/shared/factory/emrHelper.h" // For the IsXray flag
 
 #include "proto/external_interface/shared.pb.h"
 

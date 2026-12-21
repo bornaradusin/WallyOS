@@ -24,11 +24,11 @@
 #include "engine/actions/basicActions.h"
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/beiRobotInfo.h"
 #include "engine/aiComponent/behaviorComponent/behaviorTimers.h"
-#include "engine/components/backpackLights/engineBackpackLightComponent.h"
 #include "engine/aiComponent/behaviorComponent/heldInPalmTracker.h"
 #include "engine/aiComponent/beiConditions/beiConditionFactory.h"
 #include "engine/aiComponent/beiConditions/iBEICondition.h"
 #include "engine/audio/engineRobotAudioClient.h"
+#include "engine/components/backpackLights/engineBackpackLightComponent.h"
 #include "engine/components/robotStatsTracker.h"
 #include "engine/moodSystem/moodManager.h"
 
@@ -143,6 +143,9 @@ void BehaviorReactToTouchPetting::AlwaysHandleInScope(const EngineToGameEvent& e
         if (IsActivated()) {
           GetBEI().GetBackpackLightComponent().SetBackpackAnimation(BackpackAnimationTrigger::Petting);
         }
+
+	// Undoes this commit https://github.com/kercre123/victor/commit/48344a779ad6be70e398b96f3c79db069263e8a1
+        GetBEI().GetRobotAudioClient().PostEvent(AMD_GE_GE::Play__Robot_Vic_Sfx__Touch_React, AMD_GOT::Behavior);
       } else {
         auto touchTimeRelease = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
         _checkForTimeoutTimeBliss = touchTimeRelease + _blissTimeout;
@@ -156,7 +159,6 @@ void BehaviorReactToTouchPetting::AlwaysHandleInScope(const EngineToGameEvent& e
         CancelDelegates();
         ResetTouchState();
         CancelSelf();
-        GetBEI().GetBackpackLightComponent().ClearAllBackpackLightConfigs();
       }
       break;
     }
@@ -178,7 +180,6 @@ bool BehaviorReactToTouchPetting::WantsToBeActivatedBehavior() const
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void BehaviorReactToTouchPetting::InitBehavior()
 {
-  GetBEI().GetBackpackLightComponent().ClearAllBackpackLightConfigs();
   _numPressesAtCurrentBlissLevel = 0;
   _currBlissLevel = 0;
 }
@@ -188,7 +189,11 @@ void BehaviorReactToTouchPetting::InitBehavior()
 void BehaviorReactToTouchPetting::OnBehaviorActivated()
 {
   SmartDisableKeepFaceAlive();
-  
+
+  // Start backpack lights
+  auto& blc = GetBEI().GetBackpackLightComponent();
+  blc.SetBackpackAnimation(_iConfig.backpackAnim);
+
   CancelAndPlayAnimation(_animPettingGetin);
 
   // set internal state to speed up entry into Level1 animations
@@ -391,7 +396,11 @@ void BehaviorReactToTouchPetting::OnBehaviorDeactivated()
     // bit (rather than, e.g. going back into exploring)
     GetAIComp<AIWhiteboard>().OfferPostBehaviorSuggestion( PostBehaviorSuggestions::Nothing );
   }
-  GetBEI().GetBackpackLightComponent().ClearAllBackpackLightConfigs();
+
+
+  // Kill backpack lights
+  auto& blc = GetBEI().GetBackpackLightComponent();
+  blc.ClearAllBackpackLightConfigs();
 
   ResetTouchState();
 }
@@ -410,5 +419,5 @@ void BehaviorReactToTouchPetting::ResetTouchState()
   GetBEI().GetRobotAudioClient().PostEvent(AMD_GE_GE::Stop__Robot_Vic_Sfx__Purr_Loop_Stop, AMD_GOT::Behavior);
 }
 
-} // Cozmo
+} // Vector
 } // Anki

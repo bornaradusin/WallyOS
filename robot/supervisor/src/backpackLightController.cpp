@@ -20,6 +20,7 @@
 #include "engine/components/lightsConfig.h"
 
 #include <string.h>
+#include <sys/stat.h>
 #include "clad/robotInterface/messageEngineToRobot.h"
 
 namespace Anki {
@@ -107,13 +108,11 @@ namespace BackpackLightController {
   {
     memset(&_ledParams[(int)BackpackLightLayer::BPL_USER], 0, sizeof(_ledParams[(int)BackpackLightLayer::BPL_USER]));
 
-    const u16 kTimeDiff_ms = 600;
+    const u16 kTimeDiff_ms = 1000;
     for(u8 i = 0; i < (u8)LEDId::NUM_BACKPACK_LEDS; i++)
     {
       u32 color;
-      if (_ankilights()) {
-          color = 0x80808000;
-      } else {
+      if (_wireoslights()) {
         if(i == 0) {
           color = 0x80ff0000; // red for back led
         } else if(i == 1) {
@@ -123,8 +122,18 @@ namespace BackpackLightController {
         } else {
           color = 0x80808000; // fallback color
         }
-      }  
-    
+      } else {
+        if(i == 0) {
+          color = 0xff07b5f5;
+        } else if(i == 1) {
+          color = 0xff07b5f5;
+        } else if(i == 2) {
+          color = 0xff07b5f5;
+        } else {
+          color = 0x80808000; // fallback color
+        }
+      }
+
       _ledParams[(int)BackpackLightLayer::BPL_USER].lights[i] = {
         .onColor = color,
         .offColor = 0,

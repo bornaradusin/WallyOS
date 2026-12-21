@@ -18,7 +18,8 @@ This is a hobby project for one robot. It is not affiliated with Anki, Digital D
 |---|---|---|
 | 1 | Build the WireOS base and deploy it to the robot | Done |
 | 2 | Code-only Viccyware features: no snoring at night, keepaway fixes and voice command, sleeping backpack lights, 60 fps support (off by default) | Done, running on Wally |
-| 3 | Viccyware animations, face images and sounds, merged sound banks with the WireOS voice, Wally's own animations | In progress |
+| 3 | Viccyware eyes, animations, face images and sounds; WireOS fills any gaps; WireOS voice kept on its own sound bus (`wallyos/overlay_assets.sh`) | Done, running on Wally |
+| 3b | Wally's own animations and branding | Planned |
 | 4 | Viccyware behaviour tuning (sleep, play and idle behaviour) | Planned |
 
 Features that turned out to be in WireOS already (volume mute, CubeDrive, the 24-hour timer) are not duplicated.

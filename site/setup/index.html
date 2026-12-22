@@ -273,7 +273,7 @@ function askPin(rts) {
       .then(() => { S.onDropped = null; step("pair", "done", S.vb.bleName || ""); return afterPair(); })
       .catch((e) => { S.onDropped = null; disconnect(); fail("pair", e.message, pair, "Pair again"); });
   };
-  pin.onkeydown = (e) => e.key === "Enter" && send();
+  pin.onkeydown = (e) => { if (e.key === "Enter") send(); };
   panel("Type the PIN shown on the robot's screen (6 digits).", pin, el("br"), button("Continue", send));
   pin.focus();
 }
@@ -372,7 +372,7 @@ function wifiForm(nets, note = "") {
       fail("wifi", "Wi-Fi connection failed: " + e.message, wifiScan);
     }
   };
-  pass.onkeydown = (e) => e.key === "Enter" && go();
+  pass.onkeydown = (e) => { if (e.key === "Enter") go(); };
   const items = [];
   if (note) items.push(el("p", { className: "err", textContent: note }));
   items.push("Pick the Wi-Fi network for the robot (2.4 GHz).", el("label", { textContent: "Network" }), sel, otherWrap, passWrap,

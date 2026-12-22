@@ -182,14 +182,6 @@ async function drawMap(counts, info) {
         showTip(e, `<b>${countryName(a2, info) || f.properties.name}</b><br>${fmt(n)} robot${n === 1 ? "" : "s"}`);
       })
       .on("mouseleave", hideTip);
-    // a marker on each country with robots, so small ones show too
-    const marked = land.filter(f => counts[numToA2[f.id]]);
-    svg.selectAll("circle.halo").data(marked).join("circle").attr("class", "halo").attr("r", 14)
-      .attr("fill", "var(--gold)").attr("opacity", 0.25).attr("pointer-events", "none")
-      .attr("cx", f => path.centroid(f)[0]).attr("cy", f => path.centroid(f)[1]);
-    svg.selectAll("circle.dot").data(marked).join("circle").attr("class", "dot").attr("r", 6)
-      .attr("fill", "var(--gold)").attr("pointer-events", "none")
-      .attr("cx", f => path.centroid(f)[0]).attr("cy", f => path.centroid(f)[1]);
   } catch (_) {
     el.innerHTML = '<div class="empty">The map couldn\'t load. The tables below have the same numbers.</div>';
   }

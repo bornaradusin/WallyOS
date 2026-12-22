@@ -5,6 +5,11 @@
   "associatedActiveFeature": "Exploring",
   "behaviors": [
     {
+      // WallyOS: a laser dot on the floor -> chase it (own cooldowns inside)
+      "behavior": "WallyChaseLaser",
+      "cooldown_s": 0.0
+    },
+    {
       "behavior": "ReactToMotion",
       "cooldown_s": 10.0
     },

@@ -29,6 +29,11 @@
 
       "behaviors": [
         {
+          // WallyOS: a laser dot on the floor -> chase it (off the charger only, own cooldowns inside)
+          "behavior": "WallyChaseLaser",
+          "cooldown_s": 0.0
+        },
+        {
           "behavior": "TrackingEyeContact",
           "cooldown_s": 15.0
         },

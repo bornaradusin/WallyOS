@@ -433,6 +433,11 @@
       "app_substitutions": {
         "param": "level"
       }
+    },
+    {
+      "cloud_intent": "intent_wally_laser",
+      "app_intent": "intent_wally_laser",
+      "user_intent": "wally_laser"
     }
   ],
 

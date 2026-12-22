@@ -1436,6 +1436,11 @@ namespace Vector {
 
   Result VisionComponent::UpdateDetectedIllumination(const VisionProcessingResult& procResult)
   {
+    if(_manualCameraControl ||
+       BaseStationTimer::getInstance()->GetCurrentTimeInSeconds() < _illuminationHoldUntil_s)
+    {
+      return RESULT_OK;
+    }
     ExternalInterface::RobotObservedIllumination msg( procResult.illumination );
     _robot->Broadcast(ExternalInterface::MessageEngineToGame(std::move(msg)));
     _lastIlluminationState = procResult.illumination.state;
@@ -2213,6 +2218,11 @@ namespace Vector {
 
   void VisionComponent::EnableAutoExposure(bool enable)
   {
+    if(enable && _manualCameraControl)
+    {
+      _manualCameraControl = false;
+      _illuminationHoldUntil_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds() + 5.0f;
+    }
     EnableMode(VisionMode::AutoExp, enable);
   }
 
@@ -2233,6 +2243,7 @@ namespace Vector {
     // Disable AE and WB computation on the vision thread
     EnableWhiteBalance(false);
     EnableAutoExposure(false);
+    _manualCameraControl = true;
 
     // Directly set the specified camera values, since they won't be coming from the
     // VisionSystem in a VisionProcessingResult anymore. Also manually update Viz

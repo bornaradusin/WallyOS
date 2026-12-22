@@ -444,6 +444,12 @@ struct DockingErrorSignal;
 
     IlluminationState _lastIlluminationState = IlluminationState::Unknown;
 
+    // WallyOS: while a behaviour sets the camera by hand (e.g. the dark camera of the laser game) and for a few
+    // seconds after auto exposure is back, the picture's brightness says nothing about the room: don't report
+    // illumination then (it would look like the lights went off)
+    bool  _manualCameraControl = false;
+    float _illuminationHoldUntil_s = 0.0f;
+
     #if REMOTE_CONSOLE_ENABLED
     // Array of pairs of ConsoleVars and their associated values used for toggling VisionModes
     using VisionModeConsoleVarPair = std::pair<Util::ConsoleVar<bool>*, bool>;

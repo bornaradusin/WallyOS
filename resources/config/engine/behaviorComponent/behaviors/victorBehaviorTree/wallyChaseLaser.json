@@ -1,0 +1,5 @@
+{
+  // WallyOS: chase a laser dot on the floor (exploring / observing, off the charger)
+  "behaviorID": "WallyChaseLaser",
+  "behaviorClass": "WallyChaseLaser"
+}

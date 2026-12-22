@@ -278,6 +278,7 @@ enum uint_8 BehaviorClass {
   WallyFps60,
   WallyScreen,
   WallyChargerGrace,
+  WallyChaseLaser,
 }
 
 }

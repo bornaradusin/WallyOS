@@ -17,7 +17,8 @@
     "WallyTalkQuieter",
     "WallySetSpeechVolume",
     "WallySetFps60",
-    "WallySetScreen"
+    "WallySetScreen",
+    "WallyLaserGame"
   ],
   "anonymousBehaviors": [
     {
@@ -530,6 +531,35 @@
       "behaviorClass": "WallyScreen",
       "behaviorName": "WallySetScreen",
       "respondToUserIntents": [{"type": "wally_brightness"}]
+    },
+    {
+      // "play with the laser": drive off the charger if needed, look down, find the dot and chase it
+      "behaviorClass": "DispatcherQueue",
+      "behaviorName": "WallyLaserGame",
+      "respondToUserIntents": [{"type": "wally_laser"}],
+      "wantsToBeActivatedCondition": {
+        "conditionType": "Compound",
+        "or": [
+          {
+            "conditionType": "OffTreadsState",
+            "targetState": "OnTreads"
+          },
+          {
+            "conditionType": "OnCharger"
+          }
+        ]
+      },
+      "behaviors": [
+        "DriveOffChargerFace",
+        "WallyChaseLaserVoice"
+      ],
+      "anonymousBehaviors": [
+        {
+          "behaviorClass": "WallyChaseLaser",
+          "behaviorName": "WallyChaseLaserVoice",
+          "startedByVoice": true
+        }
+      ]
     }
   ]
 }

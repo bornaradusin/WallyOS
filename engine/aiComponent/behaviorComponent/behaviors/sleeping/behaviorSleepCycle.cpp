@@ -740,7 +740,9 @@ bool BehaviorSleepCycle::GoToSleepIfNeeded()
     return true;
   }
 
-  if( !wokeRecently && checkSuggestion(PostBehaviorSuggestions::SleepOnCharger) ) {
+  // WallyOS: at night, after reacting to the dark on the charger, go back to sleep even if he just woke up
+  const bool sleepOnChargerAllowed = !wokeRecently || GetBEI().GetSleepTracker().IsNightTime();
+  if( sleepOnChargerAllowed && checkSuggestion(PostBehaviorSuggestions::SleepOnCharger) ) {
     TransitionToCharger();
     SendGoToSleepDasEvent(SleepReason::SleepOnChargerSuggestion);
     return true;

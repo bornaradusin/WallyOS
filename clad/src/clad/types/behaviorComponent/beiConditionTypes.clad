@@ -41,6 +41,7 @@ enum uint_8 BEIConditionType {
   Lambda,
   MotionDetected,
   MotionDetectedWithProx,
+  NoFaceWhileAwake,
   ObjectInitialDetection,
   ObjectKnown,
   ObjectMoved,

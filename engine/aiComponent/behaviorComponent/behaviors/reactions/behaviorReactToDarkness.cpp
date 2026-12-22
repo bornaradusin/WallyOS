@@ -18,6 +18,7 @@
 #include "engine/aiComponent/behaviorComponent/behaviorContainer.h"
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/beiRobotInfo.h"
 #include "engine/aiComponent/behaviorComponent/behaviorTimers.h"
+#include "engine/aiComponent/behaviorComponent/sleepTracker.h"
 #include "engine/aiComponent/beiConditions/conditions/conditionIlluminationDetected.h"
 #include "engine/blockWorld/blockWorld.h"
 #include "engine/blockWorld/blockWorldFilter.h"
@@ -44,6 +45,9 @@ static const char* kNumOffChargerLooksKey = "numOffChargerLooks";
 static const char* kNumOnChargerLooksKey  = "numOnChargerLooks";
 static const char* kEmotionKey            = "reactionEmotion";
 static const char* kSleepInPlaceKey       = "sleepInPlace";
+
+// WallyOS: at night react to darkness at most once in this time (he goes back to sleep after it)
+static const float kNightReactCooldown_s  = 300.0f;
 }
 
 BehaviorReactToDarkness::BehaviorReactToDarkness( const Json::Value& config )
@@ -83,6 +87,10 @@ BehaviorReactToDarkness::BehaviorReactToDarkness( const Json::Value& config )
 
 bool BehaviorReactToDarkness::WantsToBeActivatedBehavior() const
 {
+  if( GetBEI().GetSleepTracker().IsNightTime() &&
+      !GetBEI().GetBehaviorTimerManager().GetTimer( BehaviorTimerTypes::ReactToIllumination ).HasCooldownExpired( kNightReactCooldown_s ) ) {
+    return false;
+  }
   return _iConfig.positiveCondition->AreConditionsMet( GetBEI() );
 }
 

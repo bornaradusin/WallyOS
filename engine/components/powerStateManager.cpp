@@ -20,6 +20,11 @@
 #include "engine/robotInterface/messageHandler.h"
 #include "engine/robotManager.h"
 #include "osState/osState.h"
+#include "util/fileUtils/fileUtils.h"
+#include "util/math/math.h"
+
+#include <algorithm>
+#include <cstring>
 #include "platform/camera/cameraService.h"
 #include "util/console/consoleInterface.h"
 #include "util/entityComponent/dependencyManagedEntity.h"
@@ -47,7 +52,17 @@ CONSOLE_VAR( bool, kPowerSave_ProxSensorMap, CONSOLE_GROUP, true);
 CONSOLE_VAR( bool, kForceCalmMode, CONSOLE_GROUP, false);
 
 static constexpr const LCDBrightness kLCDBrightnessLow = LCDBrightness::LCDLevel_5mA;
-static constexpr const LCDBrightness kLCDBrightnessNormal = LCDBrightness::LCDLevel_10mA;
+// (normal awake brightness: WallyOS kWallyLcdLevels below)
+
+// WallyOS: awake screen levels (hardware range 0..20; Anki used 5 for power save, 10 normal, up to 20 briefly)
+static constexpr const int kWallyLcdLevels[4] = { 5, 10, 15, 10 }; // low, medium (Anki normal), high, auto
+static constexpr const int kWallyAutoBrightness = 3;
+static constexpr const int kWallyLcdDimLevel = 5;                   // auto in a dark room (= low)
+static constexpr const float kWallyDarkBeforeDim_s = 30.0f;
+static constexpr const float kWallyFadeStep_s = 0.1f;          // one level per step
+const char* kWallyDir            = "/data/data/com.anki.victor/persistent/wally";
+const char* kWallyBrightnessPath = "/data/data/com.anki.victor/persistent/wally/brightness";
+const char* kWallyBrightnessNames[4] = { "low", "medium", "high", "auto" };
 
 static constexpr const DesiredCPUFrequency kCPUFreqSaveLow = DesiredCPUFrequency::Manual200MHz;
 static constexpr const DesiredCPUFrequency kCPUFreqSaveHigh = DesiredCPUFrequency::Manual400Mhz;
@@ -74,6 +89,8 @@ PowerStateManager::PowerStateManager()
 void PowerStateManager::InitDependent(Vector::Robot* robot, const RobotCompMap& dependentComps)
 {
   _context = dependentComps.GetComponent<ContextWrapper>().context;
+
+  LoadWallyScreenSettings();
 
   // webviz controls for externally setting power save
   if (ANKI_DEV_CHEATS) {
@@ -205,6 +222,8 @@ void PowerStateManager::UpdateDependent(const RobotCompMap& dependentComps)
     }
   }
   
+  UpdateWallyScreen(dependentComps);
+
   // Send info to web viz occasionally
   if (ANKI_DEV_CHEATS) {
     const float now_sec = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
@@ -315,7 +334,8 @@ void PowerStateManager::TogglePowerSaveSetting( const RobotCompMap& components,
     }
 
     case PowerSaveSetting::LCDBacklight: {
-      const auto power = savePower ? kLCDBrightnessLow : kLCDBrightnessNormal;
+      // WallyOS: back to his chosen brightness (auto-dim fades from there if the room is dark)
+      const auto power = savePower ? kLCDBrightnessLow : static_cast<LCDBrightness>(GetWallyAwakeLevel());
       Result sendResult = _context->GetRobotManager()->GetMsgHandler()->SendMessage(
         RobotInterface::EngineToRobot( RobotInterface::SetLCDBrightnessLevel( power ) ) );
 
@@ -326,6 +346,11 @@ void PowerStateManager::TogglePowerSaveSetting( const RobotCompMap& components,
                     Util::EnumToUnderlying(sendResult));
 
       result = (sendResult == RESULT_OK);
+      if( result ) {
+        _wallyLcdLevel = Util::EnumToUnderlying(power);
+        _wallyDimmed = false;
+        _wallyDarkSince_s = -1.0f;
+      }
       break;
     }
 
@@ -374,6 +399,11 @@ void PowerStateManager::RequestLCDBrightnessChange(const LCDBrightness& level) c
   //  decides the ultimate effected change in this method.
   _context->GetRobotManager()->GetMsgHandler()->SendMessage(
         RobotInterface::EngineToRobot( RobotInterface::SetLCDBrightnessLevel( level ) ) );
+
+  // WallyOS: a full-brightness request (lighting up the charger marker) holds until the next request, which
+  // hands the screen back to his brightness setting
+  _wallyLcdOverride = (Util::EnumToUnderlying(level) > kWallyLcdLevels[2]);
+  _wallyLcdLevel = Util::EnumToUnderlying(level);
 }
 
 
@@ -436,6 +466,100 @@ void PowerStateManager::ExitPowerSave(const RobotCompMap& components)
 
   _inPowerSaveMode = false;
   _timePowerSaveToggled_s = currTime_s;
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+// WallyOS: screen brightness and auto-dim
+
+void PowerStateManager::LoadWallyScreenSettings()
+{
+  _wallyBrightness = 1;
+  if( Util::FileUtils::FileExists(kWallyBrightnessPath) ) {
+    const std::string s = Util::FileUtils::ReadFile(kWallyBrightnessPath);
+    for( int i = 0; i < 4; ++i ) {
+      if( s.compare(0, strlen(kWallyBrightnessNames[i]), kWallyBrightnessNames[i]) == 0 ) {
+        _wallyBrightness = i;
+      }
+    }
+  }
+  PRINT_NAMED_WARNING("PowerStateManager.WallyScreen.Load", "brightness %s",
+                kWallyBrightnessNames[_wallyBrightness]);
+}
+
+int PowerStateManager::GetWallyAwakeLevel() const
+{
+  return kWallyLcdLevels[Util::Clamp(_wallyBrightness, 0, 3)];
+}
+
+void PowerStateManager::SetWallyBrightness(int setting)
+{
+  _wallyBrightness = Util::Clamp(setting, 0, 3);
+  Util::FileUtils::CreateDirectory(kWallyDir, false, true);
+  if( _wallyBrightness == 1 ) {
+    Util::FileUtils::DeleteFile(kWallyBrightnessPath); // medium is the default
+  } else if( !Util::FileUtils::WriteFile(kWallyBrightnessPath, kWallyBrightnessNames[_wallyBrightness]) ) {
+    PRINT_NAMED_WARNING("PowerStateManager.WallyScreen.WriteFailed", "could not write %s", kWallyBrightnessPath);
+  }
+  PRINT_NAMED_WARNING("PowerStateManager.WallyScreen.Brightness", "%s", kWallyBrightnessNames[_wallyBrightness]);
+}
+
+void PowerStateManager::UpdateWallyScreen(const RobotCompMap& components)
+{
+  // power save (sleep) sets its own low level and wins, and so does a behavior lighting up the charger
+  if( _wallyLcdOverride ||
+      (_enabledSettings.find(PowerSaveSetting::LCDBacklight) != _enabledSettings.end()) ) {
+    _wallyDarkSince_s = -1.0f;
+    return;
+  }
+
+  const float now_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+
+  // send the level once more a little after start-up, in case the first one went out before the face was ready
+  if( !_wallyResent && now_s > 20.0f ) {
+    _wallyResent = true;
+    _wallyLcdLevel = -1;
+  }
+
+  // the camera's light check (the same one he uses to react to darkness)
+  const auto illumination = components.GetComponent<VisionComponent>().GetLastIlluminationState();
+  if( illumination == IlluminationState::Darkened ) {
+    if( _wallyDarkSince_s < 0.0f ) {
+      _wallyDarkSince_s = now_s;
+    }
+  } else if( illumination == IlluminationState::Illuminated ) {
+    _wallyDarkSince_s = -1.0f;
+  }
+
+  const bool dim = (_wallyBrightness == kWallyAutoBrightness) && (_wallyDarkSince_s >= 0.0f) && (now_s - _wallyDarkSince_s >= kWallyDarkBeforeDim_s);
+  if( dim != _wallyDimmed ) {
+    _wallyDimmed = dim;
+    PRINT_NAMED_WARNING("PowerStateManager.WallyScreen.Dim", "%s", dim ? "dark room, dimming" : "light, back up");
+  }
+
+  const int awake = GetWallyAwakeLevel();
+  const int target = dim ? std::min(kWallyLcdDimLevel, awake) : awake;
+  if( target == _wallyLcdLevel ) {
+    return;
+  }
+
+  int next = target;
+  if( _wallyLcdLevel >= 0 ) {
+    // fade one level at a time
+    if( now_s < _wallyNextFadeStep_s ) {
+      return;
+    }
+    _wallyNextFadeStep_s = now_s + kWallyFadeStep_s;
+    next = _wallyLcdLevel + ((target > _wallyLcdLevel) ? 1 : -1);
+  }
+
+  if( _context == nullptr || _context->GetRobotManager() == nullptr || _context->GetRobotManager()->GetMsgHandler() == nullptr ) {
+    return;
+  }
+  const Result res = _context->GetRobotManager()->GetMsgHandler()->SendMessage(
+    RobotInterface::EngineToRobot( RobotInterface::SetLCDBrightnessLevel( static_cast<LCDBrightness>(next) ) ) );
+  if( res == RESULT_OK ) {
+    _wallyLcdLevel = next;
+  }
 }
 
 }

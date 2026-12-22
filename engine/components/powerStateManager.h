@@ -76,6 +76,11 @@ public:
 
   void RequestLCDBrightnessChange(const LCDBrightness& level) const;
 
+  // WallyOS: face screen brightness when awake: 0 low, 1 medium (default), 2 high, 3 auto (medium in light,
+  // fades to low when the camera has seen a dark room for a while). Saved on the robot and applied right away.
+  // Power save (sleep) dimming still wins.
+  void SetWallyBrightness(int setting);
+
   // NOTE: In an ideal system, we'd work the opposite way, where specific behaviors or pieces of code could
   // request a higher power mode, and the _default_ would be power save. This would potentially allow better
   // power saving, but also be harder to debug and have systems understand what to do and not do in power save
@@ -118,6 +123,18 @@ private:
   bool _cpuThrottleLow = true;
   
   float _nextSendWebVizDataTime_sec = 0.0f;
+
+  // WallyOS screen brightness / auto-dim
+  void LoadWallyScreenSettings();
+  void UpdateWallyScreen(const RobotCompMap& components);
+  int GetWallyAwakeLevel() const;
+  int _wallyBrightness = 1;
+  float _wallyDarkSince_s = -1.0f;
+  bool _wallyDimmed = false;
+  mutable int _wallyLcdLevel = -1; // last level sent (-1: unknown, send the target straight away)
+  mutable bool _wallyLcdOverride = false; // a behavior lit the screen up on purpose (looking for the charger)
+  float _wallyNextFadeStep_s = 0.0f;
+  bool _wallyResent = false;
 };
 
 }

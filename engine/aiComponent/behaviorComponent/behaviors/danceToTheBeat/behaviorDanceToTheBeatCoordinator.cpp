@@ -18,6 +18,10 @@
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/beiRobotInfo.h"
 #include "engine/aiComponent/behaviorComponent/behaviorTimers.h"
 #include "engine/aiComponent/behaviorComponent/behaviorTypesWrapper.h"
+#include "engine/aiComponent/behaviorComponent/sleepTracker.h"
+#include "engine/components/animationComponent.h"
+#include "engine/components/movementComponent.h"
+#include "engine/components/visionComponent.h"
 
 #include "engine/components/mics/beatDetectorComponent.h"
 #include "engine/components/sensors/touchSensorComponent.h"
@@ -48,8 +52,15 @@ namespace {
   CONSOLE_VAR_RANGED(f32, kMinIntraDancingPeriod_sec, CONSOLE_GROUP, 10.f, 0.0f, 3600.0f);
 
   // WallyOS: after a listen that found no beat, don't start listening on his own again for this long
-  // (a strong beat still starts it; the "dance to the beat" voice command is a separate behavior)
+  // (a sustained strong beat still starts it; the "dance to the beat" voice command is a separate behavior)
   CONSOLE_VAR_RANGED(f32, kNoBeatListeningCooldown_sec, CONSOLE_GROUP, 600.0f, 0.0f, 3600.0f);
+
+  // WallyOS: his own motors and animation sounds look like a beat to the beat detector. Only start on his own
+  // after he has been still and quiet for longer than the detector's beat history (10 s), and only for a
+  // strong beat that has lasted a few seconds.
+  CONSOLE_VAR_RANGED(f32, kQuietBeforeListening_sec, CONSOLE_GROUP, 11.0f, 0.0f, 60.0f);
+  CONSOLE_VAR_RANGED(f32, kSustainedBeat_sec, CONSOLE_GROUP, 5.0f, 0.0f, 60.0f);
+  const float kIgnoredBeatLogPeriod_sec = 60.0f;
 }
   
 #define LOG_FUNCTION_NAME() PRINT_CH_INFO("Behaviors", "BehaviorDanceToTheBeatCoordinator", "BehaviorDanceToTheBeatCoordinator.%s", __func__);
@@ -121,16 +132,83 @@ bool BehaviorDanceToTheBeatCoordinator::WantsToBeActivatedBehavior() const
   // Override cooldowns if a 'strong' beat is detected
   const auto& beatDetector = GetBEI().GetBeatDetectorComponent();
   const bool strongBeatDetected = beatDetector.IsBeatDetected();
-  
-  // Recently listened and found no beat: wait unless there is a strong beat now
-  if (!strongBeatDetected && (_lastNoBeatListenTime_sec >= 0.f)) {
-    const float now_sec = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+  const float now_sec = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+
+  // WallyOS: never on his own while asleep, at night, on the charger in the dark, or while he is (or just was)
+  // moving or playing an animation
+  const char* blockedReason = nullptr;
+  if (AutonomousStartBlocked(blockedReason)) {
+    if (strongBeatDetected && (now_sec - _lastIgnoredBeatLogTime_sec > kIgnoredBeatLogPeriod_sec)) {
+      _lastIgnoredBeatLogTime_sec = now_sec;
+      PRINT_NAMED_WARNING("BehaviorDanceToTheBeatCoordinator.BeatIgnored", "%s", blockedReason);
+    }
+    return false;
+  }
+
+  const bool sustainedStrongBeat = strongBeatDetected &&
+                                   (_strongBeatSince_sec >= 0.f) &&
+                                   (now_sec - _strongBeatSince_sec >= kSustainedBeat_sec);
+
+  // Recently listened and found no beat: wait unless a strong beat has lasted a while
+  if (!sustainedStrongBeat && (_lastNoBeatListenTime_sec >= 0.f)) {
     if (now_sec - _lastNoBeatListenTime_sec < kNoBeatListeningCooldown_sec) {
       return false;
     }
   }
 
-  return (timersExpired || strongBeatDetected);
+  return (timersExpired || sustainedStrongBeat);
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void BehaviorDanceToTheBeatCoordinator::BehaviorUpdate()
+{
+  // WallyOS: track when he last moved or played an animation, and how long a strong beat has lasted
+  const float now_sec = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+  if ((_lastTickTime_sec < 0.f) || (now_sec - _lastTickTime_sec > 1.0f)) {
+    // not ticked for a while (out of scope), so we don't know what happened in between
+    _lastNoiseTime_sec = now_sec;
+    _strongBeatSince_sec = -1.f;
+  }
+  _lastTickTime_sec = now_sec;
+
+  const bool moving = GetBEI().GetRobotInfo().GetMoveComponent().IsMoving();
+  const bool animating = GetBEI().GetAnimationComponent().IsAnimating();
+  if (moving || animating) {
+    _lastNoiseTime_sec = now_sec;
+  }
+
+  if (GetBEI().GetBeatDetectorComponent().IsBeatDetected()) {
+    if (_strongBeatSince_sec < 0.f) {
+      _strongBeatSince_sec = now_sec;
+    }
+  } else {
+    _strongBeatSince_sec = -1.f;
+  }
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+bool BehaviorDanceToTheBeatCoordinator::AutonomousStartBlocked(const char*& reason) const
+{
+  const auto& sleepTracker = GetBEI().GetSleepTracker();
+  if (sleepTracker.IsAsleep()) {
+    reason = "asleep";
+    return true;
+  }
+  if (sleepTracker.IsNightTime()) {
+    reason = "night";
+    return true;
+  }
+  if (GetBEI().GetRobotInfo().IsOnChargerPlatform() &&
+      (GetBEI().GetVisionComponent().GetLastIlluminationState() == IlluminationState::Darkened)) {
+    reason = "dark on charger";
+    return true;
+  }
+  const float now_sec = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+  if ((_lastTickTime_sec < 0.f) || (now_sec - _lastNoiseTime_sec < kQuietBeforeListening_sec)) {
+    reason = "own motion or sound";
+    return true;
+  }
+  return false;
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -177,6 +255,12 @@ void BehaviorDanceToTheBeatCoordinator::OnBehaviorActivated()
                       &BehaviorDanceToTheBeatCoordinator::CheckIfBeatDetected);
   
   const auto& beatDetector = GetBEI().GetBeatDetectorComponent();
+  const float now_sec = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+  PRINT_NAMED_WARNING("BehaviorDanceToTheBeatCoordinator.Start",
+                "possible %d strong %d strongFor %.1fs quietFor %.1fs",
+                beatDetector.IsPossibleBeatDetected(), beatDetector.IsBeatDetected(),
+                (_strongBeatSince_sec >= 0.f) ? (now_sec - _strongBeatSince_sec) : 0.f,
+                now_sec - _lastNoiseTime_sec);
   DASMSG(dttb_coord_activated, "dttb.coord_activated", "DanceToTheBeat coordinator activated");
   DASMSG_SET(i1, beatDetector.IsPossibleBeatDetected(), "IsPossibleBeatDetected");
   DASMSG_SET(i2, beatDetector.IsBeatDetected(), "IsBeatDetected");

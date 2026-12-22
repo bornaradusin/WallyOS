@@ -29,6 +29,7 @@
 #include "engine/components/robotStatsTracker.h"
 #include "engine/components/visionComponent.h"
 #include "engine/drivingAnimationHandler.h"
+#include "engine/moodSystem/moodManager.h"
 #include "engine/navMap/mapComponent.h"
 
 #include "util/cladHelpers/cladFromJSONHelpers.h"
@@ -621,6 +622,8 @@ void BehaviorGoHome::TransitionToMountCharger()
                         const auto resultCategory = IActionRunner::GetActionResultCategory(result);
                         if (resultCategory == ActionResultCategory::SUCCESS) {
                           GetBehaviorComp<RobotStatsTracker>().IncrementBehaviorStat(BehaviorStat::MountedCharger);
+                          // WallyOS: proud of docking by himself
+                          GetBEI().GetMoodManager().TriggerEmotionEvent("MountChargerSuccess");
                           _dVars.SetSucceeded(true);
                           TransitionToPlayingNuzzleAnim();
                         } else if ((resultCategory == ActionResultCategory::RETRY) &&

@@ -9,6 +9,19 @@
       "cooldown_s": 10.0
     },
     {
+      // WallyOS: happy / proud / lonely when the mood is there, each at most every 45 min
+      "behavior": "WallyHappyWiggle",
+      "cooldown_s": 2700.0
+    },
+    {
+      "behavior": "WallyProud",
+      "cooldown_s": 2700.0
+    },
+    {
+      "behavior": "WallyLonely",
+      "cooldown_s": 2700.0
+    },
+    {
       "behavior": "Singing_Bingo",
       "cooldown_s": 300.0
     },
@@ -23,6 +36,51 @@
     }
   ],
   "anonymousBehaviors": [
+    {
+      "behaviorClass": "AnimSequence",
+      "behaviorName": "WallyHappyWiggle",
+      "animNames": [
+        "anim_wally_happy_wiggle_01"
+      ],
+      "wantsToBeActivatedCondition": {
+        "conditionType": "Emotion",
+        "emotion": "Happy",
+        "min": 0.5
+      }
+    },
+    {
+      "behaviorClass": "AnimSequence",
+      "behaviorName": "WallyLonely",
+      "animNames": [
+        "anim_wally_lonely_01"
+      ],
+      "wantsToBeActivatedCondition": {
+        "conditionType": "Compound",
+        "or": [
+          {
+            "conditionType": "Emotion",
+            "emotion": "Social",
+            "max": -0.3
+          },
+          {
+            "conditionType": "NoFaceWhileAwake",
+            "minTime_s": 2700.0
+          }
+        ]
+      }
+    },
+    {
+      "behaviorClass": "AnimSequence",
+      "behaviorName": "WallyProud",
+      "animNames": [
+        "anim_wally_proud_01"
+      ],
+      "wantsToBeActivatedCondition": {
+        "conditionType": "Emotion",
+        "emotion": "Confident",
+        "min": 0.4
+      }
+    },
     {
       "behaviorName": "ExploringInternal",
       "behaviorClass": "Exploring",
@@ -76,22 +134,7 @@
           "cooldown_s": 1800.0
         },
         {
-          "behavior": "WallyHappyWiggle",
-          "weight": 2.0,
-          "cooldown_s": 2700.0
-        },
-        {
           "behavior": "WallyGrumpy",
-          "weight": 2.0,
-          "cooldown_s": 2700.0
-        },
-        {
-          "behavior": "WallyLonely",
-          "weight": 2.0,
-          "cooldown_s": 2700.0
-        },
-        {
-          "behavior": "WallyProud",
           "weight": 2.0,
           "cooldown_s": 2700.0
         },
@@ -183,18 +226,6 @@
         },
         {
           "behaviorClass": "AnimSequence",
-          "behaviorName": "WallyHappyWiggle",
-          "animNames": [
-            "anim_wally_happy_wiggle_01"
-          ],
-          "wantsToBeActivatedCondition": {
-            "conditionType": "Emotion",
-            "emotion": "Happy",
-            "min": 0.5
-          }
-        },
-        {
-          "behaviorClass": "AnimSequence",
           "behaviorName": "WallyGrumpy",
           "animNames": [
             "anim_wally_grumpy_01"
@@ -202,30 +233,6 @@
           "wantsToBeActivatedCondition": {
             "conditionType": "SimpleMood",
             "mood": "Frustrated"
-          }
-        },
-        {
-          "behaviorClass": "AnimSequence",
-          "behaviorName": "WallyLonely",
-          "animNames": [
-            "anim_wally_lonely_01"
-          ],
-          "wantsToBeActivatedCondition": {
-            "conditionType": "Emotion",
-            "emotion": "Social",
-            "max": -0.3
-          }
-        },
-        {
-          "behaviorClass": "AnimSequence",
-          "behaviorName": "WallyProud",
-          "animNames": [
-            "anim_wally_proud_01"
-          ],
-          "wantsToBeActivatedCondition": {
-            "conditionType": "Emotion",
-            "emotion": "Confident",
-            "min": 0.5
           }
         },
         {

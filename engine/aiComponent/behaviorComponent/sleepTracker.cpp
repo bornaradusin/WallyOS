@@ -73,6 +73,10 @@ void SleepTracker::SetIsSleeping(bool sleeping)
            "%s",
            sleeping ? "asleep" : "awake");
 
+  if( _asleep && !sleeping ) {
+    // WallyOS: remember when he woke up
+    _awakeSince_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+  }
   _asleep = sleeping;
 }
 
@@ -142,6 +146,14 @@ bool SleepTracker::IsSleepy(const bool fromSleep) const
 
   const bool isSleepy = _sleepDebt_s > debtToConsiderSleepy;
   return isSleepy;
+}
+
+float SleepTracker::GetTimeAwake_s() const
+{
+  if( _asleep ) {
+    return 0.0f;
+  }
+  return BaseStationTimer::getInstance()->GetCurrentTimeInSeconds() - _awakeSince_s;
 }
 
 bool SleepTracker::IsNightTime() const

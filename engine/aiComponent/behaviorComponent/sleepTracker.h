@@ -48,6 +48,11 @@ public:
   // check if local time is within the defined "night time" hours
   bool IsNightTime() const;
 
+  // WallyOS: asleep right now, and how long he has been awake (0 while asleep; counts from engine start
+  // if he has not slept yet)
+  bool IsAsleep() const { return _asleep; }
+  float GetTimeAwake_s() const;
+
   // Add sleep debt if the current debt is below the provided min. This can be useful to make sure the robot
   // wants to say asleep for at least a certain amount of time
   void EnsureSleepDebtAtLeast(float minDebt_s);
@@ -59,6 +64,7 @@ private:
 
   float _nextUpdateTime_s = 0.0f;
   bool _asleep = false;
+  float _awakeSince_s = 0.0f;
 
   std::vector<::Signal::SmartHandle> _eventHandles;
 

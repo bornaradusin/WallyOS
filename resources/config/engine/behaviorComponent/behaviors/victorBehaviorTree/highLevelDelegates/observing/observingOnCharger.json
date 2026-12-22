@@ -19,8 +19,27 @@
       "cooldown_s": 0.0
     },
     {
+      // WallyOS: happy / proud / lonely when the mood is there, each at most every 45 min
+      "behavior": "WallyHappyWiggle",
+      "cooldown_s": 2700.0
+    },
+    {
+      "behavior": "WallyProud",
+      "cooldown_s": 2700.0
+    },
+    {
+      "behavior": "WallyLonely",
+      "cooldown_s": 2700.0
+    },
+    {
       "behavior": "WallySolarRecharge",
       "cooldown_s": 2400.0
+    },
+    {
+      // WallyOS: a gentle idle now and then on the charger, face/head only
+      "behavior": "WallyIdleCuteOnCharger",
+      "cooldown_s": 1200.0,
+      "cooldown_random_factor": 0.5
     },
     {
       "behavior": "ObservingOnChargerIdle",
@@ -28,6 +47,206 @@
     }
   ],
   "anonymousBehaviors": [
+    {
+      "behaviorClass": "AnimSequence",
+      "behaviorName": "WallyHappyWiggle",
+      "animNames": [
+        "anim_wally_happy_wiggle_01"
+      ],
+      "tracksToLock": [
+        "BODY_TRACK",
+        "LIFT_TRACK"
+      ],
+      "wantsToBeActivatedCondition": {
+        "conditionType": "Compound",
+        "and": [
+          {
+            "conditionType": "Compound",
+            "and": [
+              {
+                "conditionType": "OnCharger"
+              },
+              {
+                "conditionType": "Compound",
+                "not": {
+                  "conditionType": "IsNightTime"
+                }
+              }
+            ]
+          },
+          {
+            "conditionType": "Emotion",
+            "emotion": "Happy",
+            "min": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "behaviorClass": "AnimSequence",
+      "behaviorName": "WallyLonely",
+      "animNames": [
+        "anim_wally_lonely_01"
+      ],
+      "tracksToLock": [
+        "BODY_TRACK",
+        "LIFT_TRACK"
+      ],
+      "wantsToBeActivatedCondition": {
+        "conditionType": "Compound",
+        "and": [
+          {
+            "conditionType": "Compound",
+            "and": [
+              {
+                "conditionType": "OnCharger"
+              },
+              {
+                "conditionType": "Compound",
+                "not": {
+                  "conditionType": "IsNightTime"
+                }
+              }
+            ]
+          },
+          {
+            "conditionType": "Compound",
+            "or": [
+              {
+                "conditionType": "Emotion",
+                "emotion": "Social",
+                "max": -0.3
+              },
+              {
+                "conditionType": "NoFaceWhileAwake",
+                "minTime_s": 2700.0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "behaviorClass": "AnimSequence",
+      "behaviorName": "WallyProud",
+      "animNames": [
+        "anim_wally_proud_01"
+      ],
+      "tracksToLock": [
+        "BODY_TRACK",
+        "LIFT_TRACK"
+      ],
+      "wantsToBeActivatedCondition": {
+        "conditionType": "Compound",
+        "and": [
+          {
+            "conditionType": "Compound",
+            "and": [
+              {
+                "conditionType": "OnCharger"
+              },
+              {
+                "conditionType": "Compound",
+                "not": {
+                  "conditionType": "IsNightTime"
+                }
+              }
+            ]
+          },
+          {
+            "conditionType": "Emotion",
+            "emotion": "Confident",
+            "min": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "behaviorName": "WallyIdleCuteOnCharger",
+      "behaviorClass": "DispatcherRandom",
+      "wantsToBeActivatedCondition": {
+        "conditionType": "Compound",
+        "and": [
+          {
+            "conditionType": "OnCharger"
+          },
+          {
+            "conditionType": "Compound",
+            "not": {
+              "conditionType": "IsNightTime"
+            }
+          }
+        ]
+      },
+      "behaviors": [
+        {
+          "behavior": "WallyHiccups",
+          "weight": 1.0,
+          "cooldown_s": 2700.0
+        },
+        {
+          "behavior": "WallyStretchYawn",
+          "weight": 1.0,
+          "cooldown_s": 2400.0
+        },
+        {
+          "behavior": "WallySneeze",
+          "weight": 1.0,
+          "cooldown_s": 2400.0
+        },
+        {
+          "behavior": "WallyDaydream",
+          "weight": 1.0,
+          "cooldown_s": 2700.0
+        }
+      ],
+      "anonymousBehaviors": [
+        {
+          "behaviorClass": "AnimSequence",
+          "behaviorName": "WallyHiccups",
+          "animNames": [
+            "anim_wally_hiccups_01"
+          ],
+          "tracksToLock": [
+            "BODY_TRACK",
+            "LIFT_TRACK"
+          ]
+        },
+        {
+          "behaviorClass": "AnimSequence",
+          "behaviorName": "WallyStretchYawn",
+          "animNames": [
+            "anim_wally_yawn_01"
+          ],
+          "tracksToLock": [
+            "BODY_TRACK",
+            "LIFT_TRACK"
+          ]
+        },
+        {
+          "behaviorClass": "AnimSequence",
+          "behaviorName": "WallySneeze",
+          "animNames": [
+            "anim_wally_sneeze_01"
+          ],
+          "tracksToLock": [
+            "BODY_TRACK",
+            "LIFT_TRACK"
+          ]
+        },
+        {
+          "behaviorClass": "AnimSequence",
+          "behaviorName": "WallyDaydream",
+          "animNames": [
+            "anim_wally_daydream_01"
+          ],
+          "tracksToLock": [
+            "BODY_TRACK",
+            "LIFT_TRACK"
+          ]
+        }
+      ]
+    },
     {
       "behaviorClass": "DispatcherPassThrough",
       "behaviorName": "ReactToMotionOnCharger",

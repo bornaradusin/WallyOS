@@ -16,7 +16,8 @@
     "WallyTalkLouder",
     "WallyTalkQuieter",
     "WallySetSpeechVolume",
-    "WallySetFps60"
+    "WallySetFps60",
+    "WallySetScreen"
   ],
   "anonymousBehaviors": [
     {
@@ -524,6 +525,11 @@
       "behaviorClass": "WallyFps60",
       "behaviorName": "WallySetFps60",
       "respondToUserIntents": [{"type": "wally_fps60"}]
+    },
+    {
+      "behaviorClass": "WallyScreen",
+      "behaviorName": "WallySetScreen",
+      "respondToUserIntents": [{"type": "wally_brightness"}]
     }
   ]
 }

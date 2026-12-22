@@ -37,6 +37,7 @@ protected:
   virtual void InitBehavior() override;
   virtual bool WantsToBeActivatedBehavior() const override;
   virtual void OnBehaviorActivated() override;
+  virtual void BehaviorUpdate() override;
 
 private:
 
@@ -67,6 +68,15 @@ private:
 
   // WallyOS: time of the last listen that found no beat (kept across activations)
   float _lastNoBeatListenTime_sec = -1.f;
+
+  // WallyOS: last time he moved or played an animation, start of the current strong beat, last tick
+  float _lastNoiseTime_sec = -1.f;
+  float _strongBeatSince_sec = -1.f;
+  float _lastTickTime_sec = -1.f;
+  mutable float _lastIgnoredBeatLogTime_sec = -1000.f;
+
+  // WallyOS: true (with a reason) if he should not start listening for beats on his own right now
+  bool AutonomousStartBlocked(const char*& reason) const;
   
   // After listening is complete, check if there is a confident beat or not. If so, dispatch the proper behaviors
   void CheckIfBeatDetected();

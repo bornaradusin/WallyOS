@@ -105,6 +105,11 @@ structure UserIntent_OnOff
   string on_off
 }
 
+structure UserIntent_Level
+{
+  string level
+}
+
 structure UserIntent_EyeColor
 {
   string eye_color
@@ -214,6 +219,7 @@ union dupes_allowed UserIntent
   UserIntent_Void             wally_talk_quieter,
   UserIntent_Volume           wally_speech_volume,
   UserIntent_OnOff            wally_fps60,
+  UserIntent_Level            wally_brightness,
 
   // used for validation to know when the above "normal intents" end
   UserIntent_Void               test_SEPARATOR,

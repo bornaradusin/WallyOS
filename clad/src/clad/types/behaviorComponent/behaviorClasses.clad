@@ -276,6 +276,7 @@ enum uint_8 BehaviorClass {
   WallySayToFace,
   WallySpeechVolume,
   WallyFps60,
+  WallyScreen,
 }
 
 }

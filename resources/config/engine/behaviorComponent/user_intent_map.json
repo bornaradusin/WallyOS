@@ -47,6 +47,7 @@
     },
     {
       "cloud_intent": "intent_play_fistbump",
+      "app_intent": "intent_play_fistbump",
       "user_intent": "play_fistbump"
     },
     {
@@ -344,6 +345,7 @@
     },
     {
       "cloud_intent": "intent_play_keepaway",
+      "app_intent": "intent_play_keepaway",
       "user_intent": "play_keepaway"
     },
     {
@@ -361,6 +363,7 @@
     },
     {
       "cloud_intent": "intent_wally_flipcoin",
+      "app_intent": "intent_wally_flipcoin",
       "user_intent": "wally_flip_coin"
     },
     {
@@ -369,6 +372,7 @@
     },
     {
       "cloud_intent": "intent_wally_highfive",
+      "app_intent": "intent_wally_highfive",
       "user_intent": "wally_high_five"
     },
     {
@@ -381,14 +385,17 @@
     },
     {
       "cloud_intent": "intent_wally_rockpaperscissors",
+      "app_intent": "intent_wally_rockpaperscissors",
       "user_intent": "wally_rock_paper_scissors"
     },
     {
       "cloud_intent": "intent_wally_rolldice",
+      "app_intent": "intent_wally_rolldice",
       "user_intent": "wally_roll_dice"
     },
     {
       "cloud_intent": "intent_wally_sing",
+      "app_intent": "intent_wally_sing",
       "user_intent": "wally_sing"
     },
     {
@@ -417,6 +424,14 @@
       "app_intent": "intent_wally_fps60",
       "app_substitutions": {
         "param": "on_off"
+      }
+    },
+    {
+      "user_intent": "wally_brightness",
+      "cloud_intent": "intent_wally_brightness",
+      "app_intent": "intent_wally_brightness",
+      "app_substitutions": {
+        "param": "level"
       }
     }
   ],

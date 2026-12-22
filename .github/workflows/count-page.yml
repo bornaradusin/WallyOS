@@ -5,7 +5,7 @@ name: Count page
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'docs/wallyos-banner.png', '.github/workflows/count-page.yml']
+    paths: ['site/**', 'docs/wallyos-banner-dark.png', '.github/workflows/count-page.yml']
   workflow_dispatch:
 
 permissions:
@@ -25,7 +25,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: cp docs/wallyos-banner.png site/count/banner.png
+      - run: cp docs/wallyos-banner-dark.png site/count/banner.png
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

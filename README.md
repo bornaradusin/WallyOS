@@ -1,4 +1,7 @@
-![WallyOS — A little robot. A lot of personality.](docs/wallyos-banner.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/wallyos-banner-dark.png">
+  <img src="docs/wallyos-banner-light.png" alt="WallyOS — A little robot. A lot of personality.">
+</picture>
 
 A little robot. A lot of personality. Custom firmware for Anki / Digital Dream Labs **Vector** that turns him into a playful little companion: his own behaviours, moods, games, screen effects and sounds, while keeping full voice control.
 
@@ -15,6 +18,8 @@ A little robot. A lot of personality. Custom firmware for Anki / Digital Dream L
 Requires an **unlocked (dev) Vector running WireOS** (to install from) and a voice server such as wire-pod. See the [wiki](https://github.com/bornaradusin/WallyOS/wiki) for the full feature list, requirements and installation instructions.
 
 ## Robot count
+
+[![WallyOS robot count](https://wallyos-count.pc5-results.workers.dev/v1/card.svg)](https://bornaradusin.github.io/WallyOS/count/)
 
 Once a day a WallyOS robot sends its WallyOS version, its country (from its internet connection; the address isn't stored) and an anonymous code that changes every day, so we can [count the robots](https://bornaradusin.github.io/WallyOS/count/). No name, serial number or IP address is stored.
 

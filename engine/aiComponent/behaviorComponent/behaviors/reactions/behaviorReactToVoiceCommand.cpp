@@ -408,6 +408,7 @@ void BehaviorReactToVoiceCommand::OnBehaviorActivated()
 
   UserIntentComponent& uic = GetBehaviorComp<UserIntentComponent>();
   uic.ClearPendingTriggerWord();
+  GetBEI().GetMicComponent().NoteVoiceCommand( BaseStationTimer::getInstance()->GetCurrentTimeInSeconds() );
 
   auto* gi = GetBEI().GetRobotInfo().GetGatewayInterface();
   if( gi != nullptr ) {

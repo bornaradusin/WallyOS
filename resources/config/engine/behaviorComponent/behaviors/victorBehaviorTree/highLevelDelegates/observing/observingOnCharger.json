@@ -37,6 +37,12 @@
       "cooldown_s": 2400.0
     },
     {
+      // WallyOS: a rare game of snake on his screen (the behavior also keeps an hour between games)
+      "behavior": "WallySnakeGame",
+      "cooldown_s": 5400.0,
+      "cooldown_random_factor": 0.5
+    },
+    {
       // WallyOS: a gentle idle now and then on the charger, face/head only
       "behavior": "WallyIdleCuteOnCharger",
       "cooldown_s": 1200.0,

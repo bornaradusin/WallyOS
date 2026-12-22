@@ -115,6 +115,11 @@
           "cooldown_s": 1200.0
         },
         {
+          "behavior": "WallySnakeGame",
+          "weight": 0.5,
+          "cooldown_s": 5400.0
+        },
+        {
           "behavior": "WallyTreasureHunt",
           "weight": 1.0,
           "cooldown_s": 1800.0

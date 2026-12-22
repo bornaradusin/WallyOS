@@ -25,7 +25,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: cp docs/wallyos-banner-dark.png site/count/banner.png
+      - run: cp docs/wallyos-banner-dark.png site/count/banner-v2.png
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

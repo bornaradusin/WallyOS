@@ -7,7 +7,7 @@ SKIP={"Init.bnk","Victor_VO.bnk"}
 def didx(d): return [struct.unpack_from("<III",d,i) for i in range(0,len(d),12)]
 # children per object from the wwiser dump of the WireOS banks
 kids=collections.defaultdict(list); cur=None
-for line in open(os.environ.get("WALLYOS_ROOT", "/mnt/media/builder/projects/wireos") + "/banks-work/wireos/all.txt",errors="replace"):
+for line in open(os.environ.get("WALLYOS_ROOT", "/mnt/media/builder/projects/wallyos") + "/banks-work/wireos/all.txt",errors="replace"):
     m=re.search(r"sid\s+ulID = (\d+)$",line.rstrip())
     if m: cur=int(m.group(1)); continue
     m=re.search(r"(?:ulChildID|ChildID) = (\d+)",line)
@@ -70,7 +70,7 @@ TYPE_ORDER={17:0,1:1,2:2,5:3,6:3,9:3,7:3,11:3,3:5,4:6}
 items=sorted(out.items(), key=lambda kv:(TYPE_ORDER.get(kv[1][0],4), height(kv[0]) if kv[1][0] in (5,6,7,9,11) else 0))
 ch+=[(b"DIDX",di),(b"DATA",da),(b"HIRC",hirc_pack([(i,bytes(r)) for i,r in items]))]
 open(os.path.join(OUT,"Wally_WireOS_extra.bnk"),"wb").write(pack(ch))
-S=os.environ.get("WALLYOS_ROOT", "/mnt/media/builder/projects/wireos") + "/banks-work/sound-test"
+S=os.environ.get("WALLYOS_ROOT", "/mnt/media/builder/projects/wallyos") + "/banks-work/sound-test"
 for f in os.listdir(S):
     if f.startswith(("Wally_X_","Wally_T_")): os.remove(os.path.join(S,f))
 import shutil; shutil.copy2(os.path.join(OUT,"Wally_WireOS_extra.bnk"),S)

@@ -5,11 +5,11 @@ import glob, os, re, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from merge_banks import chunks, hirc_parse, fnv1
 
-DUMP = os.environ.get("WALLYOS_ROOT", "/mnt/media/builder/projects/wireos") + "/banks-work/wireos/all.txt"   # wwiser dump: container children
+DUMP = os.environ.get("WALLYOS_ROOT", "/mnt/media/builder/projects/wallyos") + "/banks-work/wireos/all.txt"   # wwiser dump: container children
 _db = None
 
-WIREOS = (os.environ.get("WALLYOS_ROOT", "/mnt/media/builder/projects/wireos") + "/banks-work/wireos",                      # WireOS's own sound packs
-          os.environ.get("WALLYOS_ROOT", "/mnt/media/builder/projects/wireos") + "/wire-os-victor/EXTERNALS/victor-audio-assets/victor_robot/victor_linux")
+WIREOS = (os.environ.get("WALLYOS_ROOT", "/mnt/media/builder/projects/wallyos") + "/banks-work/wireos",                      # WireOS's own sound packs
+          os.environ.get("WALLYOS_ROOT", "/mnt/media/builder/projects/wallyos") + "/wallyos/EXTERNALS/victor-audio-assets/victor_robot/victor_linux")
 
 def _load(sound_dir):
     """sound_dir: one folder, or (banks folder, folder with the streamed .wem files)"""

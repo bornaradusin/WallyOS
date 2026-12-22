@@ -4,7 +4,7 @@
 set -e
 R=$(cd "$(dirname "$0")/.." && pwd)
 T=$R/wallyos/tools
-export WALLYOS_ROOT=${WALLYOS_ROOT:-/mnt/media/builder/projects/wireos}
+export WALLYOS_ROOT=${WALLYOS_ROOT:-/mnt/media/builder/projects/wallyos}
 WORK=${WALLYOS_WORK:-$WALLYOS_ROOT/banks-work}
 VL=${VICCY_AUDIO:-$WALLYOS_ROOT/viccyware-assets/EXTERNALS/victor-audio-assets/victor_robot/victor_linux}
 WL=$R/EXTERNALS/victor-audio-assets/victor_robot/victor_linux

@@ -3,7 +3,7 @@
 #   viccyware-assets/EXTERNALS   Viccyware's animations and sound packs (pinned commit)
 #   tools/wwiser                 wwiser, used to read the Wwise sound banks (pinned commit)
 #   banks-work/wireos, viccy     the sound banks unpacked, plus wwiser dumps of them
-# Usage: WALLYOS_ROOT=<folder that holds the repo as wire-os-victor> wallyos/prepare_inputs.sh
+# Usage: WALLYOS_ROOT=<folder that holds the repo as wallyos> wallyos/prepare_inputs.sh
 set -e
 R=$(cd "$(dirname "$0")/.." && pwd)
 ROOT=${WALLYOS_ROOT:-$(dirname "$R")}

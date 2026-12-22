@@ -79,7 +79,7 @@
     <p>Once a day, at a random time, a robot running WallyOS sends one small message. It holds only:</p>
     <ul>
       <li>the WallyOS version, for example 1.3.2</li>
-      <li>the country, worked out from the time zone set on the robot</li>
+      <li>the country of its internet connection (looked up by Cloudflare when the message arrives; the address itself is not stored)</li>
       <li>an anonymous code that changes every day, so a robot is counted once a day. It can't be traced back to the robot.</li>
     </ul>
     <p>No name, serial number or IP address is stored. Addresses are only kept as salted hashes for the day, to stop

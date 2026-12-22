@@ -98,7 +98,7 @@ crash_note() {
 }
 
 # ---------------------------------------------------------------------------------------------------------------
-# robot count: version, country (from the time zone) and a code that changes every day and can't be traced back
+# robot count: version, country (the server uses its own lookup of the connection; the time zone is only a fallback) and a code that changes every day and can't be traced back
 # to the robot. Once a day at a random time, one retry an hour later, then not again that day.
 country() {
   tz=$(cat /data/etc/timezone 2> /dev/null)

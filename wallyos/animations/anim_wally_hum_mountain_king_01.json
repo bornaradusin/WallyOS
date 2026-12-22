@@ -599,7 +599,7 @@
   {
    "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
    "radius_mm": "STRAIGHT",
-   "speed": 35,
+   "speed": 10,
    "triggerTime_ms": 300,
    "durationTime_ms": 1100,
    "Name": "BodyMotionKeyFrame"
@@ -2873,7 +2873,7 @@
   {
    "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
    "radius_mm": "STRAIGHT",
-   "speed": 35,
+   "speed": 10,
    "triggerTime_ms": 1700,
    "durationTime_ms": 1100,
    "Name": "BodyMotionKeyFrame"
@@ -5147,7 +5147,7 @@
   {
    "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
    "radius_mm": "STRAIGHT",
-   "speed": 35,
+   "speed": 10,
    "triggerTime_ms": 3100,
    "durationTime_ms": 1100,
    "Name": "BodyMotionKeyFrame"
@@ -7482,7 +7482,7 @@
   {
    "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
    "radius_mm": "STRAIGHT",
-   "speed": 35,
+   "speed": 10,
    "triggerTime_ms": 4500,
    "durationTime_ms": 1100,
    "Name": "BodyMotionKeyFrame"

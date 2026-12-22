@@ -2789,7 +2789,7 @@
   {
    "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
    "radius_mm": "STRAIGHT",
-   "speed": 80,
+   "speed": 50,
    "triggerTime_ms": 1700,
    "durationTime_ms": 800,
    "Name": "BodyMotionKeyFrame"

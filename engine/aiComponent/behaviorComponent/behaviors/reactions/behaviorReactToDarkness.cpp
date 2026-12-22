@@ -113,10 +113,9 @@ void BehaviorReactToDarkness::GetBehaviorJsonKeys( std::set<const char*>& expect
 
 void BehaviorReactToDarkness::GetAllDelegates(std::set<IBehavior*>& delegates) const
 {
-  if( !_iConfig.sleepInPlace )
-  {
-    delegates.insert( _iConfig.goHomeBehavior.get() );
-  }
+  // WallyOS: off the charger he always goes home in the dark now (the sleep-in-place branch below is
+  // commented out), so go-home must always be an allowed delegate
+  delegates.insert( _iConfig.goHomeBehavior.get() );
 }
 
 void BehaviorReactToDarkness::InitBehavior()

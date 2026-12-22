@@ -88,7 +88,8 @@
       "minSearchRadius_m": 0.0,
       "maxSearchRadius_m": 0.5,
       "maxChargerDistance_m": 2.0,
-      "pAcceptKnownAreas": 0.4,
+      "pAcceptKnownAreas": 0.75,
+
       "motionProfile": {
         "speed_mmps": 120.0,
         "isCustom": true
@@ -238,6 +239,15 @@
         {
           "behaviorClass": "DispatcherRandom",
           "behaviorName": "WallyHumming",
+          // WallyOS: the humming animations drive forward a little, so only with a clear path ahead
+          "wantsToBeActivatedCondition": {
+            "conditionType": "Compound",
+            "not": {
+              "conditionType": "ProxInRange",
+              "minProxDist_mm": 0.0,
+              "maxProxDist_mm": 200.0
+            }
+          },
           "behaviors": [
             {
               "behavior": "WallyHum_cancan",
@@ -339,10 +349,24 @@
           "animNames": [
             "anim_wally_low_battery_01"
           ],
+          // WallyOS: it drives forward a little, so only with a clear path ahead
           "wantsToBeActivatedCondition": {
-            "conditionType": "BatteryLevel",
-            "targetBatteryLevel": "Nominal",
-            "maxVolts": 3.72
+            "conditionType": "Compound",
+            "and": [
+              {
+                "conditionType": "BatteryLevel",
+                "targetBatteryLevel": "Nominal",
+                "maxVolts": 3.72
+              },
+              {
+                "conditionType": "Compound",
+                "not": {
+                  "conditionType": "ProxInRange",
+                  "minProxDist_mm": 0.0,
+                  "maxProxDist_mm": 200.0
+                }
+              }
+            ]
           }
         }
       ]

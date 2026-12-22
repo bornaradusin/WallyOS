@@ -13,7 +13,7 @@ A little robot. A lot of personality. Custom firmware for Anki / Digital Dream L
 - **A new look and feel** — amber-gold eyes, a solar-charge boot screen and the “Hey Wally” wake word.
 - **Voice stays connected** — works with [wire-pod](https://github.com/kercre123/wire-pod), including [my build](https://github.com/bornaradusin/wire-pod) with local Whisper support.
 - **More responsive listening** — say the wake word or press his button while he answers to speak again.
-- **Games and tricks** — laser chase, high five, rock paper scissors, reminders, self-destruct and more.
+- **Games and tricks** — comes to your hand, laser chase, high five, rock paper scissors, snake, reminders, self-destruct and more.
 
 Requires an **unlocked (dev) Vector running WireOS** (to install from) and a voice server such as wire-pod. See the [wiki](https://github.com/bornaradusin/WallyOS/wiki) for the full feature list, requirements and installation instructions.
 

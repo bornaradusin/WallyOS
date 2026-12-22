@@ -44,8 +44,10 @@ private:
   void Relief();
 
   struct InstanceConfig {
-    float minFall_ms      = 120.f;   // free fall at least this long = a real drop
-    float fastPickup_mmps2 = 9000.f; // peak |accel - g| in the half second before a pick-up
+    float minFall_ms      = 350.f;   // free fall at least this long, then a landing bump = a real drop
+    float fastPickup_mmps2 = 14000.f; // |accel - g| this high for several samples before a pick-up = snatched
+    float impact_mmps2    = 12000.f; // the landing bump after a fall
+    float chargerQuiet_s  = 2.5f;    // nothing counts this soon after leaving the charger
     float cooldown_s      = 120.f;
     float window_s        = 1.5f;    // react within this time of the fright
     float maxScared_s     = 12.f;
@@ -59,6 +61,9 @@ private:
   float _lastAgitated_s = 0.f;
   OffTreadsState _lastTreads = OffTreadsState::OnTreads;
   std::deque<float> _devs;      // recent |accel| - g, mm/s^2
+  float _lastOnCharger_s = -1000.f;
+  float _fallAt_s = -1.f;       // a long enough free fall, waiting for the landing bump
+  float _fallPeak = 0.f;
 
   // active
   enum class State { Static, Scared, Relief } _state = State::Static;

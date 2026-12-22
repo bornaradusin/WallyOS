@@ -28,6 +28,7 @@ protected:
   virtual void GetBehaviorOperationModifiers(BehaviorOperationModifiers& modifiers) const override {
     modifiers.wantsToBeActivatedWhenOnCharger = true;
     modifiers.wantsToBeActivatedWhenOffTreads = false; // picked up -> the grace ends
+    modifiers.behaviorAlwaysDelegates = false;         // it just waits (nothing delegated), ended in BehaviorUpdate
   }
   virtual void GetBehaviorJsonKeys(std::set<const char*>& expectedKeys) const override {}
   virtual void OnBehaviorActivated() override;

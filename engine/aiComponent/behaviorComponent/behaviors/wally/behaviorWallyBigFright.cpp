@@ -55,9 +55,15 @@ void BehaviorWallyBigFright::AlwaysHandleInScope(const RobotToEngineEvent& event
     case RobotInterface::RobotToEngineTag::fallingEvent:
     {
       const auto& msg = event.GetData().Get_fallingEvent();
-      LOG_WARNING("WallyBigFright.Fall", "free fall %u ms", msg.duration_ms);
-      if( msg.duration_ms >= _iConfig.minFall_ms ) {
-        _frightAt_s = now;
+      const bool nearCharger = (now - _lastOnCharger_s) < _iConfig.chargerQuiet_s;
+      float peak = 0.f;
+      for( float d : _devs ) { peak = std::max(peak, d); }
+      LOG_WARNING("WallyBigFright.Fall", "free fall %u ms, bump so far %.0f mm/s2%s", msg.duration_ms, peak,
+                  nearCharger ? " (just left the charger: ignored)" : "");
+      // a real drop: a long free fall, not a lift off the charger, and a landing bump (now or very soon)
+      if( (msg.duration_ms >= _iConfig.minFall_ms) && !nearCharger ) {
+        _fallAt_s = now;
+        _fallPeak = peak;
       }
       break;
     }
@@ -68,12 +74,29 @@ void BehaviorWallyBigFright::AlwaysHandleInScope(const RobotToEngineEvent& event
       _devs.push_back(dev);
       if( _devs.size() > kWindow ) { _devs.pop_front(); }
       if( dev > kAgitated_mmps2 ) { _lastAgitated_s = now; }
+      if( GetBEI().GetRobotInfo().IsOnChargerContacts() ) { _lastOnCharger_s = now; }
+      if( _fallAt_s >= 0.f ) {
+        _fallPeak = std::max(_fallPeak, dev);
+        if( _fallPeak >= _iConfig.impact_mmps2 ) {
+          LOG_WARNING("WallyBigFright.Drop", "landed with %.0f mm/s2: big fright", _fallPeak);
+          _frightAt_s = now;
+          _fallAt_s = -1.f;
+        } else if( now - _fallAt_s > 0.4f ) {
+          LOG_WARNING("WallyBigFright.NoDrop", "no landing bump (%.0f mm/s2): not a drop", _fallPeak);
+          _fallAt_s = -1.f;
+        }
+      }
       const OffTreadsState treads = GetBEI().GetRobotInfo().GetOffTreadsState();
       if( _lastTreads == OffTreadsState::OnTreads && treads == OffTreadsState::InAir ) {
         float peak = 0.f;
-        for( float d : _devs ) { peak = std::max(peak, d); }
-        LOG_WARNING("WallyBigFright.Pickup", "picked up, peak %.0f mm/s2 (big fright from %.0f)", peak, _iConfig.fastPickup_mmps2);
-        if( peak >= _iConfig.fastPickup_mmps2 ) {
+        size_t high = 0;
+        for( float d : _devs ) { peak = std::max(peak, d); if( d >= _iConfig.fastPickup_mmps2 ) { ++high; } }
+        const bool nearCharger = (now - _lastOnCharger_s) < _iConfig.chargerQuiet_s;
+        // snatched: a hard jerk lasting several samples (a brisk normal pick-up is one short spike), not off the charger
+        const bool snatched = (high >= 3) && !nearCharger;
+        LOG_WARNING("WallyBigFright.Pickup", "picked up, peak %.0f mm/s2, %zu samples over %.0f%s -> %s", peak, high,
+                    _iConfig.fastPickup_mmps2, nearCharger ? " (just left the charger)" : "", snatched ? "big fright" : "fine");
+        if( snatched ) {
           _frightAt_s = now;
         }
       }
@@ -105,6 +128,8 @@ void BehaviorWallyBigFright::OnBehaviorActivated()
     const OffTreadsState treads = GetBEI().GetRobotInfo().GetOffTreadsState();
     if( treads == OffTreadsState::OnTreads || treads == OffTreadsState::InAir ) {
       WaitUntilCalm();
+    } else {
+      CancelSelf();
     }
   });
 }
@@ -121,13 +146,21 @@ void BehaviorWallyBigFright::Relief()
   _state = State::Relief;
   CancelDelegates(false);
   LOG_WARNING("WallyBigFright.Relief", "calm again after %.1f s", Now() - _scaredSince_s);
-  DelegateIfInControl(new PlayAnimationAction(kReliefAnim, 1, true, kLocked));
+  DelegateIfInControl(new PlayAnimationAction(kReliefAnim, 1, true, kLocked), [this]() { CancelSelf(); });
 }
 
 void BehaviorWallyBigFright::BehaviorUpdate()
 {
-  if( !IsActivated() || _state != State::Scared ) { return; }
+  if( !IsActivated() ) { return; }
   const float now = Now();
+  // never hold on with nothing to do (that would block voice commands and everything below), and never
+  // longer than the scared time plus the clips
+  if( !IsControlDelegated() || (now - _lastRun_s) > (_iConfig.maxScared_s + 10.f) ) {
+    LOG_WARNING("WallyBigFright.End", "done (state %d, %.1f s)", (int)_state, now - _lastRun_s);
+    CancelSelf();
+    return;
+  }
+  if( _state != State::Scared ) { return; }
   const auto& info = GetBEI().GetRobotInfo();
   const OffTreadsState treads = info.GetOffTreadsState();
   if( treads != OffTreadsState::OnTreads && treads != OffTreadsState::InAir ) {

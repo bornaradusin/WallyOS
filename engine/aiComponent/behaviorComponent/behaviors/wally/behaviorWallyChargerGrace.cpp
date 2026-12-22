@@ -99,6 +99,18 @@ void BehaviorWallyChargerGrace::BehaviorUpdate()
     }
   }
 
+  // never hold up "hey Wally" or a voice command while waiting (and never past the grace minute)
+  if( IsActivated() ) {
+    const auto& uic = GetBehaviorComp<UserIntentComponent>();
+    if( uic.IsTriggerWordPending() || uic.IsAnyUserIntentPending() || uic.IsAnyUserIntentActive() ) {
+      LOG_WARNING("BehaviorWallyChargerGrace.Voice", "someone is talking to him: grace ends");
+      _graceStart_s = -1.0f;
+      CancelSelf();
+    } else if( _graceStart_s < 0.0f ) {
+      CancelSelf();
+    }
+  }
+
   _wasOnContacts = onContacts;
   _wasCharging = charging;
 }

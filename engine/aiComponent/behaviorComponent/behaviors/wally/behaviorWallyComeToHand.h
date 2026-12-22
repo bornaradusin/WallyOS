@@ -115,6 +115,11 @@ private:
   void TransitionToShrug();
   void TransitionToGiveUp(const char* why);
   void PlayThenEnd(const std::vector<std::string>& anims);
+
+  // safety net: never stay active with nothing running for long, or past a hard limit (an active reaction with
+  // nothing to do would block voice commands and everything below it)
+  float _guardIdleSince_s = -1.f;
+  float _guardStart_s = 0.f;
 };
 
 } // namespace Vector

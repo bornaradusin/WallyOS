@@ -287,6 +287,7 @@ void BehaviorWallyChaseLaser::PlayRandom(const std::vector<std::string>& anims,
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void BehaviorWallyChaseLaser::OnBehaviorActivated()
 {
+  _guardIdleSince_s = -1.f;
   _dVars = DynamicVariables();
   _dVars.activatedAt_s = Now();
   _sightings_s.clear();
@@ -464,6 +465,22 @@ void BehaviorWallyChaseLaser::BehaviorUpdate()
 
   if( !IsActivated() ) {
     return;
+  }
+  {
+    const float guardNow = Now();
+    if( _guardIdleSince_s < -0.5f ) { _guardStart_s = guardNow; _guardIdleSince_s = -0.25f; }
+    if( IsControlDelegated() ) {
+      _guardIdleSince_s = -0.25f;
+    } else if( _guardIdleSince_s < 0.f ) {
+      _guardIdleSince_s = guardNow;
+    }
+    const bool idleTooLong = (_guardIdleSince_s >= 0.f) && (guardNow - _guardIdleSince_s > 20.0f);
+    if( idleTooLong || (guardNow - _guardStart_s > 180.0f) ) {
+      PRINT_NAMED_WARNING("WallyChaseLaser.Guard", "%s: ending", idleTooLong ? "nothing running" : "too long");
+      _guardIdleSince_s = -1.f;
+      CancelSelf();
+      return;
+    }
   }
 
   // safety first: cliff or picked up -> stop at once (the cliff / pick-up reactions take over)

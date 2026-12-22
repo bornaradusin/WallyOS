@@ -157,6 +157,7 @@ void BehaviorWallyComeToHand::KeepOthersAway()
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void BehaviorWallyComeToHand::OnBehaviorActivated()
 {
+  _guardIdleSince_s = -1.f;
   _dVars = DynamicVariables();
   _dVars.activatedAt_s = WallyPerson::Now_s();
   KeepOthersAway();
@@ -394,6 +395,22 @@ void BehaviorWallyComeToHand::BehaviorUpdate()
 {
   if( !IsActivated() ) {
     return;
+  }
+  {
+    const float guardNow = WallyPerson::Now_s();
+    if( _guardIdleSince_s < -0.5f ) { _guardStart_s = guardNow; _guardIdleSince_s = -0.25f; }
+    if( IsControlDelegated() ) {
+      _guardIdleSince_s = -0.25f;
+    } else if( _guardIdleSince_s < 0.f ) {
+      _guardIdleSince_s = guardNow;
+    }
+    const bool idleTooLong = (_guardIdleSince_s >= 0.f) && (guardNow - _guardIdleSince_s > 15.0f);
+    if( idleTooLong || (guardNow - _guardStart_s > 90.0f) ) {
+      PRINT_NAMED_WARNING("WallyComeToHand.Guard", "%s: ending", idleTooLong ? "nothing running" : "too long");
+      _guardIdleSince_s = -1.f;
+      CancelSelf();
+      return;
+    }
   }
   KeepOthersAway();
   const float now = WallyPerson::Now_s();

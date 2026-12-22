@@ -9,7 +9,7 @@ A little robot. A lot of personality. Custom firmware for Anki / Digital Dream L
 ## Meet Wally
 
 - **A warmer personality** — new behaviours, moods, playful reactions and sounds.
-- **A new look and feel** — amber-gold eyes, a solar-charge boot screen and the “Wally” wake word.
+- **A new look and feel** — amber-gold eyes, a solar-charge boot screen and the “Hey Wally” wake word.
 - **Voice stays connected** — works with [wire-pod](https://github.com/kercre123/wire-pod), including [my build](https://github.com/bornaradusin/wire-pod) with local Whisper support.
 - **More responsive listening** — say the wake word or press his button while he answers to speak again.
 

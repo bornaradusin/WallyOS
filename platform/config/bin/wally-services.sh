@@ -8,6 +8,7 @@
 #   - vitals: one line a minute in his log (CPU, memory, temperatures, battery)
 #   - crash note: a line in his log when a new crash dump is written (the dump itself stays on the robot)
 #   - robot count: once a day, an anonymous "I'm running WallyOS" ping (always on)
+#   - settings report: the settings saved here, sent to the wire-pod on the local network for its robot page
 # Settings are files in persistent/wally/, written by the engine when wire-pod's robot page changes them
 # (remote log, vitals and stuck-recovery ideas from gdh / 1.6-claude).
 #
@@ -133,11 +134,36 @@ robot_count() {
 }
 
 # ---------------------------------------------------------------------------------------------------------------
+# settings report: tells wire-pod what is saved here, so its robot page shows the real values. Sent when something
+# changes and every 5 minutes, only to a wire-pod on the local network (a .local name or an address), port 8080.
+report_settings() {
+  host=$(tr -d ' \t\r\n' < /data/data/server_config.json 2> /dev/null | sed -n 's/.*"chipper":"\([^":]*\).*/\1/p')
+  case "$host" in *.local|[0-9]*.[0-9]*.[0-9]*.[0-9]*) ;; *) return ;; esac
+  b="brightness=$(get brightness)
+eye_size=$(get eye_size)
+fps60=$([ -f "$P/fps60" ] && echo on || echo off)
+speech_glow=$(get speech_glow)
+question_len=$(get question_len)
+net_name=$(get net_name)
+remote_log=$(get remote_log)
+speech_level=$(get speech_level)"
+  sum=$(printf '%s' "$b" | sha256sum | cut -c1-12)
+  now=$(date +%s)
+  set -- $(cat "$S/report" 2> /dev/null)             # sum time
+  [ "$1" = "$sum" ] && [ $(( now - ${2:-0} )) -lt 300 ] && return
+  esn=$(/bin/emr-cat e 2> /dev/null)
+  curl -s -m 5 -o /dev/null -X POST -H 'Content-Type: text/plain' --data-binary "$b" \
+       "http://$host:8080/api-sdk/wally_report?serial=$esn" 2> /dev/null
+  echo "$sum $now" > "$S/report"
+}
+
+# ---------------------------------------------------------------------------------------------------------------
 say "started"
 tick=0
 while :; do
   apply_name
   remote_log
+  report_settings
   if [ $(( tick % 4 )) = 0 ]; then
     vitals
     crash_note

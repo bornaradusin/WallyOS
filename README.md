@@ -5,7 +5,7 @@
 
 A little robot. A lot of personality. Custom firmware for Anki / Digital Dream Labs **Vector** that turns him into a playful little companion: his own behaviours, moods, games, screen effects and sounds, while keeping full voice control.
 
-[**Getting started**](https://github.com/bornaradusin/WallyOS/wiki#requirements) · [**Build & install**](https://github.com/bornaradusin/WallyOS/wiki#install) · [**Wiki**](https://github.com/bornaradusin/WallyOS/wiki) · [**Releases**](https://github.com/bornaradusin/WallyOS/releases)
+[**Set up a robot**](https://bornaradusin.github.io/WallyOS/setup/) · [**Getting started**](https://github.com/bornaradusin/WallyOS/wiki#requirements) · [**Build & install**](https://github.com/bornaradusin/WallyOS/wiki#install) · [**Wiki**](https://github.com/bornaradusin/WallyOS/wiki) · [**Releases**](https://github.com/bornaradusin/WallyOS/releases)
 
 ## Meet Wally
 

@@ -1,7 +1,7 @@
 name: Count page
 
-# Publishes site/ (the robot count page, bornaradusin.github.io/WallyOS/count) to GitHub Pages.
-# The page reads its numbers from the count service; nothing here touches releases or updates.
+# Publishes site/ to GitHub Pages: the robot count page (bornaradusin.github.io/WallyOS/count) and the
+# setup page (bornaradusin.github.io/WallyOS/setup). Nothing here touches releases or updates.
 on:
   push:
     branches: [main]
@@ -25,7 +25,9 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: cp docs/wallyos-banner-dark.png site/count/banner-v2.png
+      - run: |
+          cp docs/wallyos-banner-dark.png site/count/banner-v2.png
+          cp docs/wallyos-banner-dark.png site/setup/banner-v2.png
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

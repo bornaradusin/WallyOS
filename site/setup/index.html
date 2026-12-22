@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up a robot with WallyOS</title>
+<style>
+  :root {
+    --bg: #14110b; --panel: #1f1a10; --line: #3a301c; --text: #f3ead7; --muted: #b8a888;
+    --gold: #f2b233; --gold-dark: #8a5a10; --bad: #e0705a; --good: #9fcf6a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { text-align: center; }
+  header img { max-width: 860px; width: 100%; height: auto; }
+  h1 { font-size: 26px; margin: 8px 0 4px; color: var(--gold); }
+  h2 { font-size: 17px; margin: 0 0 12px; color: var(--gold); }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .card p { margin: 0 0 10px; }
+  .card ol, .card ul { margin: 0 0 10px; padding-left: 22px; }
+  a { color: var(--gold); }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--gold); background: var(--gold); color: #1a1205;
+           font-weight: 600; padding: 9px 18px; margin: 6px 8px 0 0; }
+  button:hover { filter: brightness(1.08); }
+  button:disabled { opacity: .5; cursor: default; }
+  button.small { background: transparent; color: var(--gold); font-weight: 500; padding: 6px 12px; }
+  button.big { display: block; width: 100%; font-size: 20px; padding: 16px; margin: 8px 0 0; }
+  input, select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+                  padding: 8px 10px; width: 100%; max-width: 360px; margin: 4px 0 8px; }
+  input.pin { font-size: 26px; letter-spacing: 6px; text-align: center; max-width: 220px; font-variant-numeric: tabular-nums; }
+  label { color: var(--muted); font-size: 13px; display: block; }
+  .steps { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+  .steps li { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--line); color: var(--muted); }
+  .steps li:last-child { border-bottom: 0; }
+  .steps .ic { width: 22px; text-align: center; font-weight: 700; flex: none; }
+  .steps .note { margin-left: auto; font-size: 13px; text-align: right; }
+  .steps li.active { color: var(--text); } .steps li.active .ic { color: var(--gold); }
+  .steps li.done .ic { color: var(--good); } .steps li.fail .ic { color: var(--bad); } .steps li.fail { color: var(--text); }
+  progress { width: 100%; height: 14px; accent-color: var(--gold); margin: 6px 0 4px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .err { color: var(--bad); }
+  .hidden { display: none; }
+  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="banner-v2.png" alt="WallyOS — A little robot. A lot of personality.">
+    <h1>Set up a robot with WallyOS</h1>
+    <p class="sub">Pairs your Vector, puts him on Wi-Fi, installs the newest WallyOS and connects him to your wire-pod.</p>
+  </header>
+
+  <section class="card hidden" id="noBluetooth">
+    <h2>This browser can't use Bluetooth</h2>
+    <p id="noBluetoothWhy">The setup talks to the robot over Bluetooth, which needs <b>Chrome or Edge</b> on a computer
+      (Windows, macOS, Linux, ChromeOS) or on an Android phone or tablet.</p>
+    <p>Safari, Firefox and all browsers on iPhone and iPad can't do this. Open this page in Chrome or Edge instead.</p>
+  </section>
+
+  <section class="card" id="intro">
+    <h2>Before you start</h2>
+    <ol>
+      <li>Have <a href="https://github.com/kercre123/wire-pod/wiki/Installation">wire-pod</a> running on a computer in
+        the same network. Its standard setup (escapepod.local) needs nothing else here.</li>
+      <li>Put the robot on his charger and keep him there until the end.</li>
+      <li>Double press the button on his back. A key code appears on his screen.</li>
+    </ol>
+    <p class="muted">Works with any Vector. Locked robots are unlocked first with the community unlock from
+      websetup.skittle.dev. Robots that already run the newest WallyOS skip the install. Takes about 20 minutes.</p>
+    <button class="big" id="startBtn" disabled>Set up my robot</button>
+    <p class="muted" id="latestNote">Looking up the newest WallyOS...</p>
+  </section>
+
+  <section class="card hidden" id="flow">
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+  <section class="card hidden" id="panel" aria-live="polite"></section>
+
+  <footer>
+    WallyOS on <a href="https://github.com/bornaradusin/WallyOS">GitHub</a>.
+    The Bluetooth code comes from Digital Dream Labs'
+    <a href="https://github.com/digital-dream-labs/vector-web-setup">vector-web-setup</a> (MIT), the way
+    <a href="https://websetup.skittle.dev/">websetup.skittle.dev</a> by Froggitti and kercre123 uses it.
+    The unlock is Froggitti and kercre123's Unlock-Prod. <a href="THIRD-PARTY.txt">Licences</a>.
+  </footer>
+</main>
+
+<script>
+window.sodium = { onload: (s) => window.__sodiumReady(s) };
+const sodiumReady = new Promise((r) => (window.__sodiumReady = r));
+</script>
+<script src="sodium.js" async></script>
+<script src="rts.js"></script>
+<script>
+"use strict";
+// WallyOS setup over Web Bluetooth. The robot is checked again after every pairing, so the flow picks up
+// where it left off after each restart: pair -> Wi-Fi -> unlock (locked robots) -> install -> wire-pod -> ready.
+
+const MIRROR = "https://wallyos-dl.pc5-results.workers.dev"; // robots get its plain-http addresses from latest.json
+const WIREPOD_KEY = "2vMhFgktH3Jrbemm2WHkfGN";              // the session key wire-pod accepts (same as wire-pod's own setup)
+const STEPS = [
+  ["pair", "Pair with the robot"],
+  ["wifi", "Wi-Fi"],
+  ["unlock", "Unlock (locked robots only)"],
+  ["install", "Install WallyOS"],
+  ["pod", "Connect to wire-pod"],
+  ["ready", "Ready"],
+];
+const RECOVERY_STEPS = [
+  "This robot runs locked software. It can be unlocked, but only from recovery mode:",
+  "1. Keep the robot on the charger.",
+  "2. Hold the button on his back for about 15 seconds, until his back lights turn dark blue and he restarts.",
+  "3. When his screen shows the pairing screen, press Pair again.",
+];
+
+const S = { steps: {}, latest: null, unlockUrls: null, vb: null, rts: null, version: 0, robot: null, expectDrop: false };
+
+/* ---------- page helpers ---------- */
+
+const $ = (id) => document.getElementById(id);
+function el(tag, props = {}, kids = []) {
+  const e = document.createElement(tag);
+  Object.assign(e, props);
+  kids.forEach((k) => e.appendChild(typeof k === "string" ? document.createTextNode(k) : k));
+  return e;
+}
+const button = (text, onclick, cls = "") => el("button", { textContent: text, onclick, className: cls });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function timeout(p, ms, what) {
+  return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(what + " timed out")), ms))]);
+}
+
+function renderSteps() {
+  const list = $("steps");
+  list.innerHTML = "";
+  for (const [id, label] of STEPS) {
+    const st = S.steps[id] || { state: "todo", note: "" };
+    const icon = { todo: "○", active: "▶", done: "✓", skip: "–", fail: "✗" }[st.state];
+    list.appendChild(el("li", { className: st.state }, [
+      el("span", { className: "ic", textContent: icon }), el("span", { textContent: label }),
+      el("span", { className: "note", textContent: st.note || "" }),
+    ]));
+  }
+}
+function step(id, state, note = "") {
+  S.steps[id] = { state, note };
+  renderSteps();
+}
+function panel(...items) {
+  const p = $("panel");
+  p.classList.remove("hidden");
+  p.innerHTML = "";
+  for (const i of items) p.appendChild(typeof i === "string" ? el("p", { textContent: i }) : i);
+  return p;
+}
+function progress(label, frac, detail = "") {
+  const bar = el("progress", { max: 1, value: frac || 0 });
+  if (frac == null) bar.removeAttribute("value");
+  panel(label, bar, el("p", { className: "muted", textContent: detail }));
+}
+function fail(id, msg, retry, retryLabel = "Try again") {
+  step(id, "fail");
+  const items = [el("p", { className: "err", textContent: msg })];
+  if (retry) items.push(button(retryLabel, retry));
+  items.push(button("Start over", () => location.reload(), "small"));
+  panel(...items);
+}
+const mb = (n) => (n / 1048576).toFixed(0) + " MB";
+
+/* ---------- robot software ---------- */
+
+const versionNums = (v) => (v || "").match(/\d+\.\d+\.\d+(\.\d+)?/g) || [];
+// recovery mode reports 0.9.x (whole version numbers, so 3.0.9.36 or 1.0.9 don't match)
+const isRecovery = (v) => versionNums(v).some((n) => n.startsWith("0.9.0") || n.startsWith("0.9.3"));
+const isDev = (v) => /ankidev|Unlock/.test(v || "");
+// WallyOS robot software is 3.0.2.<N>d with N above 100 (WireOS stops at 3.0.2.36d)
+function wallyBuild(v) {
+  for (const n of versionNums(v)) {
+    const m = n.match(/^3\.0\.2\.(\d+)$/);
+    if (m && Number(m[1]) > 100) return Number(m[1]);
+  }
+  return 0;
+}
+
+/* ---------- Bluetooth ---------- */
+
+const noSessions = { getSession: () => null, getKeys: () => null, deleteSession() {}, setSession() {}, setKeys() {}, save() {} };
+
+function disconnect() {
+  S.expectDrop = true;
+  try { S.vb && S.vb.tryDisconnect(); } catch (e) {}
+}
+
+// called from a button click (the browser only shows its robot list after a click)
+function pair() {
+  step("pair", "active");
+  panel("Pick your robot in the browser's list. He is called Vector (or Wally) and four characters.");
+  let device;
+  navigator.bluetooth.requestDevice({ filters: [{ services: [0xfee3] }] })
+    .then((d) => {
+      device = d;
+      progress("Connecting to " + (d.name || "the robot") + "...", null);
+      return timeout(sodiumReady, 20000, "Loading the encryption code").then((sodium) => openRobot(d, sodium));
+    })
+    .then(askPin)
+    .catch((e) => {
+      if (e && e.name === "NotFoundError") {
+        return fail("pair", "No robot was picked. Make sure he shows a key code on his screen (double press his button), then try again.", pair, "Pair");
+      }
+      disconnect();
+      fail("pair", (e && e.message) || "Couldn't connect to the robot.", pair, "Pair again");
+    });
+}
+
+function openRobot(device, sodium) {
+  return new Promise((resolve, reject) => {
+    if (S.vb) { clearInterval(S.vb.tickInterval); }
+    if (S.rts) { S.rts.cleanup(); S.rts = null; }
+    const vb = new VectorRts.VectorBluetooth();
+    S.vb = vb;
+    S.expectDrop = false;
+    vb.bleName = device.name;
+    vb.bleDevice = device;
+    device.addEventListener("gattserverdisconnected", () => { if (S.vb === vb) onDropped(); }, { once: true });
+    const t = setTimeout(() => reject(new Error("The robot didn't answer. Double press his button so the key code shows, then pair again.")), 25000);
+    S.onDropped = () => { clearTimeout(t); reject(new Error("The robot ended the connection. Double press his button so a new key code shows, then pair again.")); };
+    vb.onReceive({
+      receive(data) {
+        if (!(data[0] == 1 && data.length == 5)) return;
+        const v = VectorRts.IntBuffer.BufferToUInt32(data.slice(1));
+        const H = VectorRts.handlers[v];
+        if (!H) { clearTimeout(t); reject(new Error("This robot speaks an unknown Bluetooth version (" + v + ").")); return; }
+        if (S.rts) S.rts.cleanup();
+        const rts = new H(vb, sodium, noSessions);
+        S.rts = rts;
+        S.version = v;
+        rts.onReadyForPin(() => { clearTimeout(t); S.onDropped = null; resolve(rts); });
+        rts.onEncryptedConnection(() => S.onEncrypted && S.onEncrypted());
+        rts.onOtaProgress((p) => S.onOta && S.onOta(p));
+        vb.send([1].concat(VectorRts.IntBuffer.Int32ToLE(v)));
+      },
+    });
+    device.gatt.connect().then(() => vb.connectToDevice(device)).catch((e) => { clearTimeout(t); reject(new Error("Bluetooth connection failed: " + e.message)); });
+  });
+}
+
+function onDropped() {
+  const h = S.onDropped;
+  S.onDropped = null;
+  if (h) return h();
+  if (S.expectDrop) return;
+  panel(el("p", { className: "err", textContent: "The Bluetooth connection to the robot was lost." }),
+    "Double press his button so the key code shows, then pair again. Steps that are done are skipped.",
+    button("Pair again", pair));
+}
+
+function askPin(rts) {
+  const pin = el("input", { className: "pin", inputMode: "numeric", maxLength: 6, autocomplete: "off", placeholder: "PIN" });
+  const send = () => {
+    const v = pin.value.trim();
+    if (!/^\d{6}$/.test(v)) { pin.focus(); return; }
+    progress("Checking the PIN...", null);
+    const ok = new Promise((resolve, reject) => {
+      S.onEncrypted = resolve;
+      S.onDropped = () => reject(new Error("Wrong PIN, or the robot stopped pairing. Double press his button for a new key code and pair again."));
+    });
+    rts.enterPin(v);
+    timeout(ok, 20000, "The PIN check").catch((e) => { throw /timed out/.test(e.message) ? new Error("The robot didn't accept the PIN. Double press his button for a new key code and pair again.") : e; })
+      .then(() => { S.onDropped = null; step("pair", "done", S.vb.bleName || ""); return afterPair(); })
+      .catch((e) => { S.onDropped = null; disconnect(); fail("pair", e.message, pair, "Pair again"); });
+  };
+  pin.onkeydown = (e) => e.key === "Enter" && send();
+  panel("Type the PIN shown on the robot's screen (6 digits).", pin, el("br"), button("Continue", send));
+  pin.focus();
+}
+
+const status = () => timeout(S.rts.doStatus(), 15000, "Reading the robot's status").then((m) => m.value);
+
+/* ---------- after every pairing: check and carry on ---------- */
+
+async function afterPair() {
+  try {
+    progress("Asking the robot what he runs...", null);
+    S.robot = await status();
+  } catch (e) {
+    return fail("pair", "Couldn't read the robot's status: " + e.message, pair, "Pair again");
+  }
+  const st = S.robot;
+  // a locked robot on its normal software has to go to recovery mode first: no need to ask for Wi-Fi yet
+  if (!isRecovery(st.version) && !isDev(st.version)) return decide();
+  if (st.wifiState == 1 || st.wifiState == 2) {
+    step("wifi", "done", VectorRts.RtsCliUtil.convertHexToStr(st.wifiSsidHex || "") || "connected");
+    return decide();
+  }
+  wifiScan();
+}
+
+function decide() {
+  const v = S.robot.version || "";
+  const rec = isRecovery(v), dev = isDev(v);
+  if (!rec && !dev) {
+    // locked robot on its normal software: unlocking only works from recovery mode
+    step("unlock", "active", "needs recovery mode");
+    disconnect();
+    return panel(...RECOVERY_STEPS, button("Pair again", pair));
+  }
+  if (rec && !dev) return unlockOffer();
+  if (!S.steps.unlock || S.steps.unlock.state === "todo") step("unlock", "skip", "not needed");
+  const have = wallyBuild(v);
+  const want = S.latest ? wallyBuild(S.latest.robot_version) : 0;
+  if (have && want && have >= want) {
+    if (!S.steps.install || S.steps.install.state !== "done") step("install", "skip", "newest WallyOS already");
+    return connectPod();
+  }
+  install();
+}
+
+/* ---------- Wi-Fi ---------- */
+
+async function wifiScan() {
+  step("wifi", "active");
+  progress("The robot is looking for Wi-Fi networks...", null);
+  let nets = [];
+  try {
+    const m = await timeout(S.rts.doWifiScan(), 30000, "The Wi-Fi scan");
+    const seen = new Set();
+    nets = (m.value.scanResult || [])
+      .filter((n) => n.wifiSsidHex && n.wifiSsidHex !== "hidden")
+      .map((n) => ({ ssid: VectorRts.RtsCliUtil.convertHexToStr(n.wifiSsidHex), auth: n.authType, signal: n.signalStrength }))
+      .sort((a, b) => b.signal - a.signal)
+      .filter((n) => n.ssid && !seen.has(n.ssid) && seen.add(n.ssid));
+  } catch (e) {
+    return fail("wifi", "Wi-Fi scan failed: " + e.message, wifiScan);
+  }
+  wifiForm(nets);
+}
+
+function wifiForm(nets, note = "") {
+  const sel = el("select");
+  nets.forEach((n, i) => sel.appendChild(el("option", { value: i, textContent: n.ssid + (n.auth === 0 ? " (open)" : "") })));
+  sel.appendChild(el("option", { value: "other", textContent: "Other network..." }));
+  const other = el("input", { placeholder: "Network name", autocomplete: "off" });
+  const pass = el("input", { type: "password", placeholder: "Wi-Fi password", autocomplete: "off" });
+  const otherWrap = el("div", {}, [el("label", { textContent: "Network name" }), other]);
+  const passWrap = el("div", {}, [el("label", { textContent: "Password" }), pass]);
+  const sync = () => {
+    const n = nets[sel.value];
+    otherWrap.classList.toggle("hidden", sel.value !== "other");
+    passWrap.classList.toggle("hidden", !!n && n.auth === 0);
+  };
+  sel.onchange = sync;
+  sync();
+  const go = async () => {
+    const n = nets[sel.value];
+    const ssid = n ? n.ssid : other.value.trim();
+    const auth = n ? n.auth : 6;
+    if (!ssid) return;
+    progress("Connecting the robot to " + ssid + "...", null);
+    try {
+      const m = await timeout(S.rts.doWifiConnect(ssid, auth === 0 ? "" : pass.value, auth, 15), 45000, "Connecting to Wi-Fi");
+      if (m.value.wifiState == 1 || m.value.wifiState == 2) {
+        step("wifi", "done", ssid);
+        S.robot = await status().catch(() => S.robot);
+        return decide();
+      }
+      wifiForm(nets, "That didn't work. Check the password and try again.");
+    } catch (e) {
+      fail("wifi", "Wi-Fi connection failed: " + e.message, wifiScan);
+    }
+  };
+  pass.onkeydown = (e) => e.key === "Enter" && go();
+  const items = [];
+  if (note) items.push(el("p", { className: "err", textContent: note }));
+  items.push("Pick the Wi-Fi network for the robot (2.4 GHz).", el("label", { textContent: "Network" }), sel, otherWrap, passWrap,
+    button("Connect", go), button("Scan again", wifiScan, "small"));
+  panel(...items);
+}
+
+/* ---------- robot updates (unlock and WallyOS) ---------- */
+
+// one ota-start; resolves when the robot reports the download is done (he then restarts by himself)
+function otaOnce(url, label) {
+  return new Promise((resolve, reject) => {
+    let last = Date.now(), done = false, frac = 0;
+    const finish = (err) => {
+      if (done) return;
+      done = true;
+      clearInterval(watch);
+      S.onOta = null;
+      S.onDropped = null;
+      err ? reject(err) : resolve();
+    };
+    S.onOta = (p) => {
+      last = Date.now();
+      const st = Number(p.status), cur = Number(p.current), exp = Number(p.expected);
+      if (st === 3) return finish();
+      if (st === 1 || st === 2) {
+        if (exp > 0) frac = cur / exp;
+        return progress(label, exp > 0 ? frac : null, exp > 0 ? `${mb(cur)} of ${mb(exp)}` : "Starting the download...");
+      }
+      if (st === 4) return;
+      finish(new Error("the robot reported error " + st));
+    };
+    // the robot restarts right after a finished download, which ends the Bluetooth connection
+    S.onDropped = () => (frac > 0.98 ? finish() : finish(new Error("the Bluetooth connection was lost")));
+    const watch = setInterval(() => {
+      if (Date.now() - last > 120000) finish(new Error("the robot stopped reporting progress"));
+    }, 5000);
+    progress(label, null, "Starting the download...");
+    S.rts.doOtaStart(url).catch((m) => finish(new Error("the robot refused the download (" + ((m && m.value && m.value.status) || "?") + ")")));
+  });
+}
+
+async function unlockOffer() {
+  step("unlock", "active");
+  panel(
+    "This robot is locked. WallyOS needs an unlocked robot, so he is unlocked first with the community Unlock-Prod " +
+      "update from websetup.skittle.dev (by Froggitti and kercre123). Unlocking takes about 7 minutes; then WallyOS is installed.",
+    "Digital Dream Labs' own app and cloud won't work while he is unlocked. Unlocking can be undone with Revert-To-Prod on websetup.skittle.dev.",
+    button("Unlock this robot", unlock),
+    button("Cancel", () => location.reload(), "small")
+  );
+}
+
+async function unlock() {
+  step("unlock", "active");
+  let urls = (S.latest && S.latest.unlock.urls) || ["http://websetup.skittle.dev/static/firmware/utility/Unlock-Prod.ota"];
+  // the original first; if it's down, only our copy
+  const check = await fetch(MIRROR + "/unlock/check").then((r) => r.json()).catch(() => null);
+  if (check && check.froggitti === false && urls.length > 1) urls = urls.slice(1);
+  let err;
+  for (const url of urls) {
+    try {
+      await otaOnce(url, "Downloading the unlock...");
+      step("unlock", "done", "unlocked");
+      return waitForRestart("The unlock was downloaded. The robot installs it and restarts, which takes a few minutes.");
+    } catch (e) {
+      err = e;
+    }
+  }
+  fail("unlock", "The unlock didn't work: " + err.message + ". Keep the robot on the charger and try again.", unlock);
+}
+
+async function install() {
+  step("install", "active");
+  if (!S.latest) {
+    try { await loadLatest(); } catch (e) {
+      return fail("install", "The newest WallyOS couldn't be looked up (" + e.message + "). Check this computer's internet connection.", install);
+    }
+  }
+  const L = S.latest;
+  try {
+    await otaOnce(L.url, `Downloading WallyOS ${L.version}...`);
+  } catch (e) {
+    return fail("install", "Installing WallyOS didn't work: " + e.message + ". Keep the robot on the charger and try again.", install);
+  }
+  step("install", "done", "WallyOS " + L.version);
+  waitForRestart("WallyOS was downloaded and installed. The robot restarts into WallyOS, which takes a few minutes.");
+}
+
+function waitForRestart(why) {
+  S.expectDrop = true;
+  disconnect();
+  step("pair", "active", "pair again");
+  panel(why,
+    "1. Wait until his face is back (or the pairing screen shows by itself).",
+    "2. Double press the button on his back so a key code shows.",
+    "3. Pair again. Steps that are done are skipped.",
+    button("Pair again", pair));
+}
+
+/* ---------- wire-pod ---------- */
+
+async function connectPod() {
+  step("pod", "active");
+  if (!S.rts.doAnkiAuth) {
+    return fail("pod", "This robot can't be connected in its current mode. Pair again after he has restarted.", pair, "Pair again");
+  }
+  let guid = "", last = "";
+  for (let i = 0; i < 5 && !guid; i++) {
+    progress(i ? `Looking for wire-pod again (${i + 1} of 5)...` : "Connecting the robot to your wire-pod...", null,
+      "The robot looks for wire-pod at escapepod.local in your network.");
+    try {
+      const m = await timeout(S.rts.doAnkiAuth(WIREPOD_KEY), 40000, "Connecting to wire-pod");
+      if (m.value.success) guid = m.value.clientTokenGuid;
+      else last = "status " + m.value.statusCode;
+    } catch (e) {
+      last = e.message;
+    }
+    if (!guid) await sleep(5000);
+  }
+  if (!guid) {
+    step("pod", "fail");
+    return panel(
+      el("p", { className: "err", textContent: "The robot couldn't reach wire-pod (" + last + ")." }),
+      el("ul", {}, [
+        el("li", { textContent: "Is wire-pod running, on the same network as the robot?" }),
+        el("li", { textContent: "wire-pod must use its standard setup (escapepod.local). If yours is set to an IP address, finish on wire-pod's own page: it copies its address to the robot." }),
+        el("li", { textContent: "Some routers block the name escapepod.local. Restarting wire-pod sometimes helps." }),
+      ]),
+      button("Try again", connectPod),
+      button("Start over", () => location.reload(), "small"));
+  }
+  step("pod", "done");
+  progress("Finishing the robot's first-time setup...", null);
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const sdk = (path, body) => timeout(S.rts.doSdk(guid, "1", path, JSON.stringify(body)), 20000, path).catch(() => null);
+  if (tz) await sdk("/v1/update_settings", { settings: { time_zone: tz } });
+  await sdk("/v1/send_onboarding_input", { onboarding_mark_complete_and_exit: {} });
+  ready();
+}
+
+function ready() {
+  step("ready", "done");
+  S.expectDrop = true;
+  disconnect();
+  panel(
+    "All done. The robot runs WallyOS and is connected to your wire-pod. He keeps himself up to date with new WallyOS releases.",
+    el("p", {}, ["Voice, weather and his other settings are on your wire-pod's page, usually ",
+      el("a", { href: "http://escapepod.local:8080", textContent: "escapepod.local:8080", target: "_blank", rel: "noopener" }), "."]),
+    button("Set up another robot", () => location.reload(), "small"));
+}
+
+/* ---------- start ---------- */
+
+async function loadLatest() {
+  const r = await fetch(MIRROR + "/latest.json");
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  S.latest = await r.json();
+  return S.latest;
+}
+
+async function init() {
+  if (!navigator.bluetooth) {
+    $("noBluetooth").classList.remove("hidden");
+    $("intro").classList.add("hidden");
+    return;
+  }
+  $("startBtn").disabled = false;
+  // only a hint: some systems answer late or not at all
+  if (navigator.bluetooth.getAvailability) {
+    navigator.bluetooth.getAvailability().then((ok) => {
+      if (ok) return;
+      $("noBluetoothWhy").textContent = "This device has no Bluetooth, or it is turned off. Turn Bluetooth on (or use another computer or an Android phone with Chrome or Edge), then reload this page.";
+      $("noBluetooth").classList.remove("hidden");
+    }).catch(() => {});
+  }
+  $("startBtn").onclick = () => {
+    $("intro").classList.add("hidden");
+    $("flow").classList.remove("hidden");
+    renderSteps();
+    pair();
+  };
+  loadLatest()
+    .then((L) => ($("latestNote").textContent = `Newest WallyOS: ${L.version} (${mb(L.size)}).`))
+    .catch((e) => ($("latestNote").textContent = "Couldn't look up the newest WallyOS (" + e.message + "). Robots that already run it can still be set up."));
+}
+init();
+</script>
+</body>
+</html>

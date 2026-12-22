@@ -33,8 +33,11 @@ namespace Vector {
   }
 
   void RobotExternalRequestComponent::GetVersionState(const AnkiEvent<external_interface::GatewayWrapper>& event) {
+    // WallyOS: the engine build id also lists what this firmware can do for wire-pod ("look at the person
+    // before a photo" since WallyOS 1.3.2), so wire-pod only waits for it on robots that have it
+    static const std::string kEngineBuildId = std::string(kBuildVersion) + " wallyos-caps=look_at_person";
     external_interface::VersionStateResponse* response = new external_interface::VersionStateResponse{nullptr, OSState::getInstance()->GetOSBuildVersion(),
-                                                                                                      kBuildVersion};
+                                                                                                      kEngineBuildId};
     external_interface::GatewayWrapper wrapper;
     wrapper.set_allocated_version_state_response(response);
     Robot* robot = _context->GetRobotManager()->GetRobot();

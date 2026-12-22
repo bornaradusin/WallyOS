@@ -96,7 +96,7 @@ namespace {
   // stream doesn't open within this amount of time, so don't lower this number too much
   CONSOLE_VAR_RANGED( float, kMinListeningTimeout_s, CONSOLE_GROUP, 5.0f, 0.0f, 30.0f );
   // this is the maximum duration we'll wait from streaming begin
-  CONSOLE_VAR_RANGED( float, kMaxStreamingDuration_s, CONSOLE_GROUP, 10.0f, 0.0f, 20.0f );
+  CONSOLE_VAR_RANGED( float, kMaxStreamingDuration_s, CONSOLE_GROUP, 12.0f, 0.0f, 20.0f ); // WallyOS: was 10 (8 s streams)
 
 
   // when our streaming begins/ends there is a high chance that we will record some non-intent sound, these

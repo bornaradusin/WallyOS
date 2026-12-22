@@ -37,6 +37,7 @@
 #include "util/math/math.h"
 #include "util/threading/threadPriority.h"
 #include "clad/robotInterface/messageRobotToEngine_sendAnimToEngine_helper.h"
+#include <algorithm>
 #include <chrono>
 #include <list>
 #include <sched.h>
@@ -59,6 +60,22 @@ namespace {
   // Time necessary for the VAD logic to wait when there's no activity, before we begin skipping processing for
   // performance. Note that this probably needs to at least be as long as the trigger, which is ~ 500-750ms.
   CONSOLE_VAR_RANGED(uint32_t, kMicData_QuietTimeCooldown_ms, CONSOLE_GROUP, 1000, 500, 10000);
+
+  // WallyOS: put what was said right after the wake word (while the earcon plays) at the start of the stream.
+  // 0 = off (stream starts when the earcon ends, as before), 1 = only when the speech goes on straight after the wake
+  // word (so a "Hey Wally ... <pause> ... command" stream doesn't start with the earcon and then silence, which
+  // would make the server end it early), 2 = always
+  CONSOLE_VAR_RANGED(uint8_t, kMicData_StreamPrefillMode, CONSOLE_GROUP, 1, 0, 2);
+  // How long the wake word detector takes to fire after the wake word ends; the stream starts this much earlier
+  CONSOLE_VAR_RANGED(uint32_t, kMicData_TriggerLatency_ms, CONSOLE_GROUP, 150, 0, 500);
+  // Speech-goes-on check: look at up to this much audio after the detection, until the speaker (earcon) is audible
+  CONSOLE_VAR_RANGED(uint32_t, kMicData_PrefillCheckWindow_ms, CONSOLE_GROUP, 300, 30, 1000);
+  // ... and at least this fraction of it must be voice
+  CONSOLE_VAR_RANGED(float, kMicData_PrefillVoiceFraction, CONSOLE_GROUP, 0.5f, 0.0f, 1.0f);
+
+  // WallyOS: keep Signal Essence beamforming on while the robot moves (default off = Anki's behaviour: fall back to
+  // the no-beamforming policy while moving). For a live A/B test while he drives.
+  CONSOLE_VAR(bool, kMicData_BeamformWhileMoving, CONSOLE_GROUP, false);
 
 #if ANKI_DEV_CHEATS
 
@@ -201,12 +218,17 @@ void MicDataProcessor::TriggerWordDetectCallback(TriggerWordDetectSource source,
   // should be based on the engine-requested state at the time of the trigger word callback. Ugh.
   // Anyway, we should cache shouldStream and use it in earConCallback
   bool shouldStream = showStreamState->ShouldStreamAfterTriggerWordResponse();
+
+  // WallyOS: remember where the wake word was detected (the chunk being given to the detector right now), so the
+  // stream can include what was said while the earcon played. Button presses keep the old behaviour.
+  const uint64_t triggerEndChunk = (source == TriggerWordDetectSource::Voice) ? (_triggerCurrentChunk.load() + 1)
+                                                                              : kNoTriggerChunk;
   
   // Start command stream after EarCon completes
-  auto earConCallback = [this,shouldStream](bool success) {
+  auto earConCallback = [this,shouldStream,triggerEndChunk](bool success) {
     // If we didn't succeed, it means that we didn't have a wake word response setup
     if (success) {
-      RobotTimeStamp_t mostRecentTimestamp = CreateTriggerWordDetectedJobs(shouldStream);
+      RobotTimeStamp_t mostRecentTimestamp = CreateTriggerWordDetectedJobs(shouldStream, triggerEndChunk);
       LOG_INFO("MicDataProcessor.TWCallback", "Timestamp %d", (TimeStamp_t)mostRecentTimestamp);
     }
     else {
@@ -256,7 +278,8 @@ void MicDataProcessor::TriggerWordDetectCallback(TriggerWordDetectSource source,
 }
   
 RobotTimeStamp_t MicDataProcessor::CreateStreamJob(CloudMic::StreamType streamType,
-                                                  uint32_t overlapLength_ms)
+                                                  uint32_t overlapLength_ms,
+                                                  uint64_t triggerEndChunk)
 {
   // Setup Job
   auto newJob = std::make_shared<MicDataInfo>();
@@ -300,6 +323,50 @@ RobotTimeStamp_t MicDataProcessor::CreateStreamJob(CloudMic::StreamType streamTy
     const auto overlapCount = overlapLength_ms / kTimePerChunk_ms;
     const auto maxIndex = _procAudioRawComplete - _procAudioXferCount;
     size_t triggerOverlapStartIdx = (maxIndex > overlapCount) ? (maxIndex - overlapCount) : 0;
+
+    // WallyOS: for a voice wake word, start the stream where the wake word ended instead of only the last 50 ms, so
+    // what was said while the earcon played isn't lost. The buffer (kTriggerAudioLength_ms) caps how far back it goes.
+    if ((triggerEndChunk != kNoTriggerChunk) && (kMicData_StreamPrefillMode > 0)) {
+      const uint64_t oldestChunk = _immediatePushedCount - _immediateAudioBuffer.size();
+      const uint64_t consumedEnd = oldestChunk + maxIndex; // first chunk the detector hasn't seen yet
+      if ((triggerEndChunk <= consumedEnd) && (consumedEnd >= oldestChunk + 1)) {
+        // Does the speech go on straight after the wake word? Check the audio after the detection until the
+        // speaker becomes audible (the earcon), using the same VAD start threshold the mic VAD uses
+        const uint32_t windowMax = std::max<uint32_t>(1, kMicData_PrefillCheckWindow_ms / kTimePerChunk_ms);
+        const float voiceThreshold = _sVadConfig->StartThresholdFactor;
+        uint32_t window = 0;
+        uint32_t voiced = 0;
+        for (uint64_t c = std::max(triggerEndChunk, oldestChunk); (c < consumedEnd) && (window < windowMax); ++c) {
+          const auto& block = _immediateAudioBuffer[(size_t)(c - oldestChunk)];
+          if (block.speakerAudible) {
+            break;
+          }
+          ++window;
+          if (block.vadRatio >= voiceThreshold) {
+            ++voiced;
+          }
+        }
+        constexpr uint32_t kMinWindow = 3;
+        const bool speechGoesOn = (window >= kMinWindow) &&
+                                  ((float)voiced >= kMicData_PrefillVoiceFraction * (float)window);
+        const bool usePrefill = (kMicData_StreamPrefillMode == 2) || speechGoesOn;
+        size_t prefillStartIdx = triggerOverlapStartIdx;
+        if (usePrefill) {
+          const uint64_t latencyChunks = kMicData_TriggerLatency_ms / kTimePerChunk_ms;
+          const uint64_t startChunk = (triggerEndChunk > oldestChunk + latencyChunks) ? (triggerEndChunk - latencyChunks)
+                                                                                      : oldestChunk;
+          prefillStartIdx = std::min(triggerOverlapStartIdx, (size_t)(startChunk - oldestChunk));
+        }
+        LOG_WARNING("MicDataProcessor.StreamPrefill",
+                    "prefill %s: %zu ms before the stream (checked %u ms after the wake word, %u ms voice, "
+                    "detected %llu ms before the stream)",
+                    usePrefill ? "on" : "off",
+                    (size_t)((maxIndex - prefillStartIdx) * kTimePerChunk_ms),
+                    window * kTimePerChunk_ms, voiced * kTimePerChunk_ms,
+                    (unsigned long long)((consumedEnd - triggerEndChunk) * kTimePerChunk_ms));
+        triggerOverlapStartIdx = prefillStartIdx;
+      }
+    }
     
     for (size_t i=triggerOverlapStartIdx; i<maxIndex; ++i)
     {
@@ -322,13 +389,13 @@ RobotTimeStamp_t MicDataProcessor::CreateStreamJob(CloudMic::StreamType streamTy
   return mostRecentTimestamp;
 }
 
-RobotTimeStamp_t MicDataProcessor::CreateTriggerWordDetectedJobs(bool shouldStream)
+RobotTimeStamp_t MicDataProcessor::CreateTriggerWordDetectedJobs(bool shouldStream, uint64_t triggerEndChunk)
 {
   RobotTimeStamp_t mostRecentTimestamp = 0;
   if (shouldStream)
   {
     // First we create the job responsible for streaming the intent after the trigger
-    mostRecentTimestamp = CreateStreamJob(CloudMic::StreamType::Normal, kTriggerOverlapSize_ms);
+    mostRecentTimestamp = CreateStreamJob(CloudMic::StreamType::Normal, kTriggerOverlapSize_ms, triggerEndChunk);
   } else {
     LOG_INFO("MicDataProcessor.CreateTriggerWordDetectedJobs.NoStreaming", "Not adding streaming jobs because disabled");
   }
@@ -414,6 +481,7 @@ void MicDataProcessor::ProcessRawAudio(RobotTimeStamp_t timestamp,
         _procAudioRawComplete = _immediateAudioBuffer.size() - 1;
     }
     nextSampleSpot = &_immediateAudioBuffer.push_back();
+    ++_immediatePushedCount;
   }
 
   TimedMicData& nextSample = *nextSampleSpot;
@@ -423,6 +491,10 @@ void MicDataProcessor::ProcessRawAudio(RobotTimeStamp_t timestamp,
     nextSample.audioBlock.data(),
     robotStatus,
     robotAngle);
+  // WallyOS: keep the VAD ratio (raw mic) and speaker state with the block, see CreateStreamJob
+  const bool speakerAudible = IsSpeakerAudible();
+  nextSample.vadRatio = _sVadObject->ActivityRatio;
+  nextSample.speakerAudible = speakerAudible;
 
 #ifdef STANDALONE_SIM
   // assume in front of robot if sim
@@ -457,7 +529,7 @@ void MicDataProcessor::ProcessRawAudio(RobotTimeStamp_t timestamp,
   newMessage.activeState = directionResult.activeState;
   newMessage.latestPowerValue = directionResult.latestPowerValue;
   newMessage.latestNoiseFloor = directionResult.latestNoiseFloor;
-  newMessage.isSpeakerAudible = IsSpeakerAudible();
+  newMessage.isSpeakerAudible = speakerAudible;
   std::copy(
     directionResult.confidenceList.begin(),
     directionResult.confidenceList.end(),
@@ -568,7 +640,10 @@ MicDirectionData MicDataProcessor::ProcessMicrophonesSE(const AudioUtil::AudioSa
 
   if (!_isInLowPowerMode) {
     // Update preferred processing state for robot noise state
-    processingState = hasRobotNoise ? ProcessingState::SigEsBeamformingOff : ProcessingState::SigEsBeamformingOn;
+    // WallyOS: kMicData_BeamformWhileMoving keeps beamforming on while moving (speaker noise still falls back)
+    const bool fallbackForNoise = kMicData_BeamformWhileMoving ? (_isSpeakerActive && kMicData_SpeakerNoiseDisablesMics)
+                                                               : hasRobotNoise;
+    processingState = fallbackForNoise ? ProcessingState::SigEsBeamformingOff : ProcessingState::SigEsBeamformingOn;
   }
   else {
     processingState = kLowPowerModeProcessingState;
@@ -803,6 +878,9 @@ void MicDataProcessor::ProcessTriggerLoop()
       // Grab a handle to the next available data that's been processed out of raw but not yet
       // "transferred" to the trigger word recognition processing
       readyDataSpot = &_immediateAudioBuffer[_procAudioRawComplete - _procAudioXferCount];
+      // WallyOS: absolute index of this chunk, so a wake word detection can be placed in the buffer later
+      _triggerCurrentChunk = (_immediatePushedCount - _immediateAudioBuffer.size()) +
+                             (_procAudioRawComplete - _procAudioXferCount);
     }
 
     const auto& processedAudio = readyDataSpot->audioBlock;

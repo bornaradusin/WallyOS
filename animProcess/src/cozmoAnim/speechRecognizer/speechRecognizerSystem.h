@@ -17,6 +17,7 @@
 #include <atomic>
 #include <functional>
 #include <memory>
+#include <array>
 #include <mutex>
 #include <string>
 
@@ -109,6 +110,14 @@ private:
   std::shared_ptr<NotchDetector>              _notchDetector;
   std::mutex                                  _notchMutex;
   bool                                        _notchDetectorActive = false;
+
+  // WallyOS: the wake word detector only runs while the mic VAD hears something, so keep the last few hundred ms of
+  // the skipped audio and give it to the detector first when the VAD wakes up (a soft "Hey" isn't cut off)
+  static constexpr size_t kPreRollMaxChunks = 50;    // 500 ms of 10 ms chunks
+  static constexpr size_t kPreRollChunkSamples = 160;
+  std::array<std::array<AudioUtil::AudioSample, kPreRollChunkSamples>, kPreRollMaxChunks> _preRoll;
+  size_t                                      _preRollHead = 0;   // next slot to write
+  size_t                                      _preRollCount = 0;  // valid chunks
   
   // Alexa Methods
   // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

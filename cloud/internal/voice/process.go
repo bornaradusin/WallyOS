@@ -30,7 +30,7 @@ const (
 	// SampleBits defines how many bits each sample should contain
 	SampleBits = 16
 	// DefaultTimeout is the length of time before the process will cancel a voice request
-	DefaultTimeout = 9 * time.Second
+	DefaultTimeout = 12 * time.Second // WallyOS: was 9 (robot streams can now be 8 s)
 )
 
 // Process contains the data associated with an instance of the cloud process,

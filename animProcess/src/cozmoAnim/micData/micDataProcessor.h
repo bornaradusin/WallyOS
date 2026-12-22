@@ -88,8 +88,12 @@ public:
 
   // Create and start stream audio data job
   // Note: Overlap size is only as large as the audio buffer, see kTriggerAudioLengthShipping_ms
+  // WallyOS: triggerEndChunk (absolute chunk count, see _immediatePushedCount) is where a voice wake word was
+  // detected; when given, the audio said since then (e.g. during the earcon) is put at the start of the stream
+  static constexpr uint64_t kNoTriggerChunk = UINT64_MAX;
   RobotTimeStamp_t CreateStreamJob(CloudMic::StreamType streamType = CloudMic::StreamType::Normal,
-                                  uint32_t overlapLength_ms = 0);
+                                  uint32_t overlapLength_ms = 0,
+                                  uint64_t triggerEndChunk = kNoTriggerChunk);
 
   void VoiceTriggerWordDetection(const AudioUtil::SpeechRecognizerCallbackInfo& info);
 
@@ -147,6 +151,9 @@ private:
   struct TimedMicData {
     std::array<AudioUtil::AudioSample, kSamplesPerBlockPerChannel> audioBlock;
     RobotTimeStamp_t timestamp;
+    // WallyOS: VAD activity ratio (raw mic) and speaker state, used to tell whether speech goes on after the wake word
+    float vadRatio = 0.f;
+    bool speakerAudible = false;
   };
   Util::FixedCircularBuffer<TimedMicData, kImmediateBufferSize> _immediateAudioBuffer;
 
@@ -158,6 +165,10 @@ private:
   std::condition_variable _xferAvailableCondition;
   size_t _procAudioRawComplete = 0;
   size_t _procAudioXferCount = 0;
+  // WallyOS: total number of chunks ever pushed into _immediateAudioBuffer (guarded by _procAudioXferMutex), and
+  // the absolute index of the chunk the trigger thread is currently giving to the wake word detector
+  uint64_t _immediatePushedCount = 0;
+  std::atomic<uint64_t> _triggerCurrentChunk{0};
   std::atomic<ProcessingState> _activeProcState{ProcessingState::None};
 
   // Mutex for different accessing signal essence software
@@ -180,7 +191,7 @@ private:
                                  const AudioUtil::SpeechRecognizerCallbackInfo& info);
   
   // Return 0 if the stream job can not be created
-  RobotTimeStamp_t CreateTriggerWordDetectedJobs(bool shouldStream);
+  RobotTimeStamp_t CreateTriggerWordDetectedJobs(bool shouldStream, uint64_t triggerEndChunk);
   
   void ProcessRawAudio(RobotTimeStamp_t timestamp,
                        const AudioUtil::AudioSample* audioChunk,

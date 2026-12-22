@@ -39,7 +39,9 @@ namespace {
   constexpr float kHoldingNoFace_deg = 12.0f;
   constexpr float kSeeNoFace_deg     = 16.0f;
 
-  const u8 kLockHeadBody = (u8)AnimTrackFlag::HEAD_TRACK | (u8)AnimTrackFlag::BODY_TRACK;
+  // these clips have no head or wheel keyframes, so they play next to the turn / head action. (An animation
+  // action LOCKS the tracks it is given for itself, so passing HEAD/BODY here would block the turn.)
+  const u8 kAnimNoTracks = (u8)AnimTrackFlag::NO_TRACKS;
 
   bool IsHolding(std::string s) {
     std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c){ return std::tolower(c); });
@@ -108,7 +110,7 @@ void BehaviorWallyLookAtPerson::OnBehaviorActivated()
     PRINT_NAMED_WARNING("WallyLookAtPerson.Start", "no face or voice direction: looking up");
   }
   auto* both = new CompoundActionParallel();
-  both->AddAction(new PlayAnimationAction(kAnimGetIn, 1, true, kLockHeadBody));
+  both->AddAction(new PlayAnimationAction(kAnimGetIn, 1, true, kAnimNoTracks));
   both->AddAction(turn);
   if( turningToFace ) {
     _foundFace = true;
@@ -154,7 +156,7 @@ void BehaviorWallyLookAtPerson::TransitionToAiming()
   head_deg = Util::Clamp(head_deg, RAD_TO_DEG(MIN_HEAD_ANGLE) + 2.0f, RAD_TO_DEG(MAX_HEAD_ANGLE) - 2.0f);
   auto* both = new CompoundActionParallel();
   both->AddAction(new MoveHeadToAngleAction(DEG_TO_RAD(head_deg)));
-  both->AddAction(new PlayAnimationAction(kAnimFocus, 1, true, kLockHeadBody));
+  both->AddAction(new PlayAnimationAction(kAnimFocus, 1, true, kAnimNoTracks));
   DelegateIfInControl(both, [this]() {
     SetState(State::Done, "Done");
     CancelSelf();

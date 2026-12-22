@@ -63,7 +63,9 @@ namespace {
   constexpr float kAskWindow_s       = 3.0f;    // picked up within this long after asking -> happy snuggle
   constexpr float kAfterVoiceRun_s   = 600.0f;  // no "pick me up" on his own soon after a voice run
 
-  const u8 kLockHeadBody = (u8)AnimTrackFlag::HEAD_TRACK | (u8)AnimTrackFlag::BODY_TRACK;
+  // these clips have no head or wheel keyframes, so they play next to the turn / head action. (An animation
+  // action LOCKS the tracks it is given for itself, so passing HEAD/BODY here would block the turn.)
+  const u8 kAnimNoTracks = (u8)AnimTrackFlag::NO_TRACKS;
 
   // shared by both instances (voice and "on his own")
   float sAskingUntil_s     = -1.0f;
@@ -214,7 +216,7 @@ void BehaviorWallyComeToHand::TransitionToGetIn()
     PRINT_NAMED_WARNING("WallyComeToHand.Start", "no face or voice direction: looking up");
   }
   auto* both = new CompoundActionParallel();
-  both->AddAction(new PlayAnimationAction(kAnimComing, 1, true, kLockHeadBody));
+  both->AddAction(new PlayAnimationAction(kAnimComing, 1, true, kAnimNoTracks));
   both->AddAction(turn);
   DelegateIfInControl(both, [this]() {
     if( _dVars.haveFace ) {

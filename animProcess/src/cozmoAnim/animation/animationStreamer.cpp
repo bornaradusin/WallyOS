@@ -18,6 +18,7 @@
 #include "coretech/common/engine/utils/data/dataPlatform.h"
 #include "cozmoAnim/animation/animationStreamer.h"
 #include "cozmoAnim/animation/wallyFaceFx.h"
+#include <unordered_map>
 #include "coretech/vision/shared/compositeImage/compositeImage.h"
 
 #include "cannedAnimLib/cannedAnims/animationInterpolator.h"
@@ -1653,6 +1654,32 @@ namespace Anim {
 
     if (haveEyesToRender)
     {
+      // WallyOS eye size (small / medium / normal / large). Normal draws every clip as authored (stock look).
+      // Otherwise every face is drawn at the chosen size: clips made for Vector's eyes are scaled by the setting,
+      // clips that were made with Cozmo-size eyes are scaled to the same final size, so no clip pops.
+      {
+        f32 sx = 1.f, sy = 1.f;
+        const f32 size = WallyFaceFx::EyeSize();
+        if (size != 1.f) {
+          bool cozmoSized = false;
+          if (anim != nullptr) {
+            static std::unordered_map<std::string, bool> s_cozmoSized;
+            const auto it = s_cozmoSized.find(anim->GetName());
+            if (it != s_cozmoSized.end()) {
+              cozmoSized = it->second;
+            } else {
+              const auto* first = anim->GetTrack<ProceduralFaceKeyFrame>().GetFirstKeyFrame();
+              cozmoSized = (first != nullptr) &&
+                first->GetFace().GetParameter(ProceduralFace::WhichEye::Left, ProceduralFace::Parameter::EyeScaleX) < 1.35f;
+              s_cozmoSized[anim->GetName()] = cozmoSized;
+            }
+          }
+          // Vector neutral eyes: 1.517 x 1.145; Cozmo: 1.21 x 0.91
+          sx = cozmoSized ? size * (1.517f / 1.21f) : size;
+          sy = cozmoSized ? size * (1.145f / 0.91f) : size;
+        }
+        ProceduralFaceDrawer::SetWallyEyeScale(sx, sy);
+      }
       GetStreamableFace(context, layeredKeyFrames.faceKeyFrame.GetFace(), stateToSend.faceImg);
       stateToSend.haveFaceToSend = true;
     }

@@ -747,11 +747,26 @@ void ProceduralFaceDrawer::LoadCustomEyePNG()
       
   } // DrawEye()
 
-  void ProceduralFaceDrawer::DrawFace(const ProceduralFace& faceData,
+  f32 ProceduralFaceDrawer::_wallyEyeScaleX = 1.f;
+  f32 ProceduralFaceDrawer::_wallyEyeScaleY = 1.f;
+
+  void ProceduralFaceDrawer::DrawFace(const ProceduralFace& faceDataIn,
                                       const Util::RandomGenerator& rng,
                                       Vision::ImageRGB565& output)
   {
     ANKI_CPU_PROFILE("DrawFace");
+
+    // WallyOS eye size: same lids, corners and positions, only the eyes' width and height change
+    ProceduralFace scaled;
+    const bool rescale = (_wallyEyeScaleX != 1.f || _wallyEyeScaleY != 1.f);
+    if( rescale ) {
+      scaled = faceDataIn;
+      for( auto whichEye : {WhichEye::Left, WhichEye::Right} ) {
+        scaled.SetParameter(whichEye, Parameter::EyeScaleX, faceDataIn.GetParameter(whichEye, Parameter::EyeScaleX) * _wallyEyeScaleX);
+        scaled.SetParameter(whichEye, Parameter::EyeScaleY, faceDataIn.GetParameter(whichEye, Parameter::EyeScaleY) * _wallyEyeScaleY);
+      }
+    }
+    const ProceduralFace& faceData = rescale ? scaled : faceDataIn;
 
     bool dirty = false; // set to true to force all stages to render, previous pipeline
     dirty = DrawEyes(faceData, dirty);

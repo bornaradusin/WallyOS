@@ -220,6 +220,7 @@ union dupes_allowed UserIntent
   UserIntent_Volume           wally_speech_volume,
   UserIntent_OnOff            wally_fps60,
   UserIntent_Level            wally_brightness,
+  UserIntent_Level            wally_eye_size,
   UserIntent_Void             wally_laser,
   UserIntent_Void             wally_self_destruct,
 

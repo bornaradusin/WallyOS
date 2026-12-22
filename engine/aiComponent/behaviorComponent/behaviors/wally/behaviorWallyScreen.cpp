@@ -3,6 +3,9 @@
  *
  * Description: WallyOS. App intent intent_wally_brightness ("auto" / "low" / "medium" / "high") for his face
  *              screen. PowerStateManager saves and applies it.
+ *              App intent intent_wally_eye_size ("small" = Cozmo-size eyes, "medium", "normal" = Vector-size,
+ *              "large"): saved in
+ *              persistent/wally/eye_size; vic-anim picks it up within a second and draws every face that size.
  **/
 
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyScreen.h"
@@ -15,6 +18,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdio>
 
 #define LOG_CHANNEL "Behaviors"
 
@@ -58,6 +62,25 @@ void BehaviorWallyScreen::OnBehaviorActivated()
       psm.SetWallyBrightness(setting);
     }
     return;
+  }
+
+  UserIntentPtr eyes = uic.GetUserIntentIfActive(USER_INTENT(wally_eye_size));
+  if( eyes != nullptr ) {
+    const std::string req = Lower(eyes->intent.Get_wally_eye_size().level);
+    const char* kEyeSizeFile = "/data/data/com.anki.victor/persistent/wally/eye_size";
+    std::string size = req;
+    if( size == "cozmo" ) { size = "small"; }
+    if( size == "vector" || size == "default" ) { size = "normal"; }
+    if( size == "big" ) { size = "large"; }
+    if( size == "small" || size == "medium" || size == "large" ) {
+      if( FILE* f = fopen(kEyeSizeFile, "w") ) { fputs((size + "\n").c_str(), f); fclose(f); }
+      LOG_WARNING("BehaviorWallyScreen.EyeSize", "%s eyes", size.c_str());
+    } else if( size == "normal" ) {
+      remove(kEyeSizeFile);
+      LOG_WARNING("BehaviorWallyScreen.EyeSize", "normal (Vector-size) eyes");
+    } else {
+      LOG_WARNING("BehaviorWallyScreen.BadEyeSize", "ignoring '%s' (small, medium, normal or large)", req.c_str());
+    }
   }
 }
 

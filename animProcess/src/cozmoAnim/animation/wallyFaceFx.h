@@ -23,6 +23,10 @@ namespace Vector {
 namespace WallyFaceFx {
 
 // animName: the streaming clip; t_ms: time since it started; scanlineOpacity: of the face being shown
+// The eye size setting (persistent/wally/eye_size: small = Cozmo-size eyes, medium, normal = Vector's own size,
+// large; no file = normal). Returns the size relative to Vector's eyes (1 = normal); checked at most once a second.
+f32 EyeSize();
+
 void Apply(const std::string& animName, u32 t_ms, f32 scanlineOpacity, Vision::ImageRGB565& face);
 
 } // namespace WallyFaceFx

@@ -778,6 +778,30 @@ bool IsDanceMove(const std::string& name, bool& fadeOut)
 
 } // namespace
 
+f32 EyeSize()
+{
+  static f32 s_size = 1.f;
+  static u64 s_checked_ms = 0;
+  const u64 now = NowMs();
+  if( s_checked_ms == 0 || now - s_checked_ms >= 1000 ) {
+    s_checked_ms = now;
+    f32 size = 1.f;
+    if( FILE* fp = fopen("/data/data/com.anki.victor/persistent/wally/eye_size", "r") ) {
+      char buf[16] = {0};
+      if( fgets(buf, sizeof(buf), fp) != nullptr ) {
+        const std::string v(buf);
+        if( v.compare(0, 5, "small") == 0 )       { size = 1.21f / 1.517f; }   // Cozmo's eyes
+        else if( v.compare(0, 6, "medium") == 0 ) { size = 0.9f; }
+        else if( v.compare(0, 5, "large") == 0 )  { size = 1.1f; }
+      }
+      fclose(fp);
+    }
+    if( size != s_size ) { LOG_WARNING("WallyFaceFx.EyeSize", "eye size %.2f of Vector's", size); }
+    s_size = size;
+  }
+  return s_size;
+}
+
 void Apply(const std::string& animName, u32 t_ms, f32 scanlineOpacity, Vision::ImageRGB565& face)
 {
   // a new play of a clip: the name changed or its time went back

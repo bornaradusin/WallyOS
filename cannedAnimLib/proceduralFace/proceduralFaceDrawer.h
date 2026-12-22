@@ -68,6 +68,11 @@ namespace Vector {
     
     // Actually draw the face with the current parameters
     static void DrawFace(const ProceduralFace& faceData, const Util::RandomGenerator& rng, Vision::ImageRGB565& output);
+
+    // WallyOS: every face is drawn with its eyes scaled by this (1 = as authored); set per frame by the streamer
+    static void SetWallyEyeScale(f32 scaleX, f32 scaleY) { _wallyEyeScaleX = scaleX; _wallyEyeScaleY = scaleY; }
+    static f32 _wallyEyeScaleX;
+    static f32 _wallyEyeScaleY;
     
     // Applies scanlines to the input image.
     // Although the type of the input image is ImageRGB, it should be an HSV image, i.e.

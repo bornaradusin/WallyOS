@@ -64,6 +64,9 @@ private:
 
   InstanceConfig _iConfig;
   DynamicVariables _dVars;
+
+  // WallyOS: time of the last listen that found no beat (kept across activations)
+  float _lastNoBeatListenTime_sec = -1.f;
   
   // After listening is complete, check if there is a confident beat or not. If so, dispatch the proper behaviors
   void CheckIfBeatDetected();

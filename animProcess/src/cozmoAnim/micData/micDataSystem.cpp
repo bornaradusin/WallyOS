@@ -130,6 +130,8 @@ MicDataSystem::MicDataSystem(Util::Data::DataPlatform* dataPlatform,
 
   if (!_writeLocationDir.empty())
   {
+    // WallyOS: no audio is kept on the robot; clear any old recordings at start-up
+    Util::FileUtils::RemoveDirectory(_writeLocationDir);
   #if ANKI_DEV_CHEATS
     Util::FileUtils::CreateDirectory(_writeLocationDir);
   #endif

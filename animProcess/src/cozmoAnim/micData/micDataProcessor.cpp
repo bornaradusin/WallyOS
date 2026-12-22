@@ -62,6 +62,8 @@ namespace {
 
 #if ANKI_DEV_CHEATS
 
+  // WallyOS: never save wake word / intent audio to disk unless turned on by hand
+  CONSOLE_VAR(bool, kMicData_SaveWakeWordAudio, CONSOLE_GROUP, false);
   CONSOLE_VAR(bool, kMicData_SaveRawFullIntent, CONSOLE_GROUP, false);
   CONSOLE_VAR(bool, kMicData_SaveRawFullIntent_WakeWordless, CONSOLE_GROUP, false);
   
@@ -264,7 +266,7 @@ RobotTimeStamp_t MicDataProcessor::CreateStreamJob(CloudMic::StreamType streamTy
   newJob->_type = streamType;
   bool saveToFile = false;
 #if ANKI_DEV_CHEATS
-  saveToFile = true;
+  saveToFile = kMicData_SaveWakeWordAudio;
   // Simplify stream type
   bool saveRawFullStream = false;
   switch (streamType) {
@@ -277,7 +279,7 @@ RobotTimeStamp_t MicDataProcessor::CreateStreamJob(CloudMic::StreamType streamTy
       break;
   }
 
-  if (saveRawFullStream) {
+  if (saveRawFullStream && saveToFile) {
     newJob->EnableDataCollect(MicDataType::Raw, true);
   }
   newJob->_audioSaveCallback = std::bind(&MicDataSystem::AudioSaveCallback, _micDataSystem, std::placeholders::_1);
@@ -334,7 +336,7 @@ RobotTimeStamp_t MicDataProcessor::CreateTriggerWordDetectedJobs(bool shouldStre
   // Now we set up the optional job for recording _just_ the trigger that was just recognized
   bool saveTriggerOnly = false;
 # if ANKI_DEV_CHEATS
-  saveTriggerOnly = true;
+  saveTriggerOnly = kMicData_SaveWakeWordAudio;
 # endif // ANKI_DEV_CHEATS
   
   if (saveTriggerOnly)

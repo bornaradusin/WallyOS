@@ -19,7 +19,6 @@
     "PopAWheelieVoiceCommand",
     "KeepawayVoiceCommand",
     "WireTest",
-    "KeepawayVoiceCommand",
     "BlackJackVoiceCommand",
     "WallyVoiceCommands", // WallyOS: sing, dice, coin, rock paper scissors, high five, count, magic 8-ball, staring contest, play dead, beatbox, talk louder/quieter
     "PRDemoComeHere",

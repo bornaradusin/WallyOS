@@ -53,6 +53,8 @@ if [ -d "$STAGE" ]; then
   python3 "$T/gen_boot.py" seq "$STAGE/config/sprites/spriteSequences" wally_solar_charge 0 110
   # face pictures for the voice games: dice, coin, rock paper scissors, magic 8-ball answers, X eyes
   python3 "$T/gen_faces.py" "$STAGE/config/sprites/spriteSequences"
+  # engine JSON animations -> binary (faster boot); a clip is converted only if it reads back identical
+  python3 "$T/anims_to_bin.py" "$STAGE/config/engine/animations"
   echo "WallyOS assets staged in $STAGE"
 else
   echo "no staging folder at $STAGE (build first); merged sets left in $WORK"

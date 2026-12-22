@@ -46,6 +46,10 @@ namespace {
   // The minimum time allowed between dancing and activation of this behavior (always enforced - even if a strong beat
   // is detected)
   CONSOLE_VAR_RANGED(f32, kMinIntraDancingPeriod_sec, CONSOLE_GROUP, 10.f, 0.0f, 3600.0f);
+
+  // WallyOS: after a listen that found no beat, don't start listening on his own again for this long
+  // (a strong beat still starts it; the "dance to the beat" voice command is a separate behavior)
+  CONSOLE_VAR_RANGED(f32, kNoBeatListeningCooldown_sec, CONSOLE_GROUP, 600.0f, 0.0f, 3600.0f);
 }
   
 #define LOG_FUNCTION_NAME() PRINT_CH_INFO("Behaviors", "BehaviorDanceToTheBeatCoordinator", "BehaviorDanceToTheBeatCoordinator.%s", __func__);
@@ -118,6 +122,14 @@ bool BehaviorDanceToTheBeatCoordinator::WantsToBeActivatedBehavior() const
   const auto& beatDetector = GetBEI().GetBeatDetectorComponent();
   const bool strongBeatDetected = beatDetector.IsBeatDetected();
   
+  // Recently listened and found no beat: wait unless there is a strong beat now
+  if (!strongBeatDetected && (_lastNoBeatListenTime_sec >= 0.f)) {
+    const float now_sec = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+    if (now_sec - _lastNoBeatListenTime_sec < kNoBeatListeningCooldown_sec) {
+      return false;
+    }
+  }
+
   return (timersExpired || strongBeatDetected);
 }
 
@@ -178,6 +190,7 @@ void BehaviorDanceToTheBeatCoordinator::CheckIfBeatDetected()
   
   const auto& beatDetector = GetBEI().GetBeatDetectorComponent();
   if (!beatDetector.IsBeatDetected()) {
+    _lastNoBeatListenTime_sec = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
     // After listening, we do not have a strong beat detected. Bail out of the behavior.
     PRINT_CH_INFO("Behaviors", "BehaviorDanceToTheBeatCoordinator.TransitionToCheckForBeat.NoBeat",
                   "Exiting behavior since no beat was detected during the listening phase");

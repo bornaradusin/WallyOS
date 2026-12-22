@@ -12,9 +12,9 @@
     }
   ],
   
-  "headAngle_deg" : -12,
+  "headAngle_deg" : -8,
   
-  "cooldown_sec" : 6.0,
+  "cooldown_sec" : 4.0,
 
   "wantsToBeActivatedCondition":  {
     "conditionType": "FeatureGate",

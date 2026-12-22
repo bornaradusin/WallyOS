@@ -319,6 +319,17 @@ for v in VARIANTS:
 # Wally's own clips that join a stock animation group: (clip, group, weight, cooldown s)
 GROUP_ADDS = [
     ("anim_wally_fx_effort_01", "ag_pickupcube_success", 1.0, 300),
+    # Anki clips that ship in the assets but no group ever plays (checked: tracks, length, no wheels where he
+    # may be on the charger), as extra, lighter-weighted variants next to the stock ones
+    ("anim_timersup_getin_01",               "ag_timer_big_beep",               0.5, 0),  # timer done: 2nd beep
+    ("anim_gotosleep_sleeping_03",           "ag_gotosleep_sleeping",           0.4, 0),
+    ("anim_gotosleep_sleeping_04",           "ag_gotosleep_sleeping",           0.4, 0),
+    ("anim_keepalive_eyesonly_loop_04",      "ag_keepalive_eyesonly_loop_01",   0.5, 0),
+    ("anim_keepaway_pounce_05",              "ag_keepaway_pounce",              0.5, 0),
+    ("anim_lowlightcharger_search_getin_02", "ag_lowlightcharger_search_getin", 0.7, 0),
+    ("anim_petting_bliss_getout_02",         "ag_petting_bliss_getout",         0.5, 0),
+    ("anim_eyecolorreact_switch_02",         "ag_eyecolorreact_switch",         0.5, 0),
+    ("anim_chargerdocking_severergetout_02", "ag_chargerdocking_severegetout",  0.5, 0),
 ]
 # new animation groups for Wally's own triggers: group -> [(clip, weight)]
 NEW_GROUPS = {

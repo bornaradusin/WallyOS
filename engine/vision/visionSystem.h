@@ -312,7 +312,8 @@ namespace Vector {
     // Uses grayscale
     Result DetectFaces(Vision::ImageCache& imageCache,
                        std::vector<Anki::Rectangle<s32>>& detectionRects,
-                       const bool useCropping);
+                       const bool useCropping,
+                       const Vision::Image& claheImage);
     
     // Will use color if not empty, or gray otherwise
     Result DetectMotion(Vision::ImageCache& imageCache);

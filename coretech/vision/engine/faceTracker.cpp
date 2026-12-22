@@ -62,9 +62,15 @@ namespace Vision {
                              const float                 cropFactor,
                              std::list<TrackedFace>&     faces,
                              std::list<UpdatedFaceID>&   updatedIDs,
-                             DebugImageList<CompressedImage>& debugImages)
+                             DebugImageList<CompressedImage>& debugImages,
+                             const Vision::Image*        detectionImage)
   {
+#if FACE_TRACKER_PROVIDER == FACE_TRACKER_YUNET
+    return _pImpl->Update(frameOrig, cropFactor, faces, updatedIDs, debugImages, detectionImage);
+#else
+    (void)detectionImage;
     return _pImpl->Update(frameOrig, cropFactor, faces, updatedIDs, debugImages);
+#endif
   }
   
   void FaceTracker::AddAllowedTrackedFace(const FaceID_t faceID)

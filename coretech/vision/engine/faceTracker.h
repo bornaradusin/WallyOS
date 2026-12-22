@@ -50,7 +50,9 @@ namespace Vision {
                   const float                 cropFactor,
                   std::list<TrackedFace>&     faces,
                   std::list<UpdatedFaceID>&   updatedIDs,
-                  DebugImageList<CompressedImage>& debugImages);
+                  DebugImageList<CompressedImage>& debugImages,
+                  const Vision::Image*        detectionImage = nullptr); // WallyOS: if set, faces are detected in this
+                                                                // image (same size) instead of frameOrig
     
     // These methods control which faces we are going to track, the rest
     // of the faces will be discarded. Also if there are any allowed

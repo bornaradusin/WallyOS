@@ -61,6 +61,7 @@
 
 #include <future>
 #include <thread>
+#include <chrono>
 #include <fstream>
 
 #include "opencv2/calib3d/calib3d.hpp"
@@ -87,6 +88,9 @@ CONSOLE_VAR(s32, kClaheClipLimit,         "Vision.PreProcessing", 32);
 CONSOLE_VAR(s32, kClaheTileSize,          "Vision.PreProcessing", 4);
 CONSOLE_VAR(u8,  kClaheWhenDarkThreshold, "Vision.PreProcessing", 80); // In MarkerDetectionCLAHE::WhenDark mode, only use CLAHE when img avg < this
 CONSOLE_VAR(s32, kPostClaheSmooth,        "Vision.PreProcessing", -3); // 0: off, +ve: Gaussian sigma, -ve (& odd): Box filter size
+// WallyOS: in a dark room (when the CLAHE image above is made, see kClaheWhenDarkThreshold) detect faces in it too.
+// Detection only: recognition still uses the original image.
+CONSOLE_VAR(bool, kFaceDetectUseCLAHEWhenDark, "Vision.FaceDetection", true);
 CONSOLE_VAR(s32, kMarkerDetector_ScaleMultiplier, "Vision.MarkerDetection", 2);
 CONSOLE_VAR(f32, kHeadTurnSpeedThreshBlock_degs, "Vision.MarkerDetection",   10.f);
 CONSOLE_VAR(f32, kBodyTurnSpeedThreshBlock_degs, "Vision.MarkerDetection",   30.f);
@@ -853,7 +857,7 @@ Vision::Image BlackOutRects(const Vision::Image& img, const std::vector<Anki::Re
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 Result VisionSystem::DetectFaces(Vision::ImageCache& imageCache, std::vector<Anki::Rectangle<s32>>& detectionRects,
-                                 const bool useCropping)
+                                 const bool useCropping, const Vision::Image& claheImage)
 {
   DEV_ASSERT(_faceTracker != nullptr, "VisionSystem.DetectFaces.NullFaceTracker");
  
@@ -891,6 +895,12 @@ Result VisionSystem::DetectFaces(Vision::ImageCache& imageCache, std::vector<Ank
 
   const f32 cropFactor = (useCropping ? kFaceTrackingCropWidthFraction : 1.f);
 
+  // WallyOS: the CLAHE image only exists when the frame is dark (made once per frame for markers, reused here)
+  const bool useClahe = kFaceDetectUseCLAHEWhenDark && !claheImage.IsEmpty() &&
+                        (claheImage.GetNumRows() == grayImage.GetNumRows()) &&
+                        (claheImage.GetNumCols() == grayImage.GetNumCols());
+  const auto faceStart = std::chrono::steady_clock::now();
+
   if(!detectionRects.empty())
   {
     // Black out previous detections so we don't find faces in them
@@ -900,13 +910,41 @@ Result VisionSystem::DetectFaces(Vision::ImageCache& imageCache, std::vector<Ank
     //_currentResult.debugImages.push_back({"MaskedFaceImage", maskedImage});
 #     endif
     
-    _faceTracker->Update(maskedImage, cropFactor, _currentResult.faces, _currentResult.updatedFaceIDs,
-                         _currentResult.debugImages);
+    if(useClahe) {
+      const Vision::Image maskedClahe = BlackOutRects(claheImage, detectionRects);
+      _faceTracker->Update(maskedImage, cropFactor, _currentResult.faces, _currentResult.updatedFaceIDs,
+                           _currentResult.debugImages, &maskedClahe);
+    } else {
+      _faceTracker->Update(maskedImage, cropFactor, _currentResult.faces, _currentResult.updatedFaceIDs,
+                           _currentResult.debugImages);
+    }
   }
   else
   {
     // Nothing already detected, so nothing to black out before looking for faces
-    _faceTracker->Update(grayImage, cropFactor, _currentResult.faces, _currentResult.updatedFaceIDs, _currentResult.debugImages);
+    _faceTracker->Update(grayImage, cropFactor, _currentResult.faces, _currentResult.updatedFaceIDs, _currentResult.debugImages,
+                         useClahe ? &claheImage : nullptr);
+  }
+
+  // WallyOS: face frame timing, normal vs dark (CLAHE) frames, logged every 300 face frames
+  {
+    static u32 sFrames[2] = {0, 0};
+    static f64 sTime_ms[2] = {0.0, 0.0};
+    static u32 sFaces[2] = {0, 0};
+    const f64 dt_ms = std::chrono::duration<f64, std::milli>(std::chrono::steady_clock::now() - faceStart).count();
+    const int k = useClahe ? 1 : 0;
+    ++sFrames[k];
+    sTime_ms[k] += dt_ms;
+    sFaces[k] += (u32)_currentResult.faces.size();
+    if(sFrames[0] + sFrames[1] >= 300) {
+      PRINT_NAMED_WARNING("VisionSystem.DetectFaces.Timing",
+                          "normal: %u frames %.1f ms avg %u faces | dark (CLAHE): %u frames %.1f ms avg %u faces",
+                          sFrames[0], sFrames[0] ? sTime_ms[0]/sFrames[0] : 0.0, sFaces[0],
+                          sFrames[1], sFrames[1] ? sTime_ms[1]/sFrames[1] : 0.0, sFaces[1]);
+      sFrames[0] = sFrames[1] = 0;
+      sTime_ms[0] = sTime_ms[1] = 0.0;
+      sFaces[0] = sFaces[1] = 0;
+    }
   }
   
   for(auto faceIter = _currentResult.faces.begin(); faceIter != _currentResult.faces.end(); ++faceIter)
@@ -1666,7 +1704,7 @@ Result VisionSystem::Update(const VisionPoseData& poseData, Vision::ImageCache& 
     // See: VIC-1417 
     // UpdateRollingShutter(poseData, imageCache);
     const bool useCropping = IsModeEnabled(VisionMode::Faces_Crop);
-    if((lastResult = DetectFaces(imageCache, detectionsByMode[VisionMode::Faces], useCropping)) != RESULT_OK) {
+    if((lastResult = DetectFaces(imageCache, detectionsByMode[VisionMode::Faces], useCropping, claheImage)) != RESULT_OK) {
       PRINT_NAMED_ERROR("VisionSystem.Update.DetectFacesFailed", "");
       anyModeFailures = true;
     } else {

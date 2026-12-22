@@ -31,7 +31,8 @@ namespace Vision {
                   const float                 cropFactor,
                   std::list<TrackedFace>&     faces,
                   std::list<UpdatedFaceID>&   updatedIDs,
-                  DebugImageList<CompressedImage>& debugImages);
+                  DebugImageList<CompressedImage>& debugImages,
+                  const Vision::Image*        detectionImage = nullptr);
 
     void AddAllowedTrackedFace(const FaceID_t faceID);
     bool HaveAllowedTrackedFaces() const { return !_allowedTrackedFaceID.empty(); }

@@ -194,7 +194,7 @@ namespace Vector {
   
   // Range for exposure and white balance gains
   const f32 MIN_CAMERA_GAIN = 0.25f; // Real min should be 0.1, but using 0.25 as a bandaid for VIC-6653
-  const f32 MAX_CAMERA_GAIN = 3.8f;
+  const f32 MAX_CAMERA_GAIN = 6.0f; // WallyOS: was 3.8 (brighter in dim rooms)
   
   /***************************************************************************
    *

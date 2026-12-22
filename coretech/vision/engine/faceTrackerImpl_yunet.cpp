@@ -458,7 +458,8 @@ namespace Vision {
                                    const float cropFactor,
                                    std::list<TrackedFace>& faces,
                                    std::list<UpdatedFaceID>& updatedIDs,
-                                   DebugImageList<CompressedImage>& debugImages)
+                                   DebugImageList<CompressedImage>& debugImages,
+                                   const Vision::Image*        detectionImage)
   {
     if(!_isInitialized) {
       LOG_ERROR("FaceTrackerImpl.Update.NotInitialized", "");
@@ -473,7 +474,12 @@ namespace Vision {
 
     std::vector<FaceDetection> detections;
     Tic("FaceDetect");
-    const Result detectResult = _detector.Detect(frameOrig, cropFactor,
+    // WallyOS: detect in the contrast-boosted image when one is given (dark rooms); everything else, including the
+    // recognition features, still uses the original frame
+    const bool useDetectionImage = (detectionImage != nullptr) && !detectionImage->IsEmpty() &&
+                                   (detectionImage->GetNumRows() == nHeight) &&
+                                   (detectionImage->GetNumCols() == nWidth);
+    const Result detectResult = _detector.Detect(useDetectionImage ? *detectionImage : frameOrig, cropFactor,
                                                  DetectParams::kFaceDetectionThreshold, detections);
     Toc("FaceDetect");
 

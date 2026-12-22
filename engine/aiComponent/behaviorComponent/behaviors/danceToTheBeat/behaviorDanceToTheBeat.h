@@ -56,6 +56,10 @@ private:
     bool isValid = false;
     
     const bool useBackpackLights;
+
+    // WallyOS light show (from gdh / 1.6-claude MR 34): new eye colour on every beat, new back light
+    // colours on every half-beat
+    bool lightShow = false;
     
     BackpackAnimationTrigger backpackAnim = BackpackAnimationTrigger::Count;
     
@@ -69,6 +73,15 @@ private:
     float beatPeriod_sec = -1.f;
     float nextBeatTime_sec = -1.f;
     float nextAnimTriggerTime_sec = -1.f;
+
+    // (gdh / 1.6-claude MR 1) the beat the queued animation is timed to land on, and the beat the playing
+    // one was timed to land on: two moves are never scheduled onto the same beat
+    float nextAnimBeatTime_sec = -1.f;
+    float currentAnimBeatTime_sec = -1.f;
+
+    // light show
+    float halfBeatTime_sec = -1.f;
+    int lastEyeColor = -1;
     
     // True if we are actively listening for new beats, during animations
     // that don't move motors for example. Normally false since the motors
@@ -101,6 +114,9 @@ private:
   void OnBeat();
   
   void StopBackpackLights();
+
+  void SetRandomEyeColor();
+  void SetRandomBackpackColors();
   
   void SetListeningForBeats(const bool listenForBeats);
   

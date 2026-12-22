@@ -221,6 +221,7 @@ union dupes_allowed UserIntent
   UserIntent_OnOff            wally_fps60,
   UserIntent_Level            wally_brightness,
   UserIntent_Level            wally_eye_size,
+  UserIntent_Level            wally_setting,
   UserIntent_Void             wally_laser,
   UserIntent_Void             wally_self_destruct,
   UserIntent_Void             wally_come_to_hand,

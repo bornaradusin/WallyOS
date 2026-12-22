@@ -7,10 +7,13 @@
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyPickedUp.h"
 
 #include "engine/actions/animActions.h"
+#include "engine/actions/compoundActions.h"
+#include "engine/actions/sayTextAction.h"
 #include "engine/aiComponent/behaviorComponent/behaviorContainer.h"
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/behaviorExternalInterface.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyComeToHand.h"
 #include "util/logging/logging.h"
+#include "util/random/randomGenerator.h"
 
 #define LOG_CHANNEL "Behaviors"
 
@@ -48,7 +51,9 @@ void BehaviorWallyPickedUp::OnBehaviorActivated()
 {
   if( BehaviorWallyComeToHand::TakeAskedToBePickedUp() ) {
     PRINT_NAMED_WARNING("WallyPickedUp.Happy", "picked up after asking: snuggle");
-    DelegateIfInControl(new PlayAnimationAction(kAnimSnuggle));
+    static const char* kYay[] = { "Yay!", "Hehe, hi!", "Yay, up!", "Wheee!" };
+    const char* line = kYay[GetRNG().RandInt(4)];
+    DelegateIfInControl(new CompoundActionParallel({ new PlayAnimationAction(kAnimSnuggle), new SayTextAction(line) }));
     return;
   }
   if( _stockReaction != nullptr && _stockReaction->WantsToBeActivated() ) {

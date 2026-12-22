@@ -168,6 +168,15 @@ private:
 
   bool _selfTestRunning = false;
 
+  // WallyOS speech glow (from gdh / 1.6-claude): while he speaks, the back lights pulse in his eye colour with
+  // the loudness of each syllable (see textToSpeech/speechLevel.h). "off" in persistent/wally/speech_glow
+  // switches it off.
+  bool UpdateSpeechGlow();
+  bool _speechGlowOn = true;
+  float _speechGlowCheckedAt_s = -100.f;
+  float _speechGlow = 0.f;
+  int _lastSentGlow = -1;
+
 };
 
 }

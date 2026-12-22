@@ -107,6 +107,8 @@ public:
   // WallyOS: put his own eye colour back after a behavior changed it for a moment (e.g. white eyes as a
   // flashlight in the dark)
   void RestoreEyeColor();
+  // WallyOS: show this eye colour for now without changing the setting (RestoreEyeColor puts his own back)
+  void ShowEyeColor(float hue, float saturation);
 
 private:
 

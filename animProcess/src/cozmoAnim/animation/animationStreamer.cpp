@@ -18,7 +18,9 @@
 #include "coretech/common/engine/utils/data/dataPlatform.h"
 #include "cozmoAnim/animation/animationStreamer.h"
 #include "cozmoAnim/animation/wallyFaceFx.h"
+#include <algorithm>
 #include <unordered_map>
+#include <vector>
 #include "coretech/vision/shared/compositeImage/compositeImage.h"
 
 #include "cannedAnimLib/cannedAnims/animationInterpolator.h"
@@ -1668,9 +1670,25 @@ namespace Anim {
             if (it != s_cozmoSized.end()) {
               cozmoSized = it->second;
             } else {
+              // by the clip's typical eye width (the median over all its keyframes), not just its first keyframe,
+              // which is often a blink or a squint
+              std::vector<f32> widths;
+              for (const auto& kf : anim->GetTrack<ProceduralFaceKeyFrame>().GetCopyOfKeyframes()) {
+                const auto& face = kf.GetFace();
+                widths.push_back(std::max(face.GetParameter(ProceduralFace::WhichEye::Left, ProceduralFace::Parameter::EyeScaleX),
+                                          face.GetParameter(ProceduralFace::WhichEye::Right, ProceduralFace::Parameter::EyeScaleX)));
+              }
+              if (!widths.empty()) {
+                std::nth_element(widths.begin(), widths.begin() + widths.size() / 2, widths.end());
+                cozmoSized = widths[widths.size() / 2] < 1.35f;
+              }
               const auto* first = anim->GetTrack<ProceduralFaceKeyFrame>().GetFirstKeyFrame();
-              cozmoSized = (first != nullptr) &&
+              const bool firstSaid = (first != nullptr) &&
                 first->GetFace().GetParameter(ProceduralFace::WhichEye::Left, ProceduralFace::Parameter::EyeScaleX) < 1.35f;
+              if (firstSaid != cozmoSized) {
+                LOG_WARNING("WallyFaceFx.EyeClass", "%s: %s-size eyes (by its first keyframe it looked %s-size)",
+                            anim->GetName().c_str(), cozmoSized ? "Cozmo" : "Vector", firstSaid ? "Cozmo" : "Vector");
+              }
               s_cozmoSized[anim->GetName()] = cozmoSized;
             }
           }

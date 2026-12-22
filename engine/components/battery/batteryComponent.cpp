@@ -38,6 +38,7 @@
 #include "util/filters/lowPassFilterSimple.h"
 #include "util/logging/DAS.h"
 
+#include <cstdio>
 #include <unistd.h>
 
 #define LOG_CHANNEL "Battery"
@@ -169,6 +170,19 @@ void BatteryComponent::NotifyOfRobotState(const RobotState& msg)
       _resetVoltageFilterWhenBatteryConnected = false;
     }
     _batteryVoltsFilt = _batteryVoltsFilter->AddSample(_batteryVoltsRaw);
+  }
+
+  // WallyOS vitals: the battery for the once-a-minute vitals line (wally-services.sh), every 30 s
+  {
+    static float s_lastVitals_s = -100.f;
+    const float now_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+    if (now_s - s_lastVitals_s >= 30.f) {
+      s_lastVitals_s = now_s;
+      if (FILE* f = fopen("/tmp/wally_battery", "w")) {
+        fprintf(f, "%.2fV %dC%s\n", _batteryVoltsFilt, (int)_battTemperature_C, IsCharging() ? " charging" : "");
+        fclose(f);
+      }
+    }
   }
 
   const bool wasCharging = IsCharging();

@@ -388,6 +388,12 @@ SOUNDS.update({
                                            voice([(.16, 560, 760, .15, .6), (.06, 760, 740, .6, 0)], harm=(1, .35, .15), crush=2, seed=114),
                                            voice([(.3, 600, 1050, .2, .6), (.08, 1050, 1000, .6, 0)], harm=(1, .35, .15), vib=(8, .03), crush=2, seed=115),
                                            gap=.08),
+    # the second, more pleading ask: "uh-uh-uh, uhhh?" higher, longer, with a little wobble at the end
+    "Play__Wally_Sfx__Plead_Big": lambda: join(voice([(.14, 600, 820, .15, .65), (.05, 820, 800, .65, 0)], harm=(1, .35, .15), crush=2, seed=118),
+                                               voice([(.14, 640, 880, .15, .65), (.05, 880, 860, .65, 0)], harm=(1, .35, .15), crush=2, seed=119),
+                                               voice([(.14, 680, 940, .15, .65), (.05, 940, 920, .65, 0)], harm=(1, .35, .15), crush=2, seed=120),
+                                               voice([(.45, 700, 1250, .2, .7), (.12, 1250, 1150, .7, 0)], harm=(1, .35, .15), vib=(10, .05), crush=2, seed=121),
+                                               gap=.07),
     # happy snuggly coo when he is picked up
     "Play__Wally_Sfx__Coo_Snuggle": lambda: voice([(.12, 700, 900, .1, .55), (.3, 900, 650, .55, .4), (.25, 650, 820, .4, 0)],
                                                   harm=(1, .2, .05), vib=(6, .02), breath=.06, seed=116),

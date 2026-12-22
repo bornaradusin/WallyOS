@@ -20,6 +20,8 @@
 #include "engine/components/carryingComponent.h"
 #include "engine/components/dataAccessorComponent.h"
 #include "engine/components/mics/beatDetectorComponent.h"
+#include "engine/components/settingsManager.h"
+#include "engine/components/backpackLights/engineBackpackLightComponent.h"
 #include "engine/cozmoContext.h"
 #include "engine/robotDataLoader.h"
 #include "engine/utils/cozmoFeatureGate.h"
@@ -51,6 +53,15 @@ namespace {
   const char* kEyeHoldAnim_key   = "eyeHoldAnim";
   const char* kGetOutAnim_key    = "getOutAnim";
   const char* kDanceSessions_key = "danceSessions";
+  const char* kLightShow_key     = "lightShow";
+
+  // light show: bright eye hues around the colour wheel, and back light colours (RGBA)
+  const float kBeatEyeHues[] = { 0.00f, 0.08f, 0.16f, 0.33f, 0.50f, 0.62f, 0.75f, 0.88f };
+  constexpr int kNumBeatEyeHues = sizeof(kBeatEyeHues) / sizeof(kBeatEyeHues[0]);
+  const u32 kBackpackColors[] = {
+    0xff000000, 0xff800000, 0xffff0000, 0x00ff0000, 0x00ffff00, 0x0000ff00, 0x8000ff00, 0xff00ff00,
+  };
+  constexpr int kNumBackpackColors = sizeof(kBackpackColors) / sizeof(kBackpackColors[0]);
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -70,6 +81,7 @@ BehaviorDanceToTheBeat::InstanceConfig::InstanceConfig(const Json::Value& config
   JsonTools::GetCladEnumFromJSON(config, kBackpackAnim_key,  backpackAnim,  debugName);
   JsonTools::GetCladEnumFromJSON(config, kEyeHoldAnim_key,   eyeHoldAnim,   debugName);
   JsonTools::GetCladEnumFromJSON(config, kGetOutAnim_key,    getOutAnim,    debugName);
+  lightShow = config.get(kLightShow_key, false).asBool();
   
   const auto& danceSessionConfig = config[kDanceSessions_key];
   DEV_ASSERT(!danceSessionConfig.isNull() && danceSessionConfig.isArray() && !danceSessionConfig.empty(),
@@ -168,6 +180,12 @@ void BehaviorDanceToTheBeat::OnBehaviorActivated()
   DASMSG_SET(i3, (int) _dVars.danceAnims.size(), "Number of dance animations that have been queued to play");
   DASMSG_SEND();
 
+  if (_iConfig.lightShow) {
+    PRINT_NAMED_WARNING("BehaviorDanceToTheBeat.WallyLightShow", "%s: light show", GetDebugLabel().c_str());
+    SetRandomEyeColor();
+    SetRandomBackpackColors();
+  }
+
   TransitionToDancing();
 }
 
@@ -195,6 +213,9 @@ void BehaviorDanceToTheBeat::OnBehaviorDeactivated()
 {
   StopBackpackLights();
   UnregisterOnBeatCallback();
+  if (_iConfig.lightShow) {
+    GetBEI().GetSettingsManager().RestoreEyeColor();   // his own eye colour back
+  }
   
   // Log DAS event
   const auto& beatDetector = GetBEI().GetBeatDetectorComponent();
@@ -272,6 +293,12 @@ void BehaviorDanceToTheBeat::WhileDancing()
     }
   }
   
+  // light show: half way between beats, new back light colours
+  if (_iConfig.lightShow && _dVars.halfBeatTime_sec > 0.f && now_sec >= _dVars.halfBeatTime_sec) {
+    _dVars.halfBeatTime_sec = -1.f;
+    SetRandomBackpackColors();
+  }
+
   // Play the next dancing animation if it's time
   if (_dVars.nextAnimTriggerTime_sec > 0.f &&
       now_sec >= _dVars.nextAnimTriggerTime_sec) {
@@ -284,6 +311,9 @@ void BehaviorDanceToTheBeat::PlayNextDanceAnim()
 {
   // Time to play the next animation in the queue
   DEV_ASSERT(!_dVars.danceAnims.empty(), "BehaviorDanceToTheBeat.PlayNextDanceAnim.NoDanceSessions");
+
+  // this animation is now the one landing on the beat it was scheduled for
+  _dVars.currentAnimBeatTime_sec = _dVars.nextAnimBeatTime_sec;
   
   SetListeningForBeats(_dVars.danceAnims.front().CanListenForBeats());
   _dVars.playGetoutIfBeatLost = _dVars.danceAnims.front().PlayGetoutIfInterrupted();
@@ -299,7 +329,10 @@ void BehaviorDanceToTheBeat::PlayNextDanceAnim()
   } else {
     // Delegate to this animation, and play the eye hold indefinitely after that
     DelegateNow(animAction, [this](){
-      DelegateIfInControl(new ReselectingLoopAnimationAction(_iConfig.eyeHoldAnim));
+      // (gdh / 1.6-claude MR 1) hold head and lift during the eye hold, so a pose from the last move (arm up,
+      // head up) holds until the next beat instead of snapping back to neutral in between
+      const u8 kHoldPoseTracks = (u8)AnimTrackFlag::HEAD_TRACK | (u8)AnimTrackFlag::LIFT_TRACK;
+      DelegateIfInControl(new ReselectingLoopAnimationAction(_iConfig.eyeHoldAnim, 0, true, kHoldPoseTracks));
     });
     SetNextAnimTriggerTime();
   }
@@ -321,14 +354,26 @@ void BehaviorDanceToTheBeat::SetNextAnimTriggerTime()
 
   const auto& nextAnim = _dVars.danceAnims.front();
 
-  // Must start the animation beatDelay_sec before the next beat. Also include
+  // (gdh / 1.6-claude MR 1) never schedule onto the beat the current animation is landing on, or a move with a
+  // shorter beat delay would cut the current one off a few tens of ms in. Half a period of slack for the
+  // beat estimate moving slightly.
+  float targetBeat_sec = _dVars.nextBeatTime_sec;
+  if (_dVars.currentAnimBeatTime_sec > 0.f && _dVars.beatPeriod_sec > 0.f) {
+    BOUNDED_WHILE(1000, targetBeat_sec < _dVars.currentAnimBeatTime_sec + 0.5f * _dVars.beatPeriod_sec) {
+      targetBeat_sec += _dVars.beatPeriod_sec;
+    }
+  }
+
+  // Must start the animation beatDelay_sec before its beat. Also include
   // the latency correction factor to account for messaging/tick times, etc.
-  _dVars.nextAnimTriggerTime_sec = _dVars.nextBeatTime_sec - nextAnim.GetBeatDelay_sec() - kLatencyCorrectionTime_sec;
+  _dVars.nextAnimTriggerTime_sec = targetBeat_sec - nextAnim.GetBeatDelay_sec() - kLatencyCorrectionTime_sec;
 
   // Make sure the animation trigger time is somewhere in the future
   BOUNDED_WHILE(1000, _dVars.nextAnimTriggerTime_sec < now_sec) {
     _dVars.nextAnimTriggerTime_sec += _dVars.beatPeriod_sec;
+    targetBeat_sec += _dVars.beatPeriod_sec;
   }
+  _dVars.nextAnimBeatTime_sec = targetBeat_sec;
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -344,7 +389,14 @@ void BehaviorDanceToTheBeat::OnBeat()
                 _dVars.listeningForBeats ? "" : " NOT",
                 Util::Time::UniversalTime::GetCurrentTimeInSeconds());
 
-  if (_iConfig.useBackpackLights) {
+  if (_iConfig.lightShow) {
+    SetRandomEyeColor();
+    SetRandomBackpackColors();
+    if (_dVars.beatPeriod_sec > 0.f) {
+      _dVars.halfBeatTime_sec = static_cast<float>(Util::Time::UniversalTime::GetCurrentTimeInSeconds()) +
+                                0.5f * _dVars.beatPeriod_sec;
+    }
+  } else if (_iConfig.useBackpackLights) {
     StopBackpackLights();
     auto& blc = GetBEI().GetBackpackLightComponent();
     blc.SetBackpackAnimation(_iConfig.backpackAnim);
@@ -413,5 +465,38 @@ void BehaviorDanceToTheBeat::UnregisterOnBeatCallback()
 }
   
 
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void BehaviorDanceToTheBeat::SetRandomEyeColor()
+{
+  // never the same colour twice in a row
+  int next = GetRNG().RandInt(kNumBeatEyeHues);
+  if (_dVars.lastEyeColor >= 0) {
+    next = GetRNG().RandInt(kNumBeatEyeHues - 1);
+    if (next >= _dVars.lastEyeColor) {
+      ++next;
+    }
+  }
+  _dVars.lastEyeColor = next;
+  GetBEI().GetSettingsManager().ShowEyeColor(kBeatEyeHues[next], 1.f);
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void BehaviorDanceToTheBeat::SetRandomBackpackColors()
+{
+  BackpackLightAnimation::BackpackAnimation lights{};
+  for (int i = 0; i < (int)LEDId::NUM_BACKPACK_LEDS; ++i) {
+    const u32 color = kBackpackColors[GetRNG().RandInt(kNumBackpackColors)];
+    lights.onColors[i] = color;
+    lights.offColors[i] = color;   // steady, no blinking
+    lights.onPeriod_ms[i] = 1000;
+    lights.offPeriod_ms[i] = 0;
+    lights.transitionOnPeriod_ms[i] = 0;
+    lights.transitionOffPeriod_ms[i] = 0;
+    lights.offset[i] = 0;
+  }
+  GetBEI().GetBackpackLightComponent().SetBackpackAnimation(lights);
+}
+
 }
 }
+

@@ -29,7 +29,6 @@ namespace Anki {
   }
   namespace Vector {
     class Alexa;
-    class AlexaPlaybackRecognizerComponent;
     namespace Anim {
       class AnimContext;
     }
@@ -48,7 +47,6 @@ class SpeechRecognizerSystem
 {
 public:
 
-  friend class AlexaPlaybackRecognizerComponent;
 
   SpeechRecognizerSystem(const Anim::AnimContext* context);
   
@@ -105,7 +103,6 @@ private:
   std::atomic_uint64_t                        _playbackTrigerSampleIdx{ 0 };
   std::atomic_bool                            _isDisableAlexaPending{ false };
 
-  std::unique_ptr<AlexaPlaybackRecognizerComponent>   _alexaPlaybackRecognizerComponent;
   
   std::shared_ptr<NotchDetector>              _notchDetector;
   std::mutex                                  _notchMutex;

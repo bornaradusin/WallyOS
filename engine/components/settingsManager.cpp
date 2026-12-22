@@ -506,6 +506,20 @@ namespace Anki
     // Wire (kercre123) - Rainbow Eyes
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
+    void SettingsManager::ShowEyeColor(float hue, float saturation)
+    {
+      // the rainbow thread would fight the colour (RestoreEyeColor starts it again if it's his setting)
+      if (_rainbowEyeThread.joinable())
+      {
+        _stopRainbowEyeThread.store(true, std::memory_order_release);
+        _rainbowEyeThread.join();
+        _rainbowEyeThread = std::thread();
+        _stopRainbowEyeThread.store(false, std::memory_order_release);
+      }
+      _robot->SendRobotMessage<RobotInterface::SetFaceHue>(hue);
+      _robot->SendRobotMessage<RobotInterface::SetFaceSaturation>(saturation);
+    }
+
     void SettingsManager::RestoreEyeColor()
     {
       // the rainbow setting only changes the hue, so put the colour back first

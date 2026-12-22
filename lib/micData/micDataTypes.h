@@ -14,7 +14,10 @@
 #define __MicData_MicDataTypes_H_
 
 #include <array>
+#include <chrono>
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 
 namespace Anki {
 namespace Vector {
@@ -36,6 +39,28 @@ namespace MicData {
   static constexpr uint32_t kTriggerAudioLengthShipping_ms  = 2000; // WallyOS: was 750, holds the audio said during the earcon
   static constexpr uint32_t kStreamingTimeout_ms            = 8000 + kTriggerOverlapSize_ms; // WallyOS: was 6000
   static constexpr uint32_t kStreamingDefaultMinDuration_ms = 4000;
+
+  // WallyOS: the longest question, 3-15 s, from the wire-pod robot page (persistent/wally/question_len);
+  // kStreamingTimeout_ms (8 s) when it isn't set. Re-read at most every 2 s.
+  inline uint32_t WallyQuestionLimit_ms()
+  {
+    static uint32_t sLimit_ms = kStreamingTimeout_ms;
+    static std::chrono::steady_clock::time_point sReadAt{};
+    const auto now = std::chrono::steady_clock::now();
+    if( sReadAt == std::chrono::steady_clock::time_point{} || now - sReadAt > std::chrono::seconds(2) ) {
+      sReadAt = now;
+      sLimit_ms = kStreamingTimeout_ms;
+      if( FILE* f = std::fopen("/data/data/com.anki.victor/persistent/wally/question_len", "r") ) {
+        char buf[16] = {};
+        if( std::fgets(buf, sizeof(buf), f) ) {
+          const int s = std::atoi(buf);
+          if( s >= 3 && s <= 15 ) { sLimit_ms = (uint32_t)s * 1000 + kTriggerOverlapSize_ms; }
+        }
+        std::fclose(f);
+      }
+    }
+    return sLimit_ms;
+  }
   static constexpr uint32_t kRawAudioPerBuffer_ms           = 1000;
 
   using DirectionIndex = uint16_t;

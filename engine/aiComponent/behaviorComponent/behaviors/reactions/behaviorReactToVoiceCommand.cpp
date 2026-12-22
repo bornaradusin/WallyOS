@@ -42,6 +42,7 @@
 #include "engine/moodSystem/moodManager.h"
 #include "engine/robotInterface/messageHandler.h"
 #include "micDataTypes.h"
+#include <algorithm>
 #include "osState/osState.h"
 #include "util/console/consoleInterface.h"
 
@@ -1203,7 +1204,8 @@ bool BehaviorReactToVoiceCommand::IsTurnEnabled() const
 double BehaviorReactToVoiceCommand::GetStreamingDuration() const
 {
   // our streaming duration is how long after streaming begins do we wait for an intent
-  return kMaxStreamingDuration_s;
+  // WallyOS: at least 4 s longer than the longest question (a setting, 3-15 s)
+  return std::max( (double)kMaxStreamingDuration_s, MicData::WallyQuestionLimit_ms() / 1000.0 + 4.0 );
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

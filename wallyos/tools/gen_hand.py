@@ -124,6 +124,20 @@ WK = [(0, L(), Rr(), F0, 10, 32),
       (2400, L(**HOPE), Rr(**HOPE), [8, 0, -7, 1.1, 1.1], 40, 78)]
 anim("anim_wally_pickme_ask_01", WK, [ws(330, "Plead"), light(300, 2100, PINK)])
 
+# the second ask, half way through the wait: even bigger eyes, bigger bounces, pleading "uh-uh-uh, uhhh?"
+BIG = dict(sx=1.34, sy=1.28)                                # wider than HOPE, still fits on the screen
+WK = [(0, L(**HOPE), Rr(**HOPE), [8, 0, -7, 1.1, 1.1], 40, 78),
+      (250, L(**BIG), Rr(**BIG), [0, 0, -4, 1.08, 1.08], 44, 92),
+      (450, L(**BIG), Rr(**BIG), [5, 0, -2, 1.06, 1.06], 40, 40),
+      (650, L(**BIG), Rr(**BIG), [0, 0, -4, 1.08, 1.08], 44, 92),
+      (850, L(**BIG), Rr(**BIG), [-5, 0, -2, 1.06, 1.06], 40, 40),
+      (1050, L(**BIG), Rr(**BIG), [0, 0, -4, 1.08, 1.08], 44, 92),
+      (1250, L(**BIG), Rr(**BIG), [5, 0, -2, 1.06, 1.06], 40, 40),
+      (1500, L(**BIG), Rr(**BIG), [0, 0, -4, 1.08, 1.08], 44, 92),
+      (2100, L(**BIG), Rr(**BIG), [10, 0, -2, 1.06, 1.06], 42, 86),
+      (2600, L(**HOPE), Rr(**HOPE), [8, 0, -7, 1.1, 1.1], 40, 78)]
+anim("anim_wally_pickme_plead_01", WK, [ws(200, "Plead_Big"), light(150, 2300, PINK)])
+
 # the wait (loops): hopeful tilt, little arm reaches, a soft chirp now and then; starts and ends in the ask's pose
 P = [8, 0, -7, 1.1, 1.1]
 WK = [(0, L(**HOPE), Rr(**HOPE), P, 40, 78),

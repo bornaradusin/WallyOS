@@ -524,7 +524,7 @@ void MicDataSystem::Update(BaseStationTime_t currTime_nanosec)
       // Are we done with what we want to stream?
       if (!_streamingComplete)
       {
-        static constexpr size_t kMaxRecordNumChunks = (kStreamingTimeout_ms / kTimePerChunk_ms) + 1;
+        const size_t kMaxRecordNumChunks = (WallyQuestionLimit_ms() / kTimePerChunk_ms) + 1;  // WallyOS: a setting
         const bool didTimeout = _streamingAudioIndex >= kMaxRecordNumChunks;
         if (receivedStopMessage || didTimeout)
         {

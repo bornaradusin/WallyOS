@@ -14,6 +14,7 @@
 #include "util/math/math.h"
 #include "util/math/numericCast.h"
 #include "util/random/randomGenerator.h"
+#include <algorithm>
 #include <mutex>
 
 // switch std::round() to macro for easier change
@@ -764,6 +765,14 @@ void ProceduralFaceDrawer::LoadCustomEyePNG()
       for( auto whichEye : {WhichEye::Left, WhichEye::Right} ) {
         scaled.SetParameter(whichEye, Parameter::EyeScaleX, faceDataIn.GetParameter(whichEye, Parameter::EyeScaleX) * _wallyEyeScaleX);
         scaled.SetParameter(whichEye, Parameter::EyeScaleY, faceDataIn.GetParameter(whichEye, Parameter::EyeScaleY) * _wallyEyeScaleY);
+        // never bigger than the screen: a resized eye at most 92 px tall and 84 px wide on screen (the clip's own
+        // face scale included), so "large" with wide-eyed clips isn't cut off at the edges
+        const f32 faceSX = std::max(0.01f, (f32)faceDataIn.GetFaceScale()[0]);
+        const f32 faceSY = std::max(0.01f, (f32)faceDataIn.GetFaceScale()[1]);
+        const f32 maxSY = 92.f / (ProceduralFace::NominalEyeHeight * faceSY);
+        const f32 maxSX = 84.f / (ProceduralFace::NominalEyeWidth * faceSX);
+        if( scaled.GetParameter(whichEye, Parameter::EyeScaleY) > maxSY ) { scaled.SetParameter(whichEye, Parameter::EyeScaleY, maxSY); }
+        if( scaled.GetParameter(whichEye, Parameter::EyeScaleX) > maxSX ) { scaled.SetParameter(whichEye, Parameter::EyeScaleX, maxSX); }
       }
     }
     const ProceduralFace& faceData = rescale ? scaled : faceDataIn;

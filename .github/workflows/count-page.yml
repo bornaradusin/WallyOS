@@ -1,0 +1,33 @@
+name: Count page
+
+# Publishes site/ (the robot count page, bornaradusin.github.io/WallyOS/count) to GitHub Pages.
+# The page reads its numbers from the count service; nothing here touches releases or updates.
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'docs/wallyos-banner.png', '.github/workflows/count-page.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp docs/wallyos-banner.png site/count/banner.png
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

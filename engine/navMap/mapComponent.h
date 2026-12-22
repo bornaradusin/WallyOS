@@ -98,6 +98,10 @@ public:
   
   // marks any prox obstacles in a small area in front of the robot as explored
   void FlagProxObstaclesUsingPose();
+
+  // WallyOS (from gdh / 1.6-claude): mark an area as an obstacle and keep it marked for this long (dropped if the
+  // world origin changes, e.g. picked up). Keeps him away from a spot he just got stuck on.
+  void AddKeepOutZone(const Poly2f& polyWRTOrigin, float duration_sec);
   
   // moves the frontier of explored prox obstacles into touching unexplored prox ostacles
   bool FlagProxObstaclesTouchingExplored();
@@ -167,6 +171,14 @@ public:
   
 private:
   std::shared_ptr<INavMap> GetCurrentMemoryMapHelper() const;
+
+  struct KeepOutZone {
+    Poly2f polyWRTOrigin;
+    PoseOriginID_t originID;
+    RobotTimeStamp_t until_ms;
+  };
+  std::vector<KeepOutZone> _keepOutZones;
+  void RefreshKeepOutZones(RobotTimeStamp_t currentTime);
   
   // remove current renders for all maps if any
   void ClearRender();

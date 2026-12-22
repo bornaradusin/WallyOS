@@ -94,6 +94,7 @@ private:
     float proxLostSince_s = -1.0f;
     float lastWaitAnim_s = 0.0f;
     bool  blind = false;          // no face: going by the voice direction only
+    bool  pleaded = false;        // the second, more pleading ask done
   };
 
   InstanceConfig   _iConfig;
@@ -115,6 +116,10 @@ private:
   void TransitionToShrug();
   void TransitionToGiveUp(const char* why);
   void PlayThenEnd(const std::vector<std::string>& anims);
+  // an animation with a short spoken line at the same time (his normal voice, so it follows the speech volume)
+  IActionRunner* WithLine(const std::string& anim, const std::vector<std::string>& lines);
+  void PlayThenEnd(const std::string& anim, const std::vector<std::string>& lines);
+  void TransitionToPlead();
 
   // safety net: never stay active with nothing running for long, or past a hard limit (an active reaction with
   // nothing to do would block voice commands and everything below it)

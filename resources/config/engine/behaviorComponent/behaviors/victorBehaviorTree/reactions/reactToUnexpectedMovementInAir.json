@@ -9,7 +9,13 @@
     "wantsToBeActivatedWhenOffTreads": true
   },
   
+  // WallyOS (from gdh / 1.6-claude): only when held in a palm. Without this it also ran on the floor and shadowed
+  // ReactToUnexpectedMovement, so the floor escapes never ran.
   "wantsToBeActivatedCondition": {
-    "conditionType": "UnexpectedMovement"
+    "conditionType": "Compound",
+    "and": [
+      { "conditionType": "UnexpectedMovement" },
+      { "conditionType": "RobotHeldInPalm", "shouldBeHeldInPalm": true }
+    ]
   }
 }

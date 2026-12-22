@@ -75,9 +75,9 @@ namespace {
   // The speaker flag rises when audio is handed to the driver; it is heard at least this much later
   CONSOLE_VAR_RANGED(uint32_t, kMicData_SpeakerOnsetMin_ms, CONSOLE_GROUP, 60, 0, 500);
 
-  // WallyOS: keep Signal Essence beamforming on while the robot moves (default off = Anki's behaviour: fall back to
-  // the no-beamforming policy while moving). For a live A/B test while he drives.
-  CONSOLE_VAR(bool, kMicData_BeamformWhileMoving, CONSOLE_GROUP, false);
+  // WallyOS: keep Signal Essence beamforming (and its noise reduction) on while the robot moves, so "hey Wally"
+  // is heard over his own motors. Anki fell back to no beamforming while moving; false = Anki's behaviour.
+  CONSOLE_VAR(bool, kMicData_BeamformWhileMoving, CONSOLE_GROUP, true);
 
 #if ANKI_DEV_CHEATS
 
@@ -184,6 +184,10 @@ void MicDataProcessor::InitVAD()
 
 void MicDataProcessor::VoiceTriggerWordDetection(const AudioUtil::SpeechRecognizerCallbackInfo& info)
 {
+  // WallyOS: what he was doing when he heard it, to compare hearing while he moves or makes sound
+  LOG_WARNING("MicDataProcessor.WakeContext", "moving %d, own sound %d, beamforming %d, score %.2f",
+              (int)_robotWasMoving, (int)_isSpeakerActive,
+              (int)(_activeProcState == ProcessingState::SigEsBeamformingOn), info.score);
   TriggerWordDetectCallback(TriggerWordDetectSource::Voice, info);
 }
   

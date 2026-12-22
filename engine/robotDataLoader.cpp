@@ -229,6 +229,15 @@ void RobotDataLoader::LoadNonConfigData()
       const auto fullPath =  _platform->pathToResource(Util::Data::Scope::Resources, path);
       animLoader.LoadAnimationIntoContainer(fullPath, _cannedAnimations.get());
     }
+    // WallyOS: the extra dance moves from gdh / 1.6-claude (anim_dancebeat_x_*, .bin or .json)
+    {
+      const auto animDir = _platform->pathToResource(Util::Data::Scope::Resources, "config/engine/animations/");
+      for(const auto& fileName : Util::FileUtils::FilesInDirectory(animDir, false, (const char*)nullptr)){
+        if(fileName.rfind("anim_dancebeat_x_", 0) == 0){
+          animLoader.LoadAnimationIntoContainer(Util::FileUtils::FullFilePath({animDir, fileName}), _cannedAnimations.get());
+        }
+      }
+    }
     // WallyOS: his own dance moves (the build stores each of his clips as .bin or .json)
     for(const char* name : { "anim_wally_fx_jam_01", "anim_wally_fx_jam_02", "anim_wally_fx_jam_03", "anim_wally_fx_jam_04" }){
       for(const char* ext : { ".bin", ".json" }){

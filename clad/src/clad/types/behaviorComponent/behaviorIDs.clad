@@ -152,6 +152,10 @@ enum uint_16 BehaviorID {
   DanceForwardBackFlower,
   DanceFrontRightLeftPoint,
   DanceSTwoways,
+  WallyDanceRock,
+  WallyDanceArms,
+  WallyDanceSway,
+  WallyDanceLightShow,
   DanceSwell,
   DanceWiggleForwardWiggleBack,
 

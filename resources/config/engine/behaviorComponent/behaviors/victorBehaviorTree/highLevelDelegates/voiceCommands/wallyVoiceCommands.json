@@ -541,7 +541,7 @@
     {
       "behaviorClass": "WallyScreen",
       "behaviorName": "WallySetScreen",
-      "respondToUserIntents": [{"type": "wally_brightness"}, {"type": "wally_eye_size"}]
+      "respondToUserIntents": [{"type": "wally_brightness"}, {"type": "wally_eye_size"}, {"type": "wally_setting"}]
     },
     {
       // "play with the laser": drive off the charger if needed, look down, find the dot and chase it

@@ -35,6 +35,11 @@
       "cooldown_s": 0.0,
       "weight": 1.0
     },
+    // WallyOS: more dances with new moves from gdh / 1.6-claude, and a light show now and then
+    { "behavior": "WallyDanceRock", "cooldown_s": 0.0, "weight": 0.8 },
+    { "behavior": "WallyDanceArms", "cooldown_s": 0.0, "weight": 0.8 },
+    { "behavior": "WallyDanceSway", "cooldown_s": 0.0, "weight": 0.8 },
+    { "behavior": "WallyDanceLightShow", "cooldown_s": 600.0, "weight": 0.6 },
     {
       "behavior": "DanceBig",
       "cooldown_s": 300.0,

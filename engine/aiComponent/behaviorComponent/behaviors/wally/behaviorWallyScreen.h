@@ -31,6 +31,9 @@ protected:
   }
   virtual void GetBehaviorJsonKeys(std::set<const char*>& expectedKeys) const override {}
   virtual void OnBehaviorActivated() override;
+
+private:
+  void ApplySetting(const std::string& keyValue);
 };
 
 } // namespace Vector

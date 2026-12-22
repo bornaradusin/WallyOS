@@ -13,18 +13,24 @@
 
 #include "cozmoAnim/backpackLights/animBackpackLightComponent.h"
 
+#include "cannedAnimLib/proceduralFace/proceduralFace.h"
 #include "coretech/common/engine/utils/data/dataPlatform.h"
 #include "coretech/common/engine/utils/timer.h"
 #include "cozmoAnim/animTimeStamp.h"
 #include "cozmoAnim/animComms.h"
 #include "cozmoAnim/micData/micDataSystem.h"
 #include "cozmoAnim/robotDataLoader.h"
+#include "cozmoAnim/textToSpeech/speechLevel.h"
 #include "clad/robotInterface/messageEngineToRobot.h"
 #include "util/console/consoleInterface.h"
 #include "util/fileUtils/fileUtils.h"
 #include "util/internetUtils/internetUtils.h"
 
 #include "osState/osState.h"
+#include "util/math/math.h"
+
+#include <algorithm>
+#include <cmath>
 
 #define DEBUG_LIGHTS 0
 
@@ -181,9 +187,77 @@ void BackpackLightComponent::UpdateCriticalBackpackLightConfig(bool isCloudStrea
 }
 
 
+namespace {
+  // the eye colour (hue and saturation, 0-1) at full brightness, as 0xRRGGBB
+  uint32_t WallyEyeColorRGB()
+  {
+    const float hue = ProceduralFace::GetHue();
+    const float sat = std::min(static_cast<float>(ProceduralFace::GetSaturation()), 1.f);
+    const auto channel = [hue, sat](float offset) {
+      const float x = std::fmod(hue + offset, 1.f) * 6.f;
+      const float pure = Util::Clamp(std::fabs(x - 3.f) - 1.f, 0.f, 1.f);
+      return static_cast<uint32_t>(std::round(255.f * (1.f - sat * (1.f - pure))));
+    };
+    return (channel(0.f) << 16) | (channel(2.f / 3.f) << 8) | channel(1.f / 3.f);
+  }
+}
+
+bool BackpackLightComponent::UpdateSpeechGlow()
+{
+  const float now_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+  if( now_s - _speechGlowCheckedAt_s > 2.f ) {
+    _speechGlowCheckedAt_s = now_s;
+    const std::string s = Util::FileUtils::ReadFile("/data/data/com.anki.victor/persistent/wally/speech_glow");
+    _speechGlowOn = (s.compare(0, 3, "off") != 0);
+  }
+  if( !_speechGlowOn && _speechGlow <= 0.f ) {
+    return false;
+  }
+  float level = 0.f;
+  const bool speaking = _speechGlowOn && SpeechLevel::Current(level);
+  if( !speaking && _speechGlow <= 0.f ) {
+    return false;
+  }
+  // quick to brighten, a little slower to fade, so each syllable reads as a pulse
+  const float target = speaking ? level : 0.f;
+  const float k = (target > _speechGlow) ? 0.8f : 0.35f;
+  _speechGlow += (target - _speechGlow) * k;
+  if( !speaking && _speechGlow < 0.03f ) {
+    _speechGlow = 0.f;
+    _lastSentGlow = -1;
+    // hand the lights back: off now, then whatever they should normally show
+    SendBackpackLights(BackpackAnimationTrigger::Off);
+    _curBackpackLightConfig.reset();
+    return true;
+  }
+  const int q = static_cast<int>(std::round(_speechGlow * 31.f));
+  if( q != _lastSentGlow ) {
+    _lastSentGlow = q;
+    const float f = q / 31.f;
+    const uint32_t rgb = WallyEyeColorRGB();
+    const uint32_t r = static_cast<uint32_t>(((rgb >> 16) & 0xFF) * f);
+    const uint32_t g = static_cast<uint32_t>(((rgb >> 8) & 0xFF) * f);
+    const uint32_t b = static_cast<uint32_t>((rgb & 0xFF) * f);
+    const uint32_t rgba = (r << 24) | (g << 16) | (b << 8) | 0xFF;
+    BackpackLightAnimation::BackpackAnimation glow;
+    for( auto& light : glow.lights.lights ) {
+      light.onColor = rgba;
+      light.offColor = rgba;
+      light.onPeriod_ms = 1000;
+      light.offPeriod_ms = 1000;
+    }
+    SendBackpackLights(glow);
+  }
+  return true;
+}
+
 void BackpackLightComponent::Update()
 {
   UpdateOfflineCheck();
+
+  if( UpdateSpeechGlow() ) {
+    return;
+  }
 
   // Consider stream to be open when the trigger word is detected or we are actually
   // streaming. Trigger word stays detected until the stream state is updated

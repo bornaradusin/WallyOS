@@ -54,7 +54,6 @@ namespace {
   const std::string kWebVizModuleName = "alexa";
   #define LOG_CHANNEL "Alexa"
   
-  const float kTimeUntilWakeWord_s = 3.0f;
   
   // If true, the wake word is enabled when signed out if the user has _ever_ been signed in. Saying "alexa"
   // triggers an error. If false, no wake work is running.
@@ -336,47 +335,8 @@ void Alexa::CancelPendingAlexaAuth(const std::string& reason)
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void Alexa::CreateImpl()
 {
-  if( !ANKI_VERIFY( _impl == nullptr, "Alexa.CreateImpl.Exists", "Alexa implementation already exists" ) ) {
-    DeleteImpl();
-  }
-  
-  _previousCode = "";
-  
-  // Set auth state that indicates that we are starting the auth process (RequestingAuth)
-  // Setting this here ensures that authentication is never pending if
-  // the state is Uninitialized. (the impl may also set this state through
-  // a callback once it gets to that phase of initialization, but the current impl
-  // design does not.)
-  SetAuthState( AlexaAuthState::RequestingAuth );
-  
-  _impl = std::make_unique<AlexaImpl>();
-  // set callbacks into this class (in case they occur during init)
-  _impl->SetOnAlexaAuthStateChanged( std::bind( &Alexa::OnAlexaAuthChanged, this,
-                                                std::placeholders::_1,
-                                                std::placeholders::_2,
-                                                std::placeholders::_3,
-                                                std::placeholders::_4) );
-  _impl->SetOnAlexaUXStateChanged( std::bind( &Alexa::OnAlexaUXStateChanged, this, std::placeholders::_1 ) );
-  _impl->SetOnLogout( std::bind( &Alexa::OnLogout, this) );
-  _impl->SetOnNetworkError( std::bind( &Alexa::OnAlexaNetworkError, this, std::placeholders::_1 ) );
-  _impl->SetOnNotificationsChanged( std::bind( &Alexa::OnNotificationsChanged, this, std::placeholders::_1 ) );
-  // start an async initialization process
-  auto initCallback = [this](bool success) {
-    if( success ) {
-      // initialization was successful, and the sdk is trying to connect at this point. If this is NOT a user-initiated
-      // authentication attempt, turn on the wakeword by default after some amount of time has
-      // elapsed. If they say the wake word before we can connect to avs, we play an error sound. If
-      // there's a failure in auth, disable the wakeword. If auth changes in any way, clear the _timeEnableWakeWord_s.
-      if( !_authStartedByUser && (_authState == AlexaAuthState::RequestingAuth) ) {
-        _timeEnableWakeWord_s = kTimeUntilWakeWord_s + BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
-      }
-    } else {
-      // initialization was unsuccessful. in case this means the alexa databases were corrupt, delete everything
-      const bool deleteUserData = true;
-      SetAlexaActive( false, deleteUserData );
-    }
-  };
-  _impl->Init( _context, std::move(initCallback) );
+  // WallyOS has no Alexa (from gdh / 1.6-claude) (see alexaImpl.h): asked to sign in or turn it on, there is nothing to start.
+  LOG_WARNING("Alexa.CreateImpl.NotIncluded", "Alexa isn't included in this firmware");
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

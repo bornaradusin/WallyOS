@@ -215,6 +215,7 @@ void BehaviorCoordinateGlobalInterrupts::InitPassThrough()
   _iConfig.behaviorsThatShouldntReactToUnexpectedMovement.AddBehavior(BC, BEHAVIOR_CLASS(ReactToHand));
   _iConfig.behaviorsThatShouldntReactToUnexpectedMovement.AddBehavior(BC, BEHAVIOR_CLASS(PossiblePerformance));
   _iConfig.reactToUnexpectedMovementBehavior = BC.FindBehaviorByID(BEHAVIOR_ID(ReactToUnexpectedMovement));
+  _iConfig.referenceHumanBehavior = BC.FindBehaviorByID(BEHAVIOR_ID(ExploringReferenceHuman));
 
   _iConfig.reactToSoundAwakeBehavior = BC.FindBehaviorByID(BEHAVIOR_ID(ReactToSoundAwake));
   for(const auto& behaviorClass : kBehaviorClassesToSuppressReactToSound){
@@ -361,7 +362,10 @@ void BehaviorCoordinateGlobalInterrupts::PassThroughUpdate()
 
   // disable ReactToUnexpectedMovement when intentionally bumping things
   {
-    if( _iConfig.behaviorsThatShouldntReactToUnexpectedMovement.AreBehaviorsActivated() ) {
+    // WallyOS (from gdh / 1.6-claude MR 47): but not while turning to look at someone after a bump: wedged against
+    // something he would spin his treads until the turn times out
+    if( _iConfig.behaviorsThatShouldntReactToUnexpectedMovement.AreBehaviorsActivated() &&
+        !(_iConfig.referenceHumanBehavior && _iConfig.referenceHumanBehavior->IsActivated()) ) {
       _iConfig.reactToUnexpectedMovementBehavior->SetDontActivateThisTick(GetDebugLabel());
     }
   }

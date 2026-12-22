@@ -15,6 +15,7 @@
 #include "textToSpeechProvider.h"
 
 #include "cozmoAnim/animContext.h"
+#include "cozmoAnim/textToSpeech/speechLevel.h"
 #include "cozmoAnim/animProcessMessages.h"
 #include "cozmoAnim/audio/cozmoAudioController.h"
 #include "cozmoAnim/robotDataLoader.h"
@@ -352,6 +353,7 @@ bool TextToSpeechComponent::PrepareAudioEngine(const TTSID_t ttsID,
   SetAudioProcessingStyle(ttsBundle->style);
 
   _activeTTSID = ttsID;
+  Anki::Vector::Anim::SpeechLevel::SetActive(waveData);   // WallyOS speech glow
 
   return true;
 } // PrepareAudioEngine()
@@ -385,6 +387,7 @@ void TextToSpeechComponent::ClearOperationData(const TTSID_t ttsID)
     if (waveData && waveData->IsPlayingStream()) {
       waveData->DoneProducingData();
     }
+    Anki::Vector::Anim::SpeechLevel::Forget(waveData.get());
     _bundleMap.erase(it);
   }
 } // ClearOperationData()
@@ -427,6 +430,9 @@ static void AppendAudioData(const std::shared_ptr<AudioEngine::StreamingWaveData
     const int num_channels = ttsData.GetNumChannels();
     const size_t num_samples = ttsData.GetNumSamples();
     const short * samples = ttsData.GetSamples();
+
+    // WallyOS speech glow: loudness for the back lights (see speechLevel.h)
+    Anki::Vector::Anim::SpeechLevel::Analyse(waveData.get(), samples, num_samples, sample_rate, num_channels);
 
     // TBD: How can we get rid of intermediate container?
     StandardWaveDataContainer waveContainer(sample_rate, num_channels, num_samples);

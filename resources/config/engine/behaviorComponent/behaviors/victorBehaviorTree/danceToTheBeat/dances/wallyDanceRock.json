@@ -1,0 +1,245 @@
+// WallyOS: new dance moves from gdh / 1.6-claude (MR 1), used with thanks
+{
+  "behaviorClass": "DanceToTheBeat",
+  "behaviorID": "WallyDanceRock",
+  "useBackpackLights": true,
+  "backpackAnim": "DanceToTheBeat",
+  "eyeHoldAnim": "DanceBeatEyeHold",
+  "getOutAnim": "DanceBeatGetOut",
+  "danceSessions": [
+    {
+      "canListenForBeats": true,
+      "playGetoutIfInterrupted": false,
+      "dancePhrases": [
+        {
+          "minBeats": 4,
+          "maxBeats": 6,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_eyebeat_01",
+            "anim_dancebeat_eyebeat_right_01"
+          ]
+        }
+      ]
+    },
+    {
+      "canListenForBeats": false,
+      "playGetoutIfInterrupted": true,
+      "dancePhrases": [
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_rock_back_01"
+          ]
+        },
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_rock_fwd_01"
+          ]
+        },
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_rock_back_01"
+          ]
+        },
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_rock_fwd_01"
+          ]
+        },
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_rock_back_01"
+          ]
+        },
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_rock_fwd_01"
+          ]
+        },
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_step_fwd_01"
+          ]
+        },
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_step_back_01"
+          ]
+        },
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_step_fwd_01"
+          ]
+        },
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_step_back_01"
+          ]
+        },
+        {
+          "minBeats": 4,
+          "maxBeats": 6,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_glide_left_01",
+            "anim_dancebeat_x_glide_right_01"
+          ]
+        }
+      ]
+    },
+    {
+      "canListenForBeats": true,
+      "playGetoutIfInterrupted": true,
+      "dancePhrases": [
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_sway_left_01"
+          ]
+        },
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_sway_right_01"
+          ]
+        },
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_sway_left_01"
+          ]
+        },
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_sway_right_01"
+          ]
+        },
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_head_up_01"
+          ]
+        },
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_head_down_01"
+          ]
+        }
+      ]
+    },
+    {
+      "canListenForBeats": false,
+      "playGetoutIfInterrupted": true,
+      "dancePhrases": [
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_rock_back_01"
+          ]
+        },
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_rock_fwd_01"
+          ]
+        },
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_rock_back_01"
+          ]
+        },
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_rock_fwd_01"
+          ]
+        },
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_arms_up_01"
+          ]
+        },
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_arms_down_01"
+          ]
+        },
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_arms_up_01"
+          ]
+        },
+        {
+          "minBeats": 1,
+          "maxBeats": 1,
+          "multipleOf": 1,
+          "anims": [
+            "anim_dancebeat_x_arms_down_01"
+          ]
+        }
+      ]
+    }
+  ]
+}

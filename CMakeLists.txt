@@ -166,7 +166,7 @@ include(audio) # See ./cmake/audio.cmake for definitions and lib
 include(wwise) # for Wwise targets
 include(protobuf) # for protobuf target
 include(breakpad) # for breakpad targets
-include(avs-device-sdk)
+# WallyOS: Alexa (Amazon avs-device-sdk) removed, from gdh / 1.6-claude (MR 50): see animProcess/src/cozmoAnim/alexa/alexaImpl.h
 
 include(speexdsp)
 include(pffft)
@@ -196,7 +196,6 @@ add_subdirectory("cannedAnimLib")
 add_subdirectory("animProcess")
 add_subdirectory("webServerProcess")
 add_subdirectory("testCrash")
-add_subdirectory("dasmgr")
 
 target_include_directories(victor_anim PRIVATE
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/anki/cozmo>

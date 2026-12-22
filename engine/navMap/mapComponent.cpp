@@ -13,6 +13,8 @@
 
 #include "engine/navMap/mapComponent.h"
 
+#include <algorithm>
+
 #include "coretech/vision/engine/observableObjectLibrary.h"
 #include "coretech/common/engine/math/poseOriginList.h"
 #include "coretech/common/engine/math/polygon.h"
@@ -573,6 +575,32 @@ void MapComponent::TimeoutObjects()
       };
 
     UpdateBroadcastFlags(currentNavMemoryMap->TransformContent(timeoutObjects));
+    RefreshKeepOutZones(currentTime);
+  }
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+// WallyOS (from gdh / 1.6-claude MR 2): keep out of a spot he just got stuck on
+void MapComponent::AddKeepOutZone(const Poly2f& polyWRTOrigin, float duration_sec)
+{
+  const RobotTimeStamp_t now = _robot->GetLastMsgTimestamp();
+  _keepOutZones.push_back({polyWRTOrigin, _robot->GetWorldOriginID(),
+                           now + (RobotTimeStamp_t)(duration_sec * 1000.f)});
+  MemoryMapData data(EContentType::ObstacleUnrecognized, now);
+  InsertData(polyWRTOrigin, data);
+  LOG_WARNING("MapComponent.AddKeepOutZone", "Keeping out of a stuck spot for %.0f s (%zu zones)",
+              duration_sec, _keepOutZones.size());
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void MapComponent::RefreshKeepOutZones(RobotTimeStamp_t currentTime)
+{
+  const PoseOriginID_t origin = _robot->GetWorldOriginID();
+  auto expired = [&](const KeepOutZone& z) { return (z.until_ms <= currentTime) || (z.originID != origin); };
+  _keepOutZones.erase(std::remove_if(_keepOutZones.begin(), _keepOutZones.end(), expired), _keepOutZones.end());
+  for (const auto& z : _keepOutZones) {
+    MemoryMapData data(EContentType::ObstacleUnrecognized, currentTime);
+    InsertData(z.polyWRTOrigin, data);
   }
 }
 

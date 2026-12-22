@@ -16,10 +16,14 @@ A little robot. A lot of personality. Custom firmware for Anki / Digital Dream L
 
 Requires an **unlocked (dev) Vector running WireOS** (to install from) and a voice server such as wire-pod. See the [wiki](https://github.com/bornaradusin/WallyOS/wiki) for the full feature list, requirements and installation instructions.
 
+## Robot count
+
+Once a day a WallyOS robot sends its WallyOS version, its country (from its time zone) and an anonymous code that changes every day, so we can [count the robots](https://bornaradusin.github.io/WallyOS/count/). No name, serial number or IP address is stored. Switch it off on the robot's wire-pod page under **WallyOS extras**.
+
 ## Credits & license
 
 **Author:** [bornaradusin](https://github.com/bornaradusin)
 
-Based on Anki's Vector source code. Includes work from [WireOS](https://github.com/os-vector/wire-os-victor), [Viccyware](https://github.com/The-Viccyware-Group/Viccyware) and the Vector community. [Full credits](https://github.com/bornaradusin/WallyOS/wiki#credits) · [License](LICENSE) · [License notes](LICENSE-README)
+Based on Anki's Vector source code. Includes work from [WireOS](https://github.com/os-vector/wire-os-victor), [Viccyware](https://github.com/The-Viccyware-Group/Viccyware), [1.6-claude](https://gitlab.com/gdh/victor-1.6-claude) and the Vector community. [Full credits](https://github.com/bornaradusin/WallyOS/wiki#credits) · [License](LICENSE) · [License notes](LICENSE-README)
 
 An independent hobby project, not affiliated with Anki, Digital Dream Labs, WireOS or the Viccyware Group.

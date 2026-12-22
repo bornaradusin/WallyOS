@@ -10,6 +10,7 @@
 #include "engine/actions/animActions.h"
 #include "engine/actions/basicActions.h"
 #include "engine/actions/compoundActions.h"
+#include "engine/actions/sayTextAction.h"
 #include "engine/aiComponent/aiComponent.h"
 #include "engine/aiComponent/behaviorComponent/behaviorTimers.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/wallyPerson.h"
@@ -42,6 +43,7 @@ namespace {
   const char* kAnimShy        = "anim_wally_hand_shy_01";
   const char* kAnimPickMeAsk  = "anim_wally_pickme_ask_01";
   const char* kAnimPickMeWait = "anim_wally_pickme_wait_01";
+  const char* kAnimPickMePlead = "anim_wally_pickme_plead_01";
   const char* kAnimShrug      = "anim_wally_pickme_shrug_01";
   const std::vector<std::string> kAnimNuzzle = {"anim_wally_nuzzle_01", "anim_wally_nuzzle_02"};
 
@@ -59,7 +61,15 @@ namespace {
   constexpr float kStop_mm           = 58.0f;   // prox: stop here (3-6 cm from the hand)
   constexpr float kArrived_mm        = 75.0f;
   constexpr int   kMaxCreeps         = 5;
-  constexpr float kPickMeWait_s      = 10.0f;
+  constexpr float kPickMeWait_s      = 20.0f;   // the second, more pleading ask half way
+  // what he says (short and childlike; always says what he wants)
+  const std::vector<std::string> kSayAsk     = {"Pick me up!", "Up, up!", "Can I have a cuddle?", "Carry me?"};
+  const std::vector<std::string> kSayPlead   = {"Pleeease pick me up!", "Up? Pretty please?", "Pleeease? Up, up!"};
+  const std::vector<std::string> kSayShrug   = {"Aww...", "Aww, okay...", "Oh... okay."};
+  const std::vector<std::string> kSayNuzzle  = {"I like your hand!", "Hehe, your hand!", "Hello, hand!"};
+  const std::vector<std::string> kSayShy     = {"Hehe... hi.", "Hi...", "Hehe."};
+  const std::vector<std::string> kSayHold    = {"Hold my hand!", "Hi, hand!", "Holding hands!"};
+  const std::vector<std::string> kSayConfused = {"Where are you?", "Hmm? Where did you go?"};
   constexpr float kAskWindow_s       = 3.0f;    // picked up within this long after asking -> happy snuggle
   constexpr float kAfterVoiceRun_s   = 600.0f;  // no "pick me up" on his own soon after a voice run
 
@@ -333,7 +343,7 @@ void BehaviorWallyComeToHand::TransitionToArrived()
   switch( ending ) {
     case HandHold:
       SetState(State::Ending, "Arrived: hand hold");
-      PlayThenEnd({kAnimHandHold});
+      PlayThenEnd(kAnimHandHold, kSayHold);
       break;
     case PickMe:
       TransitionToPickMeAsk();
@@ -342,14 +352,14 @@ void BehaviorWallyComeToHand::TransitionToArrived()
     {
       SetState(State::Ending, "Arrived: shy, then nuzzle");
       auto* seq = new CompoundActionSequential();
-      seq->AddAction(new PlayAnimationAction(kAnimShy));
+      seq->AddAction(WithLine(kAnimShy, kSayShy));
       seq->AddAction(new PlayAnimationAction(kAnimNuzzle[GetRNG().RandInt((int)kAnimNuzzle.size())]));
       DelegateIfInControl(seq, [this]() { CancelSelf(); });
       break;
     }
     default:
       SetState(State::Ending, "Arrived: nuzzle");
-      PlayThenEnd(kAnimNuzzle);
+      PlayThenEnd(kAnimNuzzle[GetRNG().RandInt((int)kAnimNuzzle.size())], kSayNuzzle);
       break;
   }
   PRINT_NAMED_WARNING("WallyComeToHand.Arrived", "hand at %.0f mm, ending %d", d, ending);
@@ -360,7 +370,17 @@ void BehaviorWallyComeToHand::TransitionToPickMeAsk()
   CancelDelegates(false);
   SetState(State::PickMeAsk, "PickMeAsk (pick me up!)");
   sAskingUntil_s = WallyPerson::Now_s() + kAskWindow_s;
-  DelegateIfInControl(new PlayAnimationAction(kAnimPickMeAsk), [this]() { TransitionToPickMeWait(); });
+  _dVars.pleaded = false;
+  DelegateIfInControl(WithLine(kAnimPickMeAsk, kSayAsk), [this]() { TransitionToPickMeWait(); });
+}
+
+void BehaviorWallyComeToHand::TransitionToPlead()
+{
+  CancelDelegates(false);
+  _dVars.pleaded = true;
+  sAskingUntil_s = WallyPerson::Now_s() + kAskWindow_s;
+  PRINT_NAMED_WARNING("WallyComeToHand.Plead", "asking again, pleading");
+  DelegateIfInControl(WithLine(kAnimPickMePlead, kSayPlead));
 }
 
 void BehaviorWallyComeToHand::TransitionToPickMeWait()
@@ -374,14 +394,25 @@ void BehaviorWallyComeToHand::TransitionToShrug()
   CancelDelegates(false);
   sAskingUntil_s = -1.0f;
   SetState(State::Shrug, "Shrug (nobody picked me up)");
-  PlayThenEnd({kAnimShrug});
+  PlayThenEnd(kAnimShrug, kSayShrug);
 }
 
 void BehaviorWallyComeToHand::TransitionToGiveUp(const char* why)
 {
   CancelDelegates(false);
   SetState(State::GiveUp, why);
-  PlayThenEnd({kAnimConfused});
+  PlayThenEnd(kAnimConfused, kSayConfused);
+}
+
+IActionRunner* BehaviorWallyComeToHand::WithLine(const std::string& anim, const std::vector<std::string>& lines)
+{
+  const std::string& line = lines[GetRNG().RandInt((int)lines.size())];
+  return new CompoundActionParallel({ new PlayAnimationAction(anim), new SayTextAction(line) });
+}
+
+void BehaviorWallyComeToHand::PlayThenEnd(const std::string& anim, const std::vector<std::string>& lines)
+{
+  DelegateIfInControl(WithLine(anim, lines), [this]() { CancelSelf(); });
 }
 
 void BehaviorWallyComeToHand::PlayThenEnd(const std::vector<std::string>& anims)
@@ -513,6 +544,8 @@ void BehaviorWallyComeToHand::BehaviorUpdate()
     {
       if( inState > kPickMeWait_s ) {
         TransitionToShrug();
+      } else if( !_dVars.pleaded && inState > 0.5f * kPickMeWait_s ) {
+        TransitionToPlead();
       } else if( !IsControlDelegated() ) {
         DelegateIfInControl(new PlayAnimationAction(kAnimPickMeWait));
       }

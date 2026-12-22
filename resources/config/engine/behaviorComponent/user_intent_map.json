@@ -435,6 +435,14 @@
       }
     },
     {
+      "user_intent": "wally_setting",
+      "cloud_intent": "intent_wally_setting",
+      "app_intent": "intent_wally_setting",
+      "app_substitutions": {
+        "param": "level"
+      }
+    },
+    {
       "user_intent": "wally_eye_size",
       "cloud_intent": "intent_wally_eye_size",
       "app_intent": "intent_wally_eye_size",

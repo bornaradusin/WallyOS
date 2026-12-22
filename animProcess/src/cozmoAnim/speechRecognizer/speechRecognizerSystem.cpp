@@ -14,7 +14,6 @@
 
 #include "audioUtil/speechRecognizer.h"
 #include "cozmoAnim/alexa/alexa.h"
-#include "cozmoAnim/alexa/media/alexaPlaybackRecognizerComponent.h"
 #include "cozmoAnim/animContext.h"
 #include "cozmoAnim/micData/micDataSystem.h"
 #include "speechRecognizerPicovoice.h"                        // swapped in Picovoice
@@ -188,6 +187,10 @@ void SpeechRecognizerSystem::UpdateTriggerForLocale(const Util::Locale& newLocal
 
 void SpeechRecognizerSystem::ActivateAlexa(const Util::Locale& locale, AlexaTriggerWordDetectedCallback callback)
 {
+  // WallyOS has no Alexa (from gdh / 1.6-claude) (see alexa/alexaImpl.h), so it can never be signed in and active.
+  LOG_WARNING("SpeechRecognizerSystem.ActivateAlexa.NotIncluded", "Alexa isn't included in this firmware");
+  return;
+#if 0 // Anki's Alexa wake word, kept for reference
   if (_isAlexaActive) {
     LOG_WARNING("SpeechRecognizerSystem.ActivateAlexa",
                 "Alexa is already active, must call DisableAlexa() to change state");
@@ -199,29 +202,13 @@ void SpeechRecognizerSystem::ActivateAlexa(const Util::Locale& locale, AlexaTrig
 
   InitAlexa(callback);
 
-  _alexaPlaybackRecognizerComponent.reset(new AlexaPlaybackRecognizerComponent(_context, *this));
-
-  const auto playbackRecognizerCallback = [this](const AudioUtil::SpeechRecognizerCallbackInfo& info)
-  {
-    _playbackTrigerSampleIdx = _alexaComponent->GetMicrophoneSampleIndex();
-  };
-  InitAlexaPlayback(playbackRecognizerCallback);
-
-  if (!_alexaPlaybackRecognizerComponent->Init()) {
-    _alexaPlaybackRecognizerComponent.reset();
-    LOG_ERROR("SpeechRecognizerSystem.ActivateAlexa._alexaPlaybackRecognizerComponent.Init.Failed", "");
-  }
-
   UpdateAlexaActiveState();
+#endif
 }
 
 void SpeechRecognizerSystem::DisableAlexa()
 {
   _isDisableAlexaPending = true;
-
-  if (_alexaPlaybackRecognizerComponent) {
-    _alexaPlaybackRecognizerComponent.reset();
-  }
 
   if (_alexaPlaybackTrigger) {
     _alexaPlaybackTrigger->Stop();
@@ -231,9 +218,7 @@ void SpeechRecognizerSystem::DisableAlexa()
 
 void SpeechRecognizerSystem::SetAlexaSpeakingState(bool isSpeaking)
 {
-  if (_alexaPlaybackRecognizerComponent) {
-    _alexaPlaybackRecognizerComponent->SetRecognizerActivate(isSpeaking);
-  }
+  // Nothing to do: no Alexa, so no Alexa playback to listen to.
 }
 
 void SpeechRecognizerSystem::InitAlexa(const AlexaTriggerWordDetectedCallback callback)

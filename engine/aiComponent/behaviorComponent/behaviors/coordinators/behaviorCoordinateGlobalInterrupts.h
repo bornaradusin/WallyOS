@@ -74,6 +74,7 @@ private:
 
     AreBehaviorsActivatedHelper behaviorsThatShouldntReactToUnexpectedMovement;
     ICozmoBehaviorPtr reactToUnexpectedMovementBehavior;
+    ICozmoBehaviorPtr referenceHumanBehavior;
 
     AreBehaviorsActivatedHelper behaviorsThatShouldntReactToSoundAwake;
     ICozmoBehaviorPtr reactToSoundAwakeBehavior;

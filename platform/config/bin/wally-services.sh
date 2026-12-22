@@ -1,0 +1,150 @@
+#!/bin/sh
+#
+# platform/config/bin/wally-services.sh
+#
+# WallyOS background services, run as root (started once by vic-init.sh as the transient unit wally-services):
+#   - network name: he answers to Vector-XXXX.local and to a second name (default Wally.local)
+#   - remote log: streams his log to a log server, if one is set (off by default)
+#   - vitals: one line a minute in his log (CPU, memory, temperatures, battery)
+#   - crash note: a line in his log when a new crash dump is written (the dump itself stays on the robot)
+#   - robot count: once a day, an anonymous "I'm running WallyOS" ping (on by default, can be switched off)
+# Settings are files in persistent/wally/, written by the engine when wire-pod's robot page changes them
+# (remote log, vitals and stuck-recovery ideas from gdh / 1.6-claude).
+#
+
+P=/data/data/com.anki.victor/persistent/wally
+S=/data/wally-services                       # this script's own state
+mkdir -p "$S"
+
+# robot count: on unless switched off (the one default, here)
+COUNT_DEFAULT=on
+COUNT_URL=https://wallyos-count.pc5-results.workers.dev/v1/ping
+
+get() { [ -f "$P/$1" ] && head -c 100 "$P/$1" | tr -d '\r\n'; }
+say() { logger -t wally-services "$*"; }
+
+# ---------------------------------------------------------------------------------------------------------------
+# network name
+apply_name() {
+  name=$(get net_name)
+  [ -n "$name" ] || name=Wally
+  case "$name" in ""|-*|*-|*[!A-Za-z0-9-]*) return ;; esac
+  if [ "$(cat /data/etc/vhostname 2>/dev/null)" != "$name" ]; then
+    /usr/sbin/vhostname "$name" > /dev/null 2>&1 && say "network name: $name.local"
+  fi
+}
+
+# ---------------------------------------------------------------------------------------------------------------
+# remote log
+LOG_DEST=""
+LOG_PID=""
+LOG_FIRST=1
+remote_log() {
+  dest=$(get remote_log)
+  [ "$dest" = "off" ] && dest=""
+  if [ -n "$LOG_PID" ] && { [ "$dest" != "$LOG_DEST" ] || ! kill -0 "$LOG_PID" 2> /dev/null; }; then
+    kill "$LOG_PID" 2> /dev/null
+    LOG_PID=""
+  fi
+  LOG_DEST="$dest"
+  if [ -z "$LOG_PID" ] && [ -n "$dest" ]; then
+    host=${dest%:*}; port=${dest##*:}
+    lines=0
+    [ "$LOG_FIRST" = 1 ] && lines=1000          # the boot, on the first connection
+    tail -n $lines -F /var/log/messages 2> /dev/null |
+      awk 'BEGIN { us = sprintf("%c", 31) } { gsub(us, " "); print "<14>wally: " $0; fflush() }' |
+      nc "$host" "$port" &
+    LOG_PID=$!
+    LOG_FIRST=0
+  fi
+}
+
+# ---------------------------------------------------------------------------------------------------------------
+# vitals
+CPU_PREV=""
+vitals() {
+  set -- $(head -n 1 /proc/stat)
+  busy=$(( $2 + $3 + $4 + $7 + $8 )); total=$(( busy + $5 + $6 ))
+  cpu="?"
+  if [ -n "$CPU_PREV" ]; then
+    set -- $CPU_PREV
+    dt=$(( total - $2 )); [ $dt -gt 0 ] && cpu=$(( 100 * (busy - $1) / dt ))
+  fi
+  CPU_PREV="$busy $total"
+  mem=$(awk '/^MemAvailable/ {printf "%d", $2/1024}' /proc/meminfo)
+  temps=""
+  for z in /sys/class/thermal/thermal_zone*; do
+    t=$(cat "$z/temp" 2> /dev/null) || continue
+    [ "$t" -gt 1000 ] 2> /dev/null && t=$(( t / 1000 ))
+    temps="$temps $(cat "$z/type" 2> /dev/null)=$t"
+  done
+  batt=$(cat /tmp/wally_battery 2> /dev/null)
+  set -- $(cat /proc/loadavg)
+  logger -t vitals "cpu ${cpu}% load $1 memavail ${mem}MB battery ${batt:-?} temps(C)${temps}"
+}
+
+# ---------------------------------------------------------------------------------------------------------------
+# crash note (the dumps stay on the robot; nothing is uploaded)
+CRASH_DIR=/data/data/com.anki.victor/cache/crashDumps
+crash_note() {
+  [ -d "$CRASH_DIR" ] || return
+  [ -f "$S/crash-seen" ] || { touch "$S/crash-seen"; return; }     # first run: only new ones from now on
+  for f in "$CRASH_DIR"/*; do
+    [ -f "$f" ] || continue
+    [ "$f" -nt "$S/crash-seen" ] || continue
+    say "crash dump: $(basename "$f") ($(wc -c < "$f") bytes)"
+  done
+  touch "$S/crash-seen"
+}
+
+# ---------------------------------------------------------------------------------------------------------------
+# robot count: version, country (from the time zone) and a code that changes every day and can't be traced back
+# to the robot. Once a day at a random time, one retry an hour later, then not again that day.
+country() {
+  tz=$(cat /data/etc/timezone 2> /dev/null)
+  c=""
+  [ -n "$tz" ] && c=$(awk -F'\t' -v tz="$tz" '$3 == tz {print $1; exit}' /usr/share/zoneinfo/zone.tab 2> /dev/null)
+  case "$c" in [A-Z][A-Z]) echo "$c" ;; *) echo "??" ;; esac
+}
+robot_count() {
+  on=$(get count); [ -n "$on" ] || on=$COUNT_DEFAULT
+  [ "$on" = "on" ] || return
+  [ "$(date -u +%Y)" -ge 2026 ] || return            # the clock isn't set yet
+  today=$(date -u +%Y-%m-%d)
+  now=$(( $(date -u +%s) % 86400 ))
+  set -- $(cat "$S/count" 2> /dev/null)              # date due_seconds tries done
+  if [ "$1" != "$today" ]; then
+    set -- "$today" $(awk -v s=$$ 'BEGIN { srand(); srand(srand() + s); print int(rand() * 86400) }') 0 0
+    echo "$*" > "$S/count"
+  fi
+  [ "$4" = 1 ] && return
+  [ "$now" -ge "$2" ] || return
+  esn=$(/bin/emr-cat e 2> /dev/null)
+  id=$(printf 'wallyos-count|%s|%s' "$esn" "$today" | sha256sum | cut -c1-16)
+  ver=$(cat /etc/wallyos-version 2> /dev/null); [ -n "$ver" ] || ver=dev
+  code=$(curl -s -m 10 -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' \
+         --data "{\"v\":\"$ver\",\"c\":\"$(country)\",\"id\":\"$id\"}" "$COUNT_URL" 2> /dev/null)
+  case "$code" in
+    2*) echo "$today $2 $(( $3 + 1 )) 1" > "$S/count"; say "robot count: counted ($ver)" ;;
+    *)  if [ "$3" -ge 1 ]; then
+          echo "$today $2 $(( $3 + 1 )) 1" > "$S/count"         # failed twice: not again today
+        else
+          echo "$today $(( now + 3600 )) 1 0" > "$S/count"       # one more try in an hour
+        fi ;;
+  esac
+}
+
+# ---------------------------------------------------------------------------------------------------------------
+say "started"
+tick=0
+while :; do
+  apply_name
+  remote_log
+  if [ $(( tick % 4 )) = 0 ]; then
+    vitals
+    crash_note
+    robot_count
+  fi
+  tick=$(( tick + 1 ))
+  sleep 15
+done

@@ -1,20 +1,30 @@
 {
   "behaviorClass": "ReactToUnexpectedMovement",
+  // WallyOS: gentler escapes and keeping out of the stuck spot, from gdh / 1.6-claude (MR 2)
   "behaviorID": "ReactToUnexpectedMovement",
   "associatedActiveFeature": "NoFeature",
-  
-  "enableRepeatedActivationChecks": true,
 
-  "repeatedActivationWindow_sec": 10.0,
-  "repeatedActivationAngleWindow_deg": 30.0,
-  "retreatDistance_mm": 20.0,
-  "retreatSpeed_mmps": 20.0,
+  // Work through escape manoeuvres (wiggles, lift-up wiggle, one-tread shuffles, rocking,
+  // firmer back-off, hard pushes), checking after each whether the robot can turn again,
+  // before asking for help.
+  "enableEscapeAttempts": true,
 
-  "numRepeatedActivationsAllowed": 2,
-  
-  "repeatedActivationDetectionWindow_sec": 30.0,
-  "numRepeatedActivationDetectionsAllowed": 1,
-  
+  // Stuck again within this time and yaw of the last episode: resume the escalation
+  // instead of starting gently again.
+  "resumeWindow_sec": 30.0,
+  "resumeAngleWindow_deg": 30.0,
+
+  // Go through all six escape moves up to this many times, faster and with more
+  // wiggling each round, before asking for help.
+  "escapeRounds": 3,
+
+  // The reaction animation jolts the treads at full speed; keep the face/head reaction only.
+  "lockTreadsDuringAnim": true,
+
+  // Mark the spot it got stuck on as an obstacle for this long, so it plans around it
+  // instead of driving straight back into it.
+  "keepOutDuration_sec": 180.0,
+
   "wantsToBeActivatedCondition": {
     "conditionType": "UnexpectedMovement"
   }

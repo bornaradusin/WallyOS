@@ -39,3 +39,12 @@ fi
 # Clear fault code, if any
 #
 /bin/fault-code-clear
+
+#
+# WallyOS background services (network name, remote log, vitals, crash note, robot count): one instance,
+# as its own unit so it keeps running after this script
+#
+if ! systemctl is-active --quiet wally-services; then
+  systemctl reset-failed wally-services > /dev/null 2>&1
+  systemd-run --unit=wally-services --description="WallyOS services" /bin/sh /anki/bin/wally-services.sh > /dev/null 2>&1
+fi

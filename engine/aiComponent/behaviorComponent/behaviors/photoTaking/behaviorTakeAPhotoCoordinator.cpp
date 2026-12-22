@@ -250,6 +250,10 @@ void BehaviorTakeAPhotoCoordinator::CaptureCurrentImage()
     if(ActionResult::SUCCESS == result) {
       PRINT_CH_INFO("Behaviors", "BehaviorTakeAPhotoCoordinator.CaptureCurrentImage.PhotoWasTaken",
                     "Handle: %zu", photoHandle);
+      // WallyOS: the photo he just took slides in beside his eyes and he looks at it proudly. The clip starts on
+      // the shutter clip's last pose, so it flows straight on from it.
+      DelegateIfInControl(new PlayAnimationAction("anim_wally_fx_polaroid_01", 1, true,
+                                                  (u8)AnimTrackFlag::BODY_TRACK | (u8)AnimTrackFlag::LIFT_TRACK));
     }
     else {
       GetBEI().GetPhotographyManager().CancelTakePhoto();

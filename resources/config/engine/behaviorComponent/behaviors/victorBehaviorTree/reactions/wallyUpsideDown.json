@@ -1,0 +1,6 @@
+{
+  // WallyOS: held upside down, his eyes slide to the top of the screen (whoa, giggles); upright again, they fall
+  // back into place with a relieved shake.
+  "behaviorID": "WallyUpsideDown",
+  "behaviorClass": "WallyUpsideDown"
+}

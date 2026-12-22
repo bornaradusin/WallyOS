@@ -367,6 +367,8 @@ enum uint_16 BehaviorID {
   WallyVoiceCommands,
   WallyChargerGrace,
   WallyChaseLaser,
+  WallyBigFright,
+  WallyUpsideDown,
   WhatsMyNameVoiceCommand,
 
   // victorBehaviorTree/highLevelDelegates

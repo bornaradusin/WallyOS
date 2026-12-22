@@ -36,7 +36,8 @@
             "anim_dancebeat_headliftbody_left_med_01",
             "anim_dancebeat_headliftbody_right_med_01",
             "anim_dancebeat_headliftbody_fwd_01",
-            "anim_dancebeat_headliftbody_back_01"
+            "anim_dancebeat_headliftbody_back_01",
+            "anim_wally_fx_jam_01"
           ]
         },
         {
@@ -47,7 +48,8 @@
             "anim_dancebeat_headliftbody_left_large_01",
             "anim_dancebeat_headliftbody_right_large_01",
             "anim_dancebeat_headliftbody_fwd_01",
-            "anim_dancebeat_headliftbody_back_01"
+            "anim_dancebeat_headliftbody_back_01",
+            "anim_wally_fx_jam_02"
           ]
         },
         {
@@ -56,7 +58,8 @@
           "multipleOf"  : 1,
           "anims" : [
             "anim_dancebeat_headliftbody_fwd_01",
-            "anim_dancebeat_headliftbody_back_01"
+            "anim_dancebeat_headliftbody_back_01",
+            "anim_wally_fx_jam_03"
           ]
         },
         {
@@ -67,7 +70,8 @@
             "anim_dancebeat_pivot_left_01",
             "anim_dancebeat_pivot_right_01",
             "anim_dancebeat_scoot_left_01",
-            "anim_dancebeat_scoot_right_01"
+            "anim_dancebeat_scoot_right_01",
+            "anim_wally_fx_jam_04"
           ]
         }
       ]

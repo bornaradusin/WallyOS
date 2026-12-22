@@ -30,6 +30,8 @@ namespace {
   const char* kRequireFaceKey = "requireFace";
   const char* kSeekFaceKey    = "seekFace";
   const char* kMissAnimKey    = "missAnimName";
+  const char* kThenTextKey    = "thenText";
+  const char* kThenSpeakKey   = "thenSpeakAnimName";
 }
 
 BehaviorWallySayToFace::Choice BehaviorWallySayToFace::ParseChoice(const Json::Value& config, const Choice& defaults)
@@ -45,6 +47,8 @@ BehaviorWallySayToFace::Choice BehaviorWallySayToFace::ParseChoice(const Json::V
   c.speakAnimName = config.get(kSpeakAnimKey, c.speakAnimName).asString();
   c.animName      = config.get(kAnimNameKey,  c.animName).asString();
   c.animLoops     = config.get(kAnimLoopsKey, c.animLoops).asUInt();
+  c.thenText          = config.get(kThenTextKey,  c.thenText).asString();
+  c.thenSpeakAnimName = config.get(kThenSpeakKey, c.thenSpeakAnimName).asString();
   return c;
 }
 
@@ -70,7 +74,7 @@ BehaviorWallySayToFace::BehaviorWallySayToFace(const Json::Value& config)
 void BehaviorWallySayToFace::GetBehaviorJsonKeys(std::set<const char*>& expectedKeys) const
 {
   const char* list[] = { kTextKey, kTextsKey, kPreAnimKey, kSpeakAnimKey, kAnimNameKey, kAnimLoopsKey,
-                         kChoicesKey, kRequireFaceKey, kSeekFaceKey, kMissAnimKey };
+                         kChoicesKey, kRequireFaceKey, kSeekFaceKey, kMissAnimKey, kThenTextKey, kThenSpeakKey };
   expectedKeys.insert(std::begin(list), std::end(list));
 }
 
@@ -162,10 +166,11 @@ void BehaviorWallySayToFace::PlayWhileTracking()
 {
   const auto& c = _iConfig.choices[_dVars.choice];
   if( c.animName.empty() ) {
+    SayThen();
     return;
   }
   if( !_dVars.face.IsValid() ) {
-    DelegateIfInControl(new PlayAnimationAction(c.animName, c.animLoops));
+    DelegateIfInControl(new PlayAnimationAction(c.animName, c.animLoops), [this]() { SayThen(); });
     return;
   }
   // the animation drives face, lift and sound; head and treads stay on the face until it finishes
@@ -174,7 +179,21 @@ void BehaviorWallySayToFace::PlayWhileTracking()
   auto* track = new TrackFaceAction(_dVars.face);
   auto* both  = new CompoundActionParallel({ anim, track });
   both->SetShouldEndWhenFirstActionCompletes(true);
-  DelegateIfInControl(both);
+  DelegateIfInControl(both, [this]() { SayThen(); });
+}
+
+void BehaviorWallySayToFace::SayThen()
+{
+  const auto& c = _iConfig.choices[_dVars.choice];
+  if( c.thenText.empty() ) {
+    return;
+  }
+  auto* say = new SayTextAction(c.thenText);
+  if( c.thenSpeakAnimName.empty() ) {
+    DelegateIfInControl(say);
+    return;
+  }
+  DelegateIfInControl(new CompoundActionParallel({ say, new PlayAnimationAction(c.thenSpeakAnimName) }));
 }
 
 } // namespace Vector

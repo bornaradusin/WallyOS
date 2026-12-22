@@ -34,11 +34,22 @@ def leds(t, dur, back, mid, front):
             "triggerTime_ms": t, "durationTime_ms": dur, "Name": "BackpackLightsKeyFrame"}
 
 def held(name, seq, dur=2600, head=12, lift=32, sound=None, end="Hold"):
-    """speaking animation: a picture held on his face while he says it"""
-    WK = [(0, L(), Rr(), F0, head, lift), (dur, L(), Rr(), F0, head, lift)]
-    ex = [sprite(0, seq, end)]
+    """speaking animation: a picture held on his face while he says it. He presents it (lift pop and a little head
+    bob), then the picture goes away 250 ms before the end and his eyes open from shut, so the next clip has no jump."""
+    pop = min(92, lift + 13)
+    off = dur - 250
+    WK = [(0, L(**SHUT), Rr(**SHUT), F0, head, lift),
+          (150, L(**SHUT), Rr(**SHUT), F0, head + 2, pop),               # reveal: lift pops
+          (200, L(**SHUT), Rr(**SHUT), F0, head + 4, pop),
+          (400, L(**SHUT), Rr(**SHUT), F0, head + 1, lift),
+          (600, L(**SHUT), Rr(**SHUT), F0, head - 2, lift),               # presenting bob
+          (1200, L(**SHUT), Rr(**SHUT), F0, head + 1, lift),
+          (off, L(**SHUT), Rr(**SHUT), F0, head, lift),
+          (dur, L(), Rr(), F0, head, lift)]                               # eyes open as the picture goes
+    ex = [sprite(0, seq, end), sprite(off, "clear_sprite_box")]
     if sound: ex.append(ws(0, sound))
-    anim(name, WK, ex)
+    dur_ = WK[-1][0]
+    N[name] = face_keyframes(WK, dur_, no_blink=[(0, dur_)]) + head_lift(WK) + ex
 
 # ======================= voice games =======================
 # --- roll a dice: shakes the dice in his lift, throws, the dice tumbles across his face
@@ -53,7 +64,7 @@ WK += [(t + 150, L(**SQ), Rr(**SQ), [0, 0, 0, 1, 1], -4, 50),
 anim("anim_wally_dice_roll_01", WK, [ws(250, "Dice_Rattle"), sprite(t + 350, "wally_die_roll", "Clear")]
      + audio([(t + 300, ["Lift_High_Up_Micro_Surprised", "Chirp"])])[0])
 for n in range(1, 7):
-    held("anim_wally_dice_%d" % n, "wally_die_%d" % n)
+    held("anim_wally_dice_%d" % n, "wally_die_%d" % n, sound="Magic_Reveal")
 
 # --- flip a coin: flicks it up with his lift, follows it up and down with his head
 WK = [(0, L(), Rr(), F0, 0, 32), (300, L(**SQ), Rr(**SQ), [0, 0, 4, 1, 1], -4, 45),
@@ -62,8 +73,8 @@ WK = [(0, L(), Rr(), F0, 0, 32), (300, L(**SQ), Rr(**SQ), [0, 0, 4, 1, 1], -4, 4
       (1700, L(**WIDE), Rr(**WIDE), [0, 0, 0, 1.04, 1.04], 10, 40),
       (2000, L(**WIDE), Rr(**WIDE), [0, 0, 0, 1.04, 1.04], 12, 32)]
 anim("anim_wally_coin_flip_01", WK, [ws(450, "Coin_Ting"), sprite(480, "wally_coin_spin", "Clear")])
-held("anim_wally_coin_heads", "wally_coin_heads")
-held("anim_wally_coin_tails", "wally_coin_tails")
+held("anim_wally_coin_heads", "wally_coin_heads", sound="Coin_Ting")
+held("anim_wally_coin_tails", "wally_coin_tails", sound="Coin_Ting")
 
 # --- rock paper scissors: three pumps with beeps, then "shoot!"
 WK = [(0, L(), Rr(), F0, 10, 32)]
@@ -73,20 +84,30 @@ for k in range(3):
 WK += [(1950, L(**WIDE), Rr(**WIDE), [0, 0, -4, 1.06, 1.06], 16, 80), (2150, L(**WIDE), Rr(**WIDE), [0, 0, -4, 1.06, 1.06], 16, 80)]
 anim("anim_wally_rps_01", WK, [ws(150, "Count_Beeps")] + audio([(1950, ["Lift_High_Up_Micro_Surprised", "Chirp"])])[0])
 for k in ("rock", "paper", "scissors"):
-    held("anim_wally_rps_" + k, "wally_rps_" + k, head=16, lift=80)
+    held("anim_wally_rps_" + k, "wally_rps_" + k, head=16, lift=80, sound="Magic_Reveal")
 
 # --- high five: lift all the way up, waits with hopeful eyes, celebrates on the slap
 EAG = dict(sx=1.2, sy=1.2)
-WK = [(0, L(), Rr(), F0, 10, 32), (450, L(**EAG), Rr(**EAG), [0, 0, -8, 1.08, 1.08], 25, 92), (900, L(**EAG), Rr(**EAG), [0, 0, -8, 1.08, 1.08], 25, 92)]
-anim("anim_wally_highfive_request_01", WK, [ws(300, "Giggle"), light(300, 600, [1.0, 0.85, 0.1])])
+WK = [(0, L(), Rr(), F0, 10, 32), (150, L(**SQ), Rr(**SQ), [0, 0, 3, 1, .98], 6, 36),            # little dip first
+      (350, L(**EAG), Rr(**EAG), [0, 0, -6, 1.06, 1.06], 20, 70),                                  # lift goes up...
+      (500, L(**EAG), Rr(**EAG), [0, 0, -8, 1.08, 1.08], 26, 92),                                  # ...all the way
+      (620, L(**EAG), Rr(**EAG), [0, 0, -8, 1.08, 1.08], 25, 86),                                  # settles
+      (750, L(**EAG), Rr(**EAG), [3, 0, -8, 1.08, 1.08], 25, 92), (900, L(**EAG), Rr(**EAG), [0, 0, -8, 1.08, 1.08], 25, 92)]
+anim("anim_wally_highfive_request_01", WK, [ws(300, "Giggle"), light(300, 600, [1.0, 0.85, 0.1])]
+     + audio([(150, ["Srv_Happy_Short", "Srv_Happy"])])[0])
 HOPE = dict(sx=1.22, sy=1.26)
 WK = [(0, L(**EAG), Rr(**EAG), [0, 0, -8, 1.08, 1.08], 25, 92)]
 for k in range(3):
     t = 400 + k * 1200
-    WK += [(t, L(**HOPE), Rr(**HOPE), [6 * (-1) ** k, 0, -8, 1.1, 1.1], 25, 92), (t + 900, L(**HOPE), Rr(**HOPE), [6 * (-1) ** k, 0, -8, 1.1, 1.1], 25, 92),
+    WK += [(t, L(**HOPE), Rr(**HOPE), [6 * (-1) ** k, 0, -8, 1.1, 1.1], 25, 92),
+           (t + 250, L(**HOPE), Rr(**HOPE), [6 * (-1) ** k, 0, -8, 1.1, 1.1], 27, 86),               # lift jiggle: c'mon!
+           (t + 400, L(**HOPE), Rr(**HOPE), [6 * (-1) ** k, 0, -8, 1.1, 1.1], 25, 92),
+           (t + 520, L(**HOPE), Rr(**HOPE), [6 * (-1) ** k, 0, -8, 1.1, 1.1], 27, 87),
+           (t + 650, L(**HOPE), Rr(**HOPE), [6 * (-1) ** k, 0, -8, 1.1, 1.1], 25, 92),
+           (t + 900, L(**HOPE), Rr(**HOPE), [6 * (-1) ** k, 0, -8, 1.1, 1.1], 25, 92),
            (t + 1000, L(**SHUT), Rr(**SHUT), [0, 0, -8, 1.1, 1.1], 25, 92), (t + 1100, L(**HOPE), Rr(**HOPE), [0, 0, -8, 1.1, 1.1], 25, 92)]
 WK += [(4000, L(**HOPE), Rr(**HOPE), [0, 0, -8, 1.1, 1.1], 25, 92)]
-anim("anim_wally_highfive_wait_01", WK, [])
+anim("anim_wally_highfive_wait_01", WK, [ws(400 + k * 1200 + 230, "PickMe_Chirps") for k in range(3)])
 WK = [(0, L(**WIDE), Rr(**WIDE), [0, 0, -8, 1.1, 1.1], 25, 92), (250, L(**HAPPY), Rr(**HAPPY), [0, 0, -8, 1.1, 1.1], 30, 70)]
 t = 250
 for k in range(3):
@@ -107,6 +128,8 @@ WK += [(t + 300, L(**WIDE), Rr(**WIDE), F0, 14, 40)]
 anim("anim_wally_count_01", WK, [light(500, t - 500, [1.0, 0.8, 0.1])])
 PROUD = dict(sx=1.2, sy=1.12, lLid=.25, lBend=.3)
 WK = [(0, L(**WIDE), Rr(**WIDE), F0, 14, 40), (300, L(**PROUD), Rr(**PROUD), [0, 0, -8, 1.1, 1.1], 28, 92),
+      (550, L(**PROUD), Rr(**PROUD), [0, 0, -7, 1.1, 1.08], 26, 80), (750, L(**PROUD), Rr(**PROUD), [0, 0, -9, 1.12, 1.12], 29, 92),
+      (950, L(**PROUD), Rr(**PROUD), [0, 0, -7, 1.1, 1.08], 26, 80), (1150, L(**PROUD), Rr(**PROUD), [0, 0, -9, 1.12, 1.12], 29, 92),
       (1300, L(**PROUD), Rr(**PROUD), [0, 0, -8, 1.1, 1.1], 28, 92), (1800, L(), Rr(), F0, 10, 32)]
 anim("anim_wally_tada_01", WK, [ws(250, "Tada"), light(250, 1200, [1.0, 0.75, 0.05])])
 
@@ -169,7 +192,7 @@ anim("anim_wally_beatbox_01", WK, ex)
 WK = [(0, L(), Rr(), F0, 10, 32), (500, L(cx=18), Rr(cx=2), [0, -20, -2, 1, 1], 20, 32), (1100, L(cx=18), Rr(cx=2), [0, -20, -2, 1, 1], 20, 32),
       (1600, L(cx=-2), Rr(cx=-18), [0, 20, -2, 1, 1], 20, 32), (2200, L(cx=-2), Rr(cx=-18), [0, 20, -2, 1, 1], 20, 32),
       (2600, L(**HAPPY), Rr(**HAPPY), [0, 0, -2, 1.03, 1.03], 16, 32)]
-anim("anim_wally_goodnight_look_01", WK, [])
+anim("anim_wally_goodnight_look_01", WK, [ws(450, "Dreamy_Hum")])
 SLEEPY = dict(uLid=.42, sy=.9, lLid=.2, lBend=.25)
 WK = [(0, L(**HAPPY), Rr(**HAPPY), [0, 0, -2, 1.03, 1.03], 16, 32)]
 for k, t in enumerate((300, 600, 900, 1200)):
@@ -235,12 +258,25 @@ for k in range(3):
            (t + 2000, L(**SNK), Rr(**SNK), [0, 0, 4, 1, 1], -4, 32)]
     t += 2000
 WK += [(t + 400, L(**HAPPY), Rr(**HAPPY), [0, 0, -2, 1.02, 1.02], 6, 32), (t + 800, L(), Rr(), F0, 6, 32)]
+# tiptoe steps: little head bobs while he creeps; crouched lower when he freezes; a blink and a gulp at each freeze
+STEP = []
+for k in range(3):
+    t0 = 300 + k * 2000
+    for j in range(2):
+        STEP.append((t0 + 175 + j * 350, -8)); STEP.append((t0 + 350 + j * 350, -6))
+    STEP.append((t0 + 800, -9))
+WK = sorted(WK + [(t, L(**SNK), Rr(**SNK), [0, 0, 4, 1, 1], h, 32) for t, h in STEP], key=lambda r: r[0])
+for k in range(3):     # freezes: a blink
+    tf = 300 + k * 2000 + 740
+    WK += [(tf, L(**SHUT), Rr(**SHUT), [0, 0, 4, 1, 1], -9, 32), (tf + 60, L(**SNK), Rr(**SNK), [0, 0, 4, 1, 1], -9, 32)]
+WK = sorted(WK, key=lambda r: r[0])
+WK = [r if r[0] in (0,) or r[0] >= t else (r[0], r[1], r[2], r[3], min(r[4], -6) if r[4] == -4 else r[4], r[5]) for r in WK]
 ex = []
 for k in range(3):
     t0 = 300 + k * 2000
-    ex += [ws(t0, "Tiptoe"), body(t0, 700, 18, "STRAIGHT")]
+    ex += [ws(t0, "Tiptoe"), body(t0, 700, 18, "STRAIGHT"), ws(t0 + 760, "Gasp")]
 ex += [ws(6300, "Shy_Giggle")]
-anim("anim_wally_sneak_01", WK, ex)
+anim("anim_wally_sneak_01", WK, ex)  # (head bob keys above)
 
 # --- mirror moment: catches his reflection, gasps, admires himself, poses, winks
 WK = [(0, L(), Rr(), F0, 8, 32), (250, L(**WIDE), Rr(**WIDE), [0, 0, -4, 1.08, 1.08], 14, 32),
@@ -267,12 +303,14 @@ anim("anim_wally_air_guitar_01", WK, ex)
 WK = [(0, L(**HAPPY), Rr(**HAPPY), [0, 0, -2, 1.03, 1.03], 12, 32), (500, L(**HAPPY), Rr(**HAPPY), [0, 0, -2, 1.03, 1.03], 12, 32),
       (2600, L(**WIDE), Rr(**WIDE), F0, 4, 32),
       (3000, L(**SHUT), Rr(**SHUT), [0, 0, 6, 1, 1], -10, 92),                     # covers his eyes and counts
+      ] + [(3000 + 190 + k * 380, L(**SHUT), Rr(**SHUT), [0, 0, 6, 1, 1], -14 if k % 2 == 0 else -10, 92) for k in range(4)] + [
       (4900, L(**SHUT), Rr(**SHUT), [0, 0, 6, 1, 1], -10, 92),
       (5200, L(**WIDE), Rr(**WIDE), [0, 0, 0, 1.06, 1.06], 14, 40),                # ready or not!
       (7000, L(**WIDE), Rr(**WIDE), [0, 0, 0, 1.06, 1.06], 18, 32)]
 anim("anim_wally_hide_seek_01", WK, [ws(200, "Giggle"), body(600, 1000, 180), body(1700, 800, 80, "STRAIGHT"),
                                      ws(3100, "Count_Beeps"), body(5600, 1000, -180), light(3000, 1900, [0.2, 0.2, 0.6])])
-WK = [(0, L(**WIDE), Rr(**WIDE), [0, 0, -6, 1.1, 1.1], 18, 32), (300, L(**HAPPY), Rr(**HAPPY), [0, 0, -6, 1.1, 1.1], 22, 70),
+WK = [(0, L(**WIDE), Rr(**WIDE), [0, 0, 0, 1.06, 1.06], 18, 32), (150, L(**WIDE), Rr(**WIDE), [0, 0, -6, 1.1, 1.1], 20, 40),
+      (300, L(**HAPPY), Rr(**HAPPY), [0, 0, -6, 1.1, 1.1], 22, 70),
       (600, L(**HAPPY), Rr(**HAPPY), [0, 0, -4, 1.06, 1.06], 16, 40), (900, L(**HAPPY), Rr(**HAPPY), [0, 0, -6, 1.1, 1.1], 22, 70),
       (1500, L(**HAPPY), Rr(**HAPPY), [0, 0, -2, 1.03, 1.03], 14, 32), (2000, L(), Rr(), F0, 12, 32)]
 anim("anim_wally_found_you_01", WK, [ws(0, "Found_You"), ws(900, "Giggle"), light(0, 1600, [1.0, 0.8, 0.1])])

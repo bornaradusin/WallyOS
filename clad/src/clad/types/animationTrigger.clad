@@ -583,6 +583,9 @@ enum int_32 AnimationTrigger
   DEPRECATED_Singing_GetIn,
   DEPRECATED_Singing_GetOut,
 
+  // WallyOS (appended so the stock numbers stay the same)
+  WallyReminderBell,
+
   // Count can specify "none" or "unspecified"
   Count, // Keep count at end.
 }

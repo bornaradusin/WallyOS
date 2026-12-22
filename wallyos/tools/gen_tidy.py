@@ -10,14 +10,18 @@ FOCUS = dict(uLid=.24, uAng=4)
 HAPPY = dict(sx=1.24, lLid=.3, lBend=.36)
 WK=[
  (0,    L(), Rr(), [0,0,0,1,1], 0, 32),
- (450,  L(**FOCUS), Rr(**FOCUS), [0,0,10,1,1], -20, 0),                     # looks down, arm to the floor
- (900,  L(cx=15,**FOCUS), Rr(cx=-5,**FOCUS), [0,6,10,1,1], -20, 0),         # glances with each sweep
- (1500, L(cx=4,**FOCUS), Rr(cx=-16,**FOCUS), [0,-6,10,1,1], -20, 0),
- (2100, L(cx=15,**FOCUS), Rr(cx=-5,**FOCUS), [0,6,10,1,1], -20, 0),
- (2500, L(**FOCUS), Rr(**FOCUS), [0,0,12,1,1], -22, 0),                     # push forward and back
- (3400, L(**FOCUS), Rr(**FOCUS), [0,0,10,1,1], -20, 0),
- (3800, L(cx=15,**FOCUS), Rr(cx=-5,**FOCUS), [0,6,10,1,1], -20, 0),
- (4200, L(cx=4,**FOCUS), Rr(cx=-16,**FOCUS), [0,-6,10,1,1], -20, 0),
+ (300,  L(**FOCUS), Rr(**FOCUS), [0,0,6,1,1], -10, 45),                     # arm up a little...
+ (450,  L(**FOCUS), Rr(**FOCUS), [0,0,10,1,1], -20, 32),                    # ...and down to the floor
+ (900,  L(cx=15,**FOCUS), Rr(cx=-5,**FOCUS), [0,6,10,1,1], -20, 38),        # glances with each sweep, arm scrubs
+ (1100, L(cx=15,**FOCUS), Rr(cx=-5,**FOCUS), [0,6,10,1,1], -20, 32),
+ (1500, L(cx=4,**FOCUS), Rr(cx=-16,**FOCUS), [0,-6,10,1,1], -20, 38),
+ (1900, L(cx=4,**FOCUS), Rr(cx=-16,**FOCUS), [0,-6,10,1,1], -20, 32),
+ (2100, L(cx=15,**FOCUS), Rr(cx=-5,**FOCUS), [0,6,10,1,1], -20, 38),
+ (2500, L(**FOCUS), Rr(**FOCUS), [0,0,12,1,1], -22, 32),                    # push forward and back
+ (2950, L(**FOCUS), Rr(**FOCUS), [0,0,12,1,1], -22, 37),
+ (3400, L(**FOCUS), Rr(**FOCUS), [0,0,10,1,1], -20, 32),
+ (3800, L(cx=15,**FOCUS), Rr(cx=-5,**FOCUS), [0,6,10,1,1], -20, 38),
+ (4200, L(cx=4,**FOCUS), Rr(cx=-16,**FOCUS), [0,-6,10,1,1], -20, 32),
  (4700, L(**HAPPY), Rr(**HAPPY), [0,0,-4,1.06,1.06], 8, 32),                # done: head up, satisfied squint
  (5000, L(**HAPPY), Rr(**HAPPY), [0,0,-2,1.06,1.06], 14, 32),               # little nod
  (5300, L(**HAPPY), Rr(**HAPPY), [0,0,-4,1.06,1.06], 4, 32),

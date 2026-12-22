@@ -229,6 +229,17 @@ void RobotDataLoader::LoadNonConfigData()
       const auto fullPath =  _platform->pathToResource(Util::Data::Scope::Resources, path);
       animLoader.LoadAnimationIntoContainer(fullPath, _cannedAnimations.get());
     }
+    // WallyOS: his own dance moves (the build stores each of his clips as .bin or .json)
+    for(const char* name : { "anim_wally_fx_jam_01", "anim_wally_fx_jam_02", "anim_wally_fx_jam_03", "anim_wally_fx_jam_04" }){
+      for(const char* ext : { ".bin", ".json" }){
+        const auto fullPath = _platform->pathToResource(Util::Data::Scope::Resources,
+                                                        std::string("config/engine/animations/") + name + ext);
+        if(Util::FileUtils::FileExists(fullPath)){
+          animLoader.LoadAnimationIntoContainer(fullPath, _cannedAnimations.get());
+          break;
+        }
+      }
+    }
   }
 
   // this map doesn't need to be persistent

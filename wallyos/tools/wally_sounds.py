@@ -263,6 +263,117 @@ for _k, (_mel, _root, _beat) in TUNES.items():
     SOUNDS["Play__Wally_Sfx__Hum_" + _k] = (lambda m=_mel, r=_root, b=_beat: hum(m, r, b))
 
 
+# --- fourth set (synthesised): screen effects. Scares (glitch, static), the big sneeze, upside down, the
+# self-destruct joke, the charge meter on the charger and the sparkle. Original sounds, no recordings.
+def ping(f, d, a=.6, decay=6.0, harm=(1, 0, .15)):
+    n = int(d * SR); out = []; ph = 0.0
+    for i in range(n):
+        ph += 2 * math.pi * f / SR
+        out.append(a * math.exp(-decay * i / SR) * sum(h * math.sin(ph * (k + 1)) for k, h in enumerate(harm)))
+    e = min(int(.002 * SR), n // 2)
+    for i in range(e): out[i] *= i / e
+    return out
+
+def glitch_zap():
+    rnd = random.Random(80); parts = []; t = 0.0
+    for f in (1900, 520, 2600, 310, 1400, 3100):
+        d = rnd.uniform(.025, .045)
+        parts.append((t, voice([(d, f, f * rnd.uniform(.7, 1.3), .7, .5)], harm=(1, .6, .4, .3), crush=6, seed=int(f)), .8))
+        parts.append((t, noise(d, .5, .2, .9, .3, int(f) + 1), .5))
+        t += d + rnd.uniform(.0, .015)
+    parts.append((t, voice([(.16, 1600, 180, .8, 0)], harm=(1, .5, .3), crush=8, seed=81), .9))
+    return mix(t + .2, *parts)
+
+def static_crackle():
+    rnd = random.Random(82); n = noise(.65, 1.0, 0, .95, .25, 83)
+    out = [s * math.exp(-2.2 * i / SR) for i, s in enumerate(n)]
+    for k in range(22):                      # pops in the hiss
+        o = int(rnd.uniform(0, .5) * SR); a = rnd.uniform(.6, 1.4)
+        for i in range(int(.004 * SR)):
+            if o + i < len(out): out[o + i] += a * (1 - i / (.004 * SR)) * rnd.choice((-1, 1))
+    return out
+
+def scatter_fizz():
+    rnd = random.Random(84); parts = []
+    for k in range(26):                      # the eyes break into tiny pieces
+        t = .02 + (k / 26) ** 1.6 * .45
+        parts.append((t, ping(rnd.uniform(2200, 5200), .12, .35, 30), 1.0))
+    parts.append((.62, voice([(.32, 380, 2100, .15, .5), (.05, 2100, 2200, .5, 0)], harm=(1, .3), vib=(25, .02), crush=3, seed=85), .8))
+    return mix(1.05, *parts)
+
+def alarm():
+    segs = []
+    for k in range(6):                       # two-tone "wee-woo", then a rising whoop
+        f = 880 if k % 2 == 0 else 640
+        segs.append((.17, f, f, .7, .7)); segs.append((.02, f, f, .7, .2))
+    segs += [(.32, 420, 1300, .3, .8), (.04, 1300, 1300, .8, 0)]
+    return voice(segs, harm=(1, 0, .33, 0, .2, 0, .14), crush=3, seed=86)
+
+def power_down():
+    n = int(.95 * SR); out = []; ph = 0.0
+    for i in range(n):
+        u = i / n; f = 1300 * (60 / 1300) ** (u ** .7); ph += 2 * math.pi * f / SR
+        out.append((1 - u) ** .5 * (math.sin(ph) + .35 * math.sin(2 * ph) + .2 * math.sin(3 * ph)))
+    out = [out[i - i % 4] for i in range(len(out))]
+    return mix(1.05, (0, out, .8), (.96, noise(.03, .8, 0, .9, .4, 87), .6))
+
+def explosion():
+    n = int(1.9 * SR); boom = []; ph = 0.0
+    for i in range(n):
+        u = i / n; f = 70 * (1 - u) + 32 * u; ph += 2 * math.pi * f / SR
+        boom.append(math.exp(-3.2 * i / SR) * (math.sin(ph) + .4 * math.sin(2 * ph)))
+    roar = [s * math.exp(-2.0 * i / SR) for i, s in enumerate(noise(1.9, 1.0, 1.0, .35, .02, 88))]
+    crack = noise(.08, 1.0, 0, .95, .3, 89)
+    return drive(mix(1.9, (0, boom, 1.0), (0, roar, .9), (0, crack, .9)), 2.2)
+
+def twinkle():
+    return mix(.8, (0, ping(NOTE(100), .6, .5, 7, (1, 0, .1)), 1.0), (.09, ping(NOTE(105), .55, .4, 8, (1,)), 1.0),
+               (.2, ping(NOTE(108), .5, .3, 9, (1,)), 1.0), (.02, voice([(.5, NOTE(96), NOTE(96), .12, 0)], harm=(1,), vib=(11, .01)), .8))
+
+SOUNDS.update({
+    # scared: digital glitch zap / TV static crackle
+    "Play__Wally_Sfx__Glitch_Zap": glitch_zap,
+    "Play__Wally_Sfx__Static_Crackle": static_crackle,
+    # big sneeze: longer "ah... ah... aah... CHOO!" with a bigger burst
+    "Play__Wally_Sfx__Sneeze_Big": lambda: mix(2.3,
+        (0, voice([(.3, 470, 600, .1, .4)], harm=(1, .3, .1), breath=.2, vib=(6, .01), seed=90)),
+        (.45, voice([(.35, 520, 760, .15, .5)], harm=(1, .3, .1), breath=.25, vib=(7, .015), seed=91)),
+        (.95, voice([(.4, 600, 1000, .2, .65)], harm=(1, .3, .1), breath=.3, vib=(8, .02), seed=92)),
+        (1.35, noise(.3, 1.0, 0, .65, .05, 93), 1.3),
+        (1.35, voice([(.26, 1100, 280, .8, 0)], harm=(1, .5, .25), crush=3, seed=94))),
+    # pieces of his eyes fizzing apart and zipping back together
+    "Play__Wally_Sfx__Scatter_Fizz": scatter_fizz,
+    # held upside down: a wobbly "whoaaa"
+    "Play__Wally_Sfx__Whoa": lambda: voice([(.12, 480, 620, .1, .55), (.3, 620, 940, .55, .6), (.45, 940, 400, .6, 0)],
+                                           harm=(1, .35, .15), vib=(6, .05), breath=.05, crush=2, seed=95),
+    # eyes dropping back into place: falling whistle, a soft plop and a tiny bounce
+    "Play__Wally_Sfx__Eyes_Plop": lambda: mix(.7, (0, voice([(.22, 1500, 380, .5, .3)], harm=(1, .2)), .8), (.22, kick(), .9),
+                                              (.3, voice([(.18, 500, 900, .4, 0)], harm=(1, .3), vib=(18, .06), crush=2), .5)),
+    # self-destruct: warning alarm, countdown ticks, power down, explosion
+    "Play__Wally_Sfx__Alarm": alarm,
+    "Play__Wally_Sfx__Tick": lambda: voice([(.07, 1320, 1320, .6, .2)], harm=(1, .25), crush=2),
+    "Play__Wally_Sfx__Tick_High": lambda: voice([(.09, 1980, 1980, .7, .25)], harm=(1, .3, .1), crush=2),
+    "Play__Wally_Sfx__Power_Down": power_down,
+    "Play__Wally_Sfx__Explosion": explosion,
+    # sparkle in his eye
+    "Play__Wally_Sfx__Twinkle": twinkle,
+    # polaroid sliding out: a little motor whirr and a click
+    "Play__Wally_Sfx__Photo_Whirr": lambda: mix(.75, (0, voice([(.5, 380, 520, .35, .3)], harm=(1, .5, .3, .2), vib=(40, .03), crush=4, seed=96), .7),
+                                                (.52, noise(.03, .8, 0, .9, .4, 97), .6)),
+    # morning start-up: three rising beeps and a bright chime
+    "Play__Wally_Sfx__Boot_Chirp": lambda: mix(1.0, *([(k * .11, voice([(.08, NOTE(m), NOTE(m), .6, .3)], harm=(1, .3), crush=2), .8)
+                                                       for k, m in enumerate((72, 76, 79))] +
+                                                      [(.36, ping(NOTE(84), .6, .7, 5, (1, .2, .1)), 1.0), (.36, ping(NOTE(91), .5, .3, 6, (1,)), 1.0)])),
+    # small bell: ding-a-ling
+    "Play__Wally_Sfx__Bell_Ring": lambda: mix(1.4, *((k * .16, ping(f, .9, .55, 4.5, (1, 0, .25, 0, .1)), 1.0)
+                                                     for k, f in enumerate((2093, 2349, 2093, 2349, 2093)))),
+})
+# charge meter: one rising chirp per segment
+for _i, _m in enumerate((79, 83, 86, 89, 91)):
+    SOUNDS["Play__Wally_Sfx__Charge_Chirp_%d" % (_i + 1)] = (lambda m=_m: voice([(.05, NOTE(m) * .94, NOTE(m), .2, .6), (.09, NOTE(m), NOTE(m) * 1.03, .6, 0)],
+                                                                              harm=(1, .3, .1), vib=(9, .01), crush=2))
+
+
 def pcm16(samples, peak=0.7):
     m = max(1e-9, max(abs(s) for s in samples))
     return b"".join(struct.pack("<h", int(32767 * peak * s / m)) for s in samples)

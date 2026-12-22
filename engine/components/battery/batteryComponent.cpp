@@ -377,6 +377,10 @@ void BatteryComponent::SetOnChargeContacts(const bool onChargeContacts)
     DASMSG_SET(s2, EnumToString(_batteryLevel), "Battery level just prior to on charger change");
     DASMSG_SEND();
     _lastOnChargerContactsChange_sec = now_sec;
+    if (onChargeContacts) {
+      // WallyOS: the filtered voltage just before charging starts is his real level (the charge meter shows it)
+      _battVoltsAtLastDock = _batteryVoltsFilt;
+    }
   }
 
 }

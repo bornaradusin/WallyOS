@@ -2105,5 +2105,9 @@
   {
     "CladEvent": "DEPRECATED_Singing_GetOut",
     "AnimName": "ag_cozmosings_getout"
+  },
+  {
+    "CladEvent": "WallyReminderBell",
+    "AnimName": "ag_wally_reminder_bell"
   }
 ]

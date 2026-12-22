@@ -1,0 +1,9 @@
+{
+  // WallyOS: a really big fright (a real drop, or snatched up very fast): TV static over wide trembling eyes,
+  // stays a bit scared until it's calm, then a relieved sigh. At most every 2 minutes, never on the charger.
+  "behaviorID": "WallyBigFright",
+  "behaviorClass": "WallyBigFright",
+  "minFall_ms": 120.0,
+  "fastPickup_mmps2": 9000.0,
+  "cooldown_s": 120.0
+}

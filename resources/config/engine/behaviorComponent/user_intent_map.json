@@ -438,6 +438,11 @@
       "cloud_intent": "intent_wally_laser",
       "app_intent": "intent_wally_laser",
       "user_intent": "wally_laser"
+    },
+    {
+      "cloud_intent": "intent_wally_selfdestruct",
+      "app_intent": "intent_wally_selfdestruct",
+      "user_intent": "wally_self_destruct"
     }
   ],
 

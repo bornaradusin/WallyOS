@@ -1507,6 +1507,25 @@ namespace Vector {
         }
       }
 
+      // WallyOS: camera mode - viewfinder corners and a blinking red "recording" dot over the live camera view
+      // (the view itself stays, e.g. for wire-pod's "what do you see")
+      {
+        const s32 W = mirrorModeImg.GetNumCols(), H = mirrorModeImg.GetNumRows();
+        const s32 in = 5, arm = 16, th = 2;
+        const ColorRGBA white(0.95f, 0.95f, 0.95f);
+        auto bar = [&mirrorModeImg, &white](s32 x, s32 y, s32 w, s32 h) {
+          mirrorModeImg.DrawFilledRect(Rectangle<s32>(x, y, w, h), white);
+        };
+        bar(in, in, arm, th);                 bar(in, in, th, arm);                       // top left
+        bar(W - in - arm, in, arm, th);       bar(W - in - th, in, th, arm);              // top right
+        bar(in, H - in - th, arm, th);        bar(in, H - in - arm, th, arm);             // bottom left
+        bar(W - in - arm, H - in - th, arm, th); bar(W - in - th, H - in - arm, th, arm); // bottom right
+        const auto now_ms = BaseStationTimer::getInstance()->GetCurrentTimeStamp();
+        if( (now_ms % 1000) < 600 ) {
+          mirrorModeImg.DrawFilledCircle(Point2f(17.f, 16.f), NamedColors::RED, 4);
+        }
+      }
+
       // Just display the mirror mode image as is, from the processing result
       const bool kInterruptRunning = false;
       animComponent.DisplayFaceImage(mirrorModeImg,

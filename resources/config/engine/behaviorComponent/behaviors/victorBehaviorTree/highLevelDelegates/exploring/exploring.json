@@ -45,7 +45,7 @@
       "behaviorClass": "AnimSequence",
       "behaviorName": "WallyHappyWiggle",
       "animNames": [
-        "anim_wally_happy_wiggle_01"
+        "anim_wally_happy_wiggle_01|anim_wally_happy_wiggle_02"
       ],
       "wantsToBeActivatedCondition": {
         "conditionType": "Emotion",
@@ -57,7 +57,7 @@
       "behaviorClass": "AnimSequence",
       "behaviorName": "WallyLonely",
       "animNames": [
-        "anim_wally_lonely_01"
+        "anim_wally_lonely_01|anim_wally_lonely_02"
       ],
       "wantsToBeActivatedCondition": {
         "conditionType": "Compound",
@@ -78,7 +78,7 @@
       "behaviorClass": "AnimSequence",
       "behaviorName": "WallyProud",
       "animNames": [
-        "anim_wally_proud_01"
+        "anim_wally_proud_01|anim_wally_proud_02"
       ],
       "wantsToBeActivatedCondition": {
         "conditionType": "Emotion",
@@ -155,6 +155,12 @@
           "cooldown_s": 2400.0
         },
         {
+          // the occasional big sneeze: his eyes burst into pixels and drift back together
+          "behavior": "WallySneezeBig",
+          "weight": 0.5,
+          "cooldown_s": 3600.0
+        },
+        {
           "behavior": "WallyTailChase",
           "weight": 1.0,
           "cooldown_s": 2700.0
@@ -192,35 +198,36 @@
           "behaviorClass": "AnimSequence",
           "behaviorName": "WallyTreasureHunt",
           "animNames": [
-            "anim_wally_treasure_01"
+            "anim_wally_treasure_01",
+            "anim_wally_fx_treasure_count_01"
           ]
         },
         {
           "behaviorClass": "AnimSequence",
           "behaviorName": "WallyCuriousPeek",
           "animNames": [
-            "anim_wally_peek_01"
+            "anim_wally_peek_01|anim_wally_peek_02"
           ]
         },
         {
           "behaviorClass": "AnimSequence",
           "behaviorName": "WallySniff",
           "animNames": [
-            "anim_wally_sniff_01"
+            "anim_wally_sniff_01|anim_wally_sniff_02"
           ]
         },
         {
           "behaviorClass": "AnimSequence",
           "behaviorName": "WallyStartled",
           "animNames": [
-            "anim_wally_startled_01"
+            "anim_wally_startled_01|anim_wally_startled_02"
           ]
         },
         {
           "behaviorClass": "AnimSequence",
           "behaviorName": "WallyDaydream",
           "animNames": [
-            "anim_wally_daydream_01"
+            "anim_wally_daydream_01|anim_wally_daydream_02"
           ]
         },
         {
@@ -234,7 +241,7 @@
           "behaviorClass": "AnimSequence",
           "behaviorName": "WallyGrumpy",
           "animNames": [
-            "anim_wally_grumpy_01"
+            "anim_wally_grumpy_01|anim_wally_grumpy_02"
           ],
           "wantsToBeActivatedCondition": {
             "conditionType": "SimpleMood",
@@ -317,7 +324,14 @@
           "behaviorClass": "AnimSequence",
           "behaviorName": "WallySneeze",
           "animNames": [
-            "anim_wally_sneeze_01"
+            "anim_wally_sneeze_01|anim_wally_sneeze_02"
+          ]
+        },
+        {
+          "behaviorClass": "AnimSequence",
+          "behaviorName": "WallySneezeBig",
+          "animNames": [
+            "anim_wally_fx_sneeze_big_01"
           ]
         },
         {

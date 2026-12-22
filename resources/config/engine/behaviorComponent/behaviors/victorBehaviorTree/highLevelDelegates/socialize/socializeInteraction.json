@@ -68,7 +68,7 @@
       "behaviorClass": "AnimSequenceWithFace",
       "behaviorName": "WallyShy",
       "animNames": [
-        "anim_wally_shy_01"
+        "anim_wally_shy_01|anim_wally_shy_02"
       ],
       "requireFaceForActivation": true
     },

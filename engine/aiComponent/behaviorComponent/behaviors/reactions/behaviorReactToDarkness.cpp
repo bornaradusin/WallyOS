@@ -287,6 +287,17 @@ void BehaviorReactToDarkness::TransitionToResponding()
   GetBEI().GetBehaviorTimerManager().GetTimer( BehaviorTimerTypes::ReactToIllumination ).Reset();
 
   // Trigger animation reaction
+  // WallyOS: at night, now and then (at most every 2 h) he looks up at a few stars instead, gets dreamy and dozes
+  static float s_lastStargaze_s = -100000.f;
+  const bool night = GetBEI().GetSleepTracker().IsNightTime();
+  if( night && (currTime - s_lastStargaze_s) > 7200.f && GetRNG().RandDbl() < 0.5 ) {
+    s_lastStargaze_s = currTime;
+    LOG_WARNING("BehaviorReactToDarkness.Stargaze", "dark at night: stargazing");
+    DelegateIfInControl(new PlayAnimationAction("anim_wally_fx_stargaze_01", 1, true,
+                                                (u8)AnimTrackFlag::BODY_TRACK | (u8)AnimTrackFlag::LIFT_TRACK),
+                        &BehaviorReactToDarkness::TransitionToGoingHome);
+    return;
+  }
   auto animAction = new TriggerAnimationAction(AnimationTrigger::ReactToDarkness);
   DelegateIfInControl(animAction, &BehaviorReactToDarkness::TransitionToGoingHome);
 }

@@ -18,7 +18,8 @@
     "WallySetSpeechVolume",
     "WallySetFps60",
     "WallySetScreen",
-    "WallyLaserGame"
+    "WallyLaserGame",
+    "WallySelfDestruct"
   ],
   "anonymousBehaviors": [
     {
@@ -560,6 +561,20 @@
           "startedByVoice": true
         }
       ]
+    },
+    {
+      // "initiate self-destruct": a joke. Warning, 10 s countdown, "It's been real", the screen switches off like an
+      // old TV, boom... and then he peeks out and giggles. No driving: he stays where he is (charger is fine).
+      "behaviorClass": "WallySayToFace",
+      "behaviorName": "WallySelfDestruct",
+      "respondToUserIntents": [{"type": "wally_self_destruct"}],
+      "requireFace": false,
+      "preAnimName": "anim_wally_fx_selfdestruct_01",
+      "speakAnimName": "anim_wally_fx_selfdestruct_say_01",
+      "text": "It's been real.",
+      "animName": "anim_wally_fx_selfdestruct_boom_01",
+      "thenText": "Just kidding!",
+      "thenSpeakAnimName": "anim_wally_fx_selfdestruct_kidding_01"
     }
   ]
 }

@@ -221,6 +221,7 @@ union dupes_allowed UserIntent
   UserIntent_OnOff            wally_fps60,
   UserIntent_Level            wally_brightness,
   UserIntent_Void             wally_laser,
+  UserIntent_Void             wally_self_destruct,
 
   // used for validation to know when the above "normal intents" end
   UserIntent_Void               test_SEPARATOR,

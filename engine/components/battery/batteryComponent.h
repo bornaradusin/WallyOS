@@ -129,6 +129,9 @@ public:
   // Returns 0.f if not on charger.
   float GetOnChargerDurationSec() const;
 
+  // WallyOS: filtered battery voltage at the moment he last got onto the charger contacts (0 if never)
+  float GetBatteryVoltsAtLastDock() const { return _battVoltsAtLastDock; }
+
   // Get time that the battery has been disconnected from the charger circuit.
   // Returns 0.f if battery is connected to charger circuit or if not on charger.
   // NOTE: If battery is disconnected and IsCharging() == true, it means the battery
@@ -177,6 +180,7 @@ private:
   
   float _lastBatteryLevelChange_sec = 0;
   float _lastOnChargerContactsChange_sec = 0;
+  float _battVoltsAtLastDock = 0.f;
   float _lastDisconnectedChange_sec = 0;
   
   bool _resetVoltageFilterWhenBatteryConnected = false;

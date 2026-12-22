@@ -119,6 +119,7 @@ private:
     float lastObsY_mm = 0.0f;
     int   pounces = 0;
     int   pouncesSameSpot = 0;
+    bool  wasLost = false;            // got out while looking around for the dot
     float lastPounceWorldX = 0.0f;
     float lastPounceWorldY = 0.0f;
     int   backOffs = 0;

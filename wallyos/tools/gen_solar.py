@@ -14,6 +14,9 @@ WK=[
  (0,    L(), Rr(), [0,0,0,1,1], 0, 32),
  (600,  L(), Rr(), [0,0,-12,1,1], 30, 32),                                  # looks up at the sky
  (950,  L(sx=1.22,**HAPPY), Rr(sx=1.23,**HAPPY), [0,0,-12,1.05,1.05], 30, 32),# warm squint
+ (SHOW+900, L(sx=1.22,**HAPPY), Rr(sx=1.23,**HAPPY), [0,0,-12,1.05,1.05], 32, 32),   # head drifts with the meter
+ (SHOW+1800, L(sx=1.22,**HAPPY), Rr(sx=1.23,**HAPPY), [0,0,-12,1.05,1.05], 29, 32),
+ (SHOW+2700, L(sx=1.22,**HAPPY), Rr(sx=1.23,**HAPPY), [0,0,-12,1.05,1.05], 33, 32),
  (SHOW+FRAMES*33, L(sx=1.22,**HAPPY), Rr(sx=1.23,**HAPPY), [0,0,-12,1.05,1.05], 30, 32),
  (5200, L(sx=1.26,sy=1.02,lLid=.32,lBend=.38), Rr(sx=1.27,sy=1.02,lLid=.32,lBend=.38), [0,0,-8,1.08,1.08], 26, 32),
  (5800, L(uLid=.16,uBend=.1,lLid=.22,lBend=.28), Rr(uLid=.16,uBend=.1,lLid=.22,lBend=.28), [0,0,-2,1,1], 6, 32),
@@ -25,7 +28,7 @@ CUES=[(600,["Scrn_Curious","Curious"]),
       (SHOW+FRAMES*33,["Success","Positive","Reaction_Level01"]),
       (5300,["Chirp","Positive","Reaction_Level01"])]
 
-kf=face_keyframes(WK,DUR)+head_lift(WK)
+kf=face_keyframes(WK,DUR,no_blink=[(SHOW,SHOW+FRAMES*33)])+head_lift(WK)
 kf.append(sprite(SHOW,SPRITE))
 # backpack fills like the meter on screen, then settles to a dim ember
 for i,(t,rgb) in enumerate([(SHOW,[0.25,0.1,0.0]),(SHOW+900,[0.6,0.3,0.0]),(SHOW+1800,[1.0,0.55,0.0]),(SHOW+2700,[1.0,0.8,0.1])]):

@@ -9,6 +9,7 @@
 #include "clad/externalInterface/messageEngineToGame.h"
 #include "coretech/common/engine/utils/timer.h"
 #include "engine/actions/animActions.h"
+#include "engine/actions/compoundActions.h"
 #include "engine/actions/basicActions.h"
 #include "engine/actions/trackGroundPointAction.h"
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/behaviorExternalInterface.h"
@@ -70,8 +71,9 @@ BehaviorWallyChaseLaser::BehaviorWallyChaseLaser(const Json::Value& config)
   // Viccyware / Anki playful set; every name is checked against the built assets
   _iConfig.animLookDown  = {"anim_vc_laser_lookdown_01"};
   _iConfig.animSpotted   = {"anim_keepaway_getin_focus_01"};
-  _iConfig.animPounce    = {"anim_pounce_01", "anim_pounce_long_01", "anim_keepaway_pounce_mousetrap_04",
-                            "anim_keepaway_pounce_quick_01"};
+  // keepaway pounces: same (Vector-size) eyes as the keepaway focus clip before them, so no eye-size jump
+  _iConfig.animPounce    = {"anim_keepaway_pounce_mousetrap_04", "anim_keepaway_pounce_quick_01",
+                            "anim_keepaway_pounce_03", "anim_keepaway_pounce_04", "anim_keepaway_pounce_slow_05"};
   _iConfig.animCelebrate = {"anim_pounce_success_01", "anim_pounce_success_02", "anim_referencing_giggle_01",
                             "anim_eyecontact_giggle_01", "anim_wally_happy_wiggle_01"};
   _iConfig.animLostLook  = {"anim_pounce_lookloop_01", "anim_pounce_lookloop_02", "anim_pounce_lookloop_03"};
@@ -435,6 +437,7 @@ void BehaviorWallyChaseLaser::TransitionToGetOut(bool goodGame)
   } else {
     _cooldownUntil_s = Now() + _iConfig.cooldownAfterGame_s;
   }
+  _dVars.wasLost = (_dVars.state == State::Lost);
   SetState(State::GetOut, goodGame ? "GetOut (good game)" : "GetOut (gave up)");
   CancelDelegates(false);
   const auto& anims = goodGame ? _iConfig.animSatisfied : _iConfig.animGiveUp;
@@ -443,6 +446,14 @@ void BehaviorWallyChaseLaser::TransitionToGetOut(bool goodGame)
     return;
   }
   auto* action = new PlayAnimationAction(anims[GetRNG().RandInt((int)anims.size())]);
+  // coming from looking around for the dot (eyes looking down): look back up first, then the get-out
+  if( _dVars.state == State::GetOut && _dVars.wasLost && !_iConfig.animBackOff.empty() ) {
+    auto* seq = new CompoundActionSequential();
+    seq->AddAction(new PlayAnimationAction(_iConfig.animBackOff[GetRNG().RandInt((int)_iConfig.animBackOff.size())]));
+    seq->AddAction(action);
+    DelegateIfInControl(seq, [this]() { CancelSelf(); });
+    return;
+  }
   DelegateIfInControl(action, [this]() { CancelSelf(); });
 }
 

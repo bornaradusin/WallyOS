@@ -34,7 +34,8 @@
           "maxBeats"    : 6,
           "multipleOf"  : 1,
           "anims" : [
-            "anim_dancebeat_headnod_down_01"
+            "anim_dancebeat_headnod_down_01",
+            "anim_wally_fx_jam_02"
           ]
         },
         {
@@ -43,7 +44,8 @@
           "multipleOf"  : 1,
           "anims" : [
             "anim_dancebeat_headnod_01",
-            "anim_dancebeat_headlift_01"
+            "anim_dancebeat_headlift_01",
+            "anim_wally_fx_jam_03"
           ]
         },
         {
@@ -51,7 +53,8 @@
           "maxBeats"    : 4,
           "multipleOf"  : 1,
           "anims" : [
-            "anim_dancebeat_pivot_left_01"
+            "anim_dancebeat_pivot_left_01",
+            "anim_wally_fx_jam_04"
           ]
         },
         {
@@ -59,7 +62,8 @@
           "maxBeats"    : 4,
           "multipleOf"  : 1,
           "anims" : [
-            "anim_dancebeat_scoot_left_01"
+            "anim_dancebeat_scoot_left_01",
+            "anim_wally_fx_jam_01"
           ]
         },
         {
@@ -67,7 +71,8 @@
           "maxBeats"    : 4,
           "multipleOf"  : 1,
           "anims" : [
-            "anim_dancebeat_scoot_right_01"
+            "anim_dancebeat_scoot_right_01",
+            "anim_wally_fx_jam_02"
           ]
         },
         {
@@ -75,7 +80,8 @@
           "maxBeats"    : 4,
           "multipleOf"  : 1,
           "anims" : [
-            "anim_dancebeat_pivot_right_01"
+            "anim_dancebeat_pivot_right_01",
+            "anim_wally_fx_jam_03"
           ]
         }
       ]
@@ -105,7 +111,8 @@
           "maxBeats"    : 4,
           "multipleOf"  : 1,
           "anims" : [
-            "anim_dancebeat_headnod_down_01"
+            "anim_dancebeat_headnod_down_01",
+            "anim_wally_fx_jam_04"
           ]
         },
         {
@@ -114,7 +121,8 @@
           "multipleOf"  : 1,
           "anims" : [
             "anim_dancebeat_headnod_01",
-            "anim_dancebeat_headlift_01"
+            "anim_dancebeat_headlift_01",
+            "anim_wally_fx_jam_01"
           ]
         },
         {
@@ -122,7 +130,8 @@
           "maxBeats"    : 4,
           "multipleOf"  : 1,
           "anims" : [
-            "anim_dancebeat_pivot_right_01"
+            "anim_dancebeat_pivot_right_01",
+            "anim_wally_fx_jam_02"
           ]
         },
         {
@@ -130,7 +139,8 @@
           "maxBeats"    : 4,
           "multipleOf"  : 1,
           "anims" : [
-            "anim_dancebeat_scoot_right_01"
+            "anim_dancebeat_scoot_right_01",
+            "anim_wally_fx_jam_03"
           ]
         },
         {
@@ -138,7 +148,8 @@
           "maxBeats"    : 4,
           "multipleOf"  : 1,
           "anims" : [
-            "anim_dancebeat_scoot_left_01"
+            "anim_dancebeat_scoot_left_01",
+            "anim_wally_fx_jam_04"
           ]
         },
         {
@@ -146,7 +157,8 @@
           "maxBeats"    : 4,
           "multipleOf"  : 1,
           "anims" : [
-            "anim_dancebeat_pivot_left_01"
+            "anim_dancebeat_pivot_left_01",
+            "anim_wally_fx_jam_01"
           ]
         }
       ]

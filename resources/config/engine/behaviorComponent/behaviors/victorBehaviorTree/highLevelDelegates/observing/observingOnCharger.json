@@ -24,8 +24,9 @@
       "cooldown_s": 2700.0
     },
     {
+      // cooldown lives in WallyChargeMeter (a new docking always gets its meter)
       "behavior": "WallyProud",
-      "cooldown_s": 2700.0
+      "cooldown_s": 0.0
     },
     {
       "behavior": "WallyLonely",
@@ -51,12 +52,11 @@
       "behaviorClass": "AnimSequence",
       "behaviorName": "WallyHappyWiggle",
       "animNames": [
-        "anim_wally_happy_wiggle_01"
+        "anim_wally_happy_wiggle_01|anim_wally_happy_wiggle_02"
       ],
       "tracksToLock": [
-        "BODY_TRACK",
-        "LIFT_TRACK"
-      ],
+            "BODY_TRACK"
+          ],
       "wantsToBeActivatedCondition": {
         "conditionType": "Compound",
         "and": [
@@ -86,12 +86,11 @@
       "behaviorClass": "AnimSequence",
       "behaviorName": "WallyLonely",
       "animNames": [
-        "anim_wally_lonely_01"
+        "anim_wally_lonely_01|anim_wally_lonely_02"
       ],
       "tracksToLock": [
-        "BODY_TRACK",
-        "LIFT_TRACK"
-      ],
+            "BODY_TRACK"
+          ],
       "wantsToBeActivatedCondition": {
         "conditionType": "Compound",
         "and": [
@@ -127,36 +126,25 @@
       }
     },
     {
-      "behaviorClass": "AnimSequence",
+      // WallyOS: right after docking a battery meter fills to his real level while he watches it proudly (~10 s,
+      // then it fades); later on, his usual proud moment when he feels confident. One or the other, never both.
+      "behaviorClass": "WallyChargeMeter",
       "behaviorName": "WallyProud",
-      "animNames": [
-        "anim_wally_proud_01"
-      ],
-      "tracksToLock": [
-        "BODY_TRACK",
-        "LIFT_TRACK"
-      ],
+      "proudAnimName": "anim_wally_proud_01|anim_wally_proud_02",
+      "freshDock_s": 180.0,
+      "cooldown_s": 2700.0,
+      "minConfident": 0.4,
       "wantsToBeActivatedCondition": {
         "conditionType": "Compound",
         "and": [
           {
-            "conditionType": "Compound",
-            "and": [
-              {
-                "conditionType": "OnCharger"
-              },
-              {
-                "conditionType": "Compound",
-                "not": {
-                  "conditionType": "IsNightTime"
-                }
-              }
-            ]
+            "conditionType": "OnCharger"
           },
           {
-            "conditionType": "Emotion",
-            "emotion": "Confident",
-            "min": 0.4
+            "conditionType": "Compound",
+            "not": {
+              "conditionType": "IsNightTime"
+            }
           }
         ]
       }
@@ -195,6 +183,12 @@
           "cooldown_s": 2400.0
         },
         {
+          // the occasional big sneeze: his eyes burst into pixels and drift back together
+          "behavior": "WallySneezeBig",
+          "weight": 0.5,
+          "cooldown_s": 3600.0
+        },
+        {
           "behavior": "WallyDaydream",
           "weight": 1.0,
           "cooldown_s": 2700.0
@@ -205,44 +199,50 @@
           "behaviorClass": "AnimSequence",
           "behaviorName": "WallyHiccups",
           "animNames": [
-            "anim_wally_hiccups_01"
+            "anim_wally_hiccups_01|anim_wally_hiccups_02"
           ],
           "tracksToLock": [
-            "BODY_TRACK",
-            "LIFT_TRACK"
+            "BODY_TRACK"
           ]
         },
         {
           "behaviorClass": "AnimSequence",
           "behaviorName": "WallyStretchYawn",
           "animNames": [
-            "anim_wally_yawn_01"
+            "anim_wally_yawn_01|anim_wally_yawn_02"
           ],
           "tracksToLock": [
-            "BODY_TRACK",
-            "LIFT_TRACK"
+            "BODY_TRACK"
           ]
         },
         {
           "behaviorClass": "AnimSequence",
           "behaviorName": "WallySneeze",
           "animNames": [
-            "anim_wally_sneeze_01"
+            "anim_wally_sneeze_01|anim_wally_sneeze_02"
           ],
           "tracksToLock": [
-            "BODY_TRACK",
-            "LIFT_TRACK"
+            "BODY_TRACK"
+          ]
+        },
+        {
+          "behaviorClass": "AnimSequence",
+          "behaviorName": "WallySneezeBig",
+          "animNames": [
+            "anim_wally_fx_sneeze_big_01"
+          ],
+          "tracksToLock": [
+            "BODY_TRACK"
           ]
         },
         {
           "behaviorClass": "AnimSequence",
           "behaviorName": "WallyDaydream",
           "animNames": [
-            "anim_wally_daydream_01"
+            "anim_wally_daydream_01|anim_wally_daydream_02"
           ],
           "tracksToLock": [
-            "BODY_TRACK",
-            "LIFT_TRACK"
+            "BODY_TRACK"
           ]
         }
       ]

@@ -189,7 +189,16 @@ IActionRunner* BehaviorAnimSequence::GetAnimationAction()
     sequenceAction->AddAction(playAnim);
   }
 
-  for (const auto& name : _iConfig.animationNames) {
+  for (const auto& entry : _iConfig.animationNames) {
+    // WallyOS: "anim_a|anim_b" plays one of the alternatives, picked at random each time (variety)
+    std::string name = entry;
+    if (entry.find('|') != std::string::npos) {
+      std::vector<std::string> alts;
+      size_t start = 0, bar;
+      while ((bar = entry.find('|', start)) != std::string::npos) { alts.push_back(entry.substr(start, bar - start)); start = bar + 1; }
+      alts.push_back(entry.substr(start));
+      name = alts[ GetRNG().RandInt( (int)alts.size() ) ];
+    }
     PlayAnimationAction* playAnim = new PlayAnimationAction(name,
                                                 numLoops,
                                                 interruptRunning,

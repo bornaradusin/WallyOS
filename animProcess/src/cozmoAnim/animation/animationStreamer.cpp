@@ -17,6 +17,7 @@
 #include "coretech/common/engine/utils/timer.h"
 #include "coretech/common/engine/utils/data/dataPlatform.h"
 #include "cozmoAnim/animation/animationStreamer.h"
+#include "cozmoAnim/animation/wallyFaceFx.h"
 #include "coretech/vision/shared/compositeImage/compositeImage.h"
 
 #include "cannedAnimLib/cannedAnims/animationInterpolator.h"
@@ -1689,6 +1690,13 @@ namespace Anim {
       {
         const AnimTimeStamp_t currTime_ms = BaseStationTimer::getInstance()->GetCurrentTimeStamp();
         _nextProceduralFaceAllowedTime_ms = currTime_ms + kMinTimeBetweenLastNonProcFaceAndNextProcFace_ms;
+      }
+
+      // WallyOS: screen effects of Wally's effect clips, drawn on the face picture he is about to show
+      if(stateToSend.haveFaceToSend)
+      {
+        const f32 scanlineOpacity = haveEyesToRender ? layeredKeyFrames.faceKeyFrame.GetFace().GetScanlineOpacity() : 1.f;
+        WallyFaceFx::Apply(anim->GetName(), timeSinceAnimStart_ms, scanlineOpacity, stateToSend.faceImg);
       }
     }
 

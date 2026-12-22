@@ -37,6 +37,7 @@
 #include "engine/moodSystem/moodManager.h"
 #include "engine/sayNameProbabilityTable.h"
 #include "osState/osState.h"
+#include "osState/wallTime.h"
 #include "util/cladHelpers/cladFromJSONHelpers.h"
 #include "util/console/consoleInterface.h"
 #include "util/logging/DAS.h"
@@ -44,11 +45,40 @@
 #include "webServerProcess/src/webService.h"
 #include "webServerProcess/src/webVizSender.h"
 
+#include <cstdio>
+
 
 namespace Anki {
 namespace Vector {
 
 namespace {
+
+// WallyOS: the first wake-up of the morning (5:00-11:59, once a day) powers his screen on like an old gadget,
+// with a start-up chirp and a big stretch. The date of the last one is kept so a reboot doesn't repeat it.
+const char* kMorningBootFile = "/data/data/com.anki.victor/persistent/wally/morning_boot";
+bool IsFirstMorningWake()
+{
+  struct tm t;
+  if( !WallTime::getInstance()->GetApproximateLocalTime(t) || t.tm_hour < 5 || t.tm_hour >= 12 ) {
+    return false;
+  }
+  char today[16];
+  snprintf(today, sizeof(today), "%04d-%02d-%02d", t.tm_year + 1900, t.tm_mon + 1, t.tm_mday);
+  char last[16] = {0};
+  if( FILE* f = fopen(kMorningBootFile, "r") ) {
+    if( fscanf(f, "%15s", last) != 1 ) { last[0] = 0; }
+    fclose(f);
+  }
+  if( std::string(last) == today ) {
+    return false;
+  }
+  if( FILE* f = fopen(kMorningBootFile, "w") ) {
+    fprintf(f, "%s\n", today);
+    fclose(f);
+  }
+  return true;
+}
+
   const char* kBehaviorIDConfigKey = "delegateID";
   const char* kWakeReasonConditionsKey = "wakeReasonConditions";
   const char* kAlwaysWakeReasonsKey = "alwaysWakeReasons";
@@ -878,7 +908,13 @@ void BehaviorSleepCycle::WakeUp(const WakeReason& reason, bool playWakeUp)
   if( !wasPlayingReaction &&
       playWakeUp &&
       _iConfig.wakeUpBehavior->WantsToBeActivated() ) {
-    DelegateNow( _iConfig.wakeUpBehavior.get(), awakeCallback);
+    if( IsFirstMorningWake() ) {
+      LOG_WARNING("BehaviorSleepCycle.MorningBootUp", "first wake-up this morning");
+      DelegateNow(new PlayAnimationAction("anim_wally_fx_morning_01", 1, true, (u8)AnimTrackFlag::BODY_TRACK),
+                  awakeCallback);
+    } else {
+      DelegateNow( _iConfig.wakeUpBehavior.get(), awakeCallback);
+    }
   }
   else {
     awakeCallback();

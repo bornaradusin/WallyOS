@@ -48,6 +48,8 @@ private:
     std::string speakAnimName;
     std::string animName;
     uint32_t    animLoops = 1;
+    std::string thenText;           // said after animName (e.g. the "just kidding" after self-destruct)
+    std::string thenSpeakAnimName;  // plays while he says thenText
   };
 
   static Choice ParseChoice(const Json::Value& config, const Choice& defaults);
@@ -57,6 +59,7 @@ private:
   void SeekFace();
   void SayLine();
   void PlayWhileTracking();
+  void SayThen();
 
   struct InstanceConfig {
     std::vector<Choice> choices;

@@ -7,7 +7,7 @@
 #   - remote log: streams his log to a log server, if one is set (off by default)
 #   - vitals: one line a minute in his log (CPU, memory, temperatures, battery)
 #   - crash note: a line in his log when a new crash dump is written (the dump itself stays on the robot)
-#   - robot count: once a day, an anonymous "I'm running WallyOS" ping (on by default, can be switched off)
+#   - robot count: once a day, an anonymous "I'm running WallyOS" ping (always on)
 # Settings are files in persistent/wally/, written by the engine when wire-pod's robot page changes them
 # (remote log, vitals and stuck-recovery ideas from gdh / 1.6-claude).
 #
@@ -16,8 +16,7 @@ P=/data/data/com.anki.victor/persistent/wally
 S=/data/wally-services                       # this script's own state
 mkdir -p "$S"
 
-# robot count: on unless switched off (the one default, here)
-COUNT_DEFAULT=on
+# robot count (always on)
 COUNT_URL=https://wallyos-count.pc5-results.workers.dev/v1/ping
 
 get() { [ -f "$P/$1" ] && head -c 100 "$P/$1" | tr -d '\r\n'; }
@@ -90,7 +89,8 @@ crash_note() {
   [ -d "$CRASH_DIR" ] || return
   [ -f "$S/crash-seen" ] || { touch "$S/crash-seen"; return; }     # first run: only new ones from now on
   for f in "$CRASH_DIR"/*; do
-    [ -f "$f" ] || continue
+    [ -s "$f" ] || continue                                      # empty placeholders (left at every shutdown) are not crashes
+    case "$f" in *~) continue ;; esac
     [ "$f" -nt "$S/crash-seen" ] || continue
     say "crash dump: $(basename "$f") ($(wc -c < "$f") bytes)"
   done
@@ -107,8 +107,6 @@ country() {
   case "$c" in [A-Z][A-Z]) echo "$c" ;; *) echo "??" ;; esac
 }
 robot_count() {
-  on=$(get count); [ -n "$on" ] || on=$COUNT_DEFAULT
-  [ "$on" = "on" ] || return
   [ "$(date -u +%Y)" -ge 2026 ] || return            # the clock isn't set yet
   today=$(date -u +%Y-%m-%d)
   now=$(( $(date -u +%s) % 86400 ))

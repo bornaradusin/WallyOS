@@ -18,7 +18,7 @@ Requires an **unlocked (dev) Vector running WireOS** (to install from) and a voi
 
 ## Robot count
 
-Once a day a WallyOS robot sends its WallyOS version, its country (from its time zone) and an anonymous code that changes every day, so we can [count the robots](https://bornaradusin.github.io/WallyOS/count/). No name, serial number or IP address is stored. Switch it off on the robot's wire-pod page under **WallyOS extras**.
+Once a day a WallyOS robot sends its WallyOS version, its country (from its time zone) and an anonymous code that changes every day, so we can [count the robots](https://bornaradusin.github.io/WallyOS/count/). No name, serial number or IP address is stored.
 
 ## Credits & license
 

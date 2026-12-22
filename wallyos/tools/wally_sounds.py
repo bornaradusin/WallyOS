@@ -374,6 +374,32 @@ for _i, _m in enumerate((79, 83, 86, 89, 91)):
                                                                               harm=(1, .3, .1), vib=(9, .01), crush=2))
 
 
+# --- come to my hand / pick me up / let me see (WallyOS 1.3.2) ---
+SOUNDS.update({
+    # excited "coming!": a quick bright two-step "doo-dee!"
+    "Play__Wally_Sfx__Coming": lambda: voice([(.07, 620, 700, .3, .65), (.06, 700, 660, .65, .35)] + gap(.04) +
+                                             [(.05, 820, 1000, .3, .7), (.16, 1000, 1450, .7, 0)],
+                                             harm=(1, .3, .12), vib=(12, .02), crush=2, seed=111),
+    # contented purr while nuzzling: a low warbly hum that swells and fades
+    "Play__Wally_Sfx__Purr": lambda: voice([(.15, 300, 330, 0, .45), (.9, 330, 345, .45, .4), (.35, 345, 300, .4, 0)],
+                                           harm=(1, .45, .2, .1), vib=(24, .05), breath=.05, crush=3, seed=112),
+    # pleading "uh-uh, uh-uh?": two little rising whines and a hopeful higher one
+    "Play__Wally_Sfx__Plead": lambda: join(voice([(.16, 520, 700, .15, .6), (.06, 700, 680, .6, 0)], harm=(1, .35, .15), crush=2, seed=113),
+                                           voice([(.16, 560, 760, .15, .6), (.06, 760, 740, .6, 0)], harm=(1, .35, .15), crush=2, seed=114),
+                                           voice([(.3, 600, 1050, .2, .6), (.08, 1050, 1000, .6, 0)], harm=(1, .35, .15), vib=(8, .03), crush=2, seed=115),
+                                           gap=.08),
+    # happy snuggly coo when he is picked up
+    "Play__Wally_Sfx__Coo_Snuggle": lambda: voice([(.12, 700, 900, .1, .55), (.3, 900, 650, .55, .4), (.25, 650, 820, .4, 0)],
+                                                  harm=(1, .2, .05), vib=(6, .02), breath=.06, seed=116),
+    # disappointed "awww"
+    "Play__Wally_Sfx__Aww": lambda: voice([(.1, 640, 700, .1, .55), (.6, 700, 380, .55, 0)], harm=(1, .4, .2, .1),
+                                          vib=(5, .03), crush=2, seed=117),
+    # curious "ooh?" before a photo: let me see!
+    "Play__Wally_Sfx__Ooh_See": lambda: voice([(.08, 420, 450, .1, .5), (.32, 450, 820, .5, .3), (.06, 820, 800, .3, 0)],
+                                              harm=(1, .3, .1), vib=(7, .02), crush=3, seed=118),
+})
+
+
 def pcm16(samples, peak=0.7):
     m = max(1e-9, max(abs(s) for s in samples))
     return b"".join(struct.pack("<h", int(32767 * peak * s / m)) for s in samples)

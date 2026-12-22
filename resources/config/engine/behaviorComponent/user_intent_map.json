@@ -451,6 +451,19 @@
       "cloud_intent": "intent_wally_selfdestruct",
       "app_intent": "intent_wally_selfdestruct",
       "user_intent": "wally_self_destruct"
+    },
+    {
+      "cloud_intent": "intent_wally_come_to_hand",
+      "app_intent": "intent_wally_come_to_hand",
+      "user_intent": "wally_come_to_hand"
+    },
+    {
+      "user_intent": "wally_look_at_person",
+      "cloud_intent": "intent_wally_look_at_person",
+      "app_intent": "intent_wally_look_at_person",
+      "app_substitutions": {
+        "param": "level"
+      }
     }
   ],
 

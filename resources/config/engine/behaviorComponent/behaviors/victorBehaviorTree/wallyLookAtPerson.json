@@ -1,0 +1,6 @@
+{
+  // WallyOS: turn to the person before a photo ("what am I holding?" / "what do you see?").
+  // Run by the SDK behaviours when wire-pod sends app intent intent_wally_look_at_person.
+  "behaviorID": "WallyLookAtPerson",
+  "behaviorClass": "WallyLookAtPerson"
+}

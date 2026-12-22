@@ -26,6 +26,9 @@
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyScreen.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyChargerGrace.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyChaseLaser.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyComeToHand.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyLookAtPerson.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyPickedUp.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyBigFright.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyUpsideDown.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyChargeMeter.h"
@@ -319,6 +322,21 @@ ICozmoBehaviorPtr BehaviorFactory::CreateBehavior(const Json::Value& config)
     case BehaviorClass::WallyChargeMeter:
     {
       newBehavior = ICozmoBehaviorPtr(new BehaviorWallyChargeMeter(config));
+      break;
+    }
+    case BehaviorClass::WallyComeToHand:
+    {
+      newBehavior = ICozmoBehaviorPtr(new BehaviorWallyComeToHand(config));
+      break;
+    }
+    case BehaviorClass::WallyLookAtPerson:
+    {
+      newBehavior = ICozmoBehaviorPtr(new BehaviorWallyLookAtPerson(config));
+      break;
+    }
+    case BehaviorClass::WallyPickedUp:
+    {
+      newBehavior = ICozmoBehaviorPtr(new BehaviorWallyPickedUp(config));
       break;
     }
     

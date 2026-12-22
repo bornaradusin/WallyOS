@@ -46,6 +46,12 @@
       "behavior": "WallyHideAndSeek",
       "cooldown_s": 2400.0,
       "weight": 0.2
+    },
+    {
+      // "pick me up!" (only with someone he knows close by; own 30-60 min cooldown inside)
+      "behavior": "WallyAskToBePickedUp",
+      "cooldown_s": 1800.0,
+      "weight": 0.3
     }
   ],
   "anonymousBehaviors": [

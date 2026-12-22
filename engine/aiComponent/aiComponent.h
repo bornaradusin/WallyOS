@@ -112,6 +112,9 @@ public:
   ////////////////////////////////////////////////////////////////////////////////
 
   inline bool IsSuddenObstacleDetected() const { return _suddenObstacleDetected; }
+
+  // WallyOS: a behaviour that wants a hand in front of him ("come to my hand") keeps ReactToObstacle away until then
+  void SuppressSuddenObstacle(float until_s) { _suppressObstacleUntil_s = until_s; }
   
 private:
   Robot* _robot = nullptr;
@@ -121,6 +124,7 @@ private:
   ComponentPtr _aiComponents;
   bool   _suddenObstacleDetected;
   int    _suddenObstacleTickCount = 0;
+  float  _suppressObstacleUntil_s = -1.0f;
 
   void CheckForSuddenObstacle(Robot& robot);
 };

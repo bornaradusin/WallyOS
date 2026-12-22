@@ -14,6 +14,7 @@
 #include "coretech/common/engine/utils/timer.h"
 #include "engine/aiComponent/behaviorComponent/behaviorContainer.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/sdkBehaviors/behaviorSDKInterface.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyLookAtPerson.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/basicWorldInteractions/behaviorDriveOffCharger.h"
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/beiRobotInfo.h"
 #include "engine/aiComponent/behaviorComponent/userIntentComponent.h"
@@ -39,6 +40,10 @@ const char* const kFindFacesBehaviorKey = "findFacesBehavior";
 const char* const kLookAroundInPlaceBehaviorKey = "lookAroundInPlaceBehavior";
 const char* const kRollBlockBehaviorKey = "rollBlockBehavior";
 const char* const kEnrollFaceBehaviorKey = "enrollFaceBehavior";
+// WallyOS: optional. wire-pod sends app intent intent_wally_look_at_person ("holding" / "see") before a photo;
+// this behaviour turns him to the person, then a UserIntent event with this id tells wire-pod it is done.
+const char* const kWallyLookAtPersonBehaviorKey = "wallyLookAtPersonBehavior";
+const unsigned int kWallyLookDoneIntentId = 100;
 
 
 /* UserIntents that the SDK can relay to the user
@@ -129,6 +134,7 @@ BehaviorSDKInterface::BehaviorSDKInterface(const Json::Value& config)
   _iConfig.lookAroundInPlaceBehaviorStr = JsonTools::ParseString(config, kLookAroundInPlaceBehaviorKey, debugName);
   _iConfig.rollBlockBehaviorStr = JsonTools::ParseString(config, kRollBlockBehaviorKey, debugName);
   _iConfig.enrollFaceBehaviorStr = JsonTools::ParseString(config, kEnrollFaceBehaviorKey, debugName);
+  _iConfig.wallyLookAtPersonBehaviorStr = config.get(kWallyLookAtPersonBehaviorKey, "").asString();
 
   SubscribeToTags({
     EngineToGameTag::RobotCompletedAction,
@@ -172,6 +178,9 @@ void BehaviorSDKInterface::GetAllDelegates(std::set<IBehavior*>& delegates) cons
   delegates.insert(_iConfig.lookAroundInPlaceBehavior.get());
   delegates.insert(_iConfig.rollBlockBehavior.get());
   delegates.insert(_iConfig.enrollFaceBehavior.get());
+  if( _iConfig.wallyLookAtPersonBehavior != nullptr ) {
+    delegates.insert(_iConfig.wallyLookAtPersonBehavior.get());
+  }
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -201,6 +210,16 @@ void BehaviorSDKInterface::InitBehavior()
   _iConfig.enrollFaceBehavior = BC.FindBehaviorByID(BehaviorTypesWrapper::BehaviorIDFromString(_iConfig.enrollFaceBehaviorStr));
   DEV_ASSERT(_iConfig.enrollFaceBehavior != nullptr,
              "BehaviorSDKInterface.InitBehavior.NullEnrollFaceBehavior");
+
+  if( !_iConfig.wallyLookAtPersonBehaviorStr.empty() ) {
+    _iConfig.wallyLookAtPersonBehavior = BC.FindBehaviorByID(BehaviorTypesWrapper::BehaviorIDFromString(_iConfig.wallyLookAtPersonBehaviorStr));
+    if( _iConfig.wallyLookAtPersonBehavior == nullptr ||
+        _iConfig.wallyLookAtPersonBehavior->GetClass() != BehaviorClass::WallyLookAtPerson ) {
+      PRINT_NAMED_WARNING("BehaviorSDKInterface.InitBehavior.BadWallyLookAtPerson", "%s",
+                          _iConfig.wallyLookAtPersonBehaviorStr.c_str());
+      _iConfig.wallyLookAtPersonBehavior.reset();
+    }
+  }
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -215,6 +234,7 @@ void BehaviorSDKInterface::GetBehaviorJsonKeys(std::set<const char*>& expectedKe
     kLookAroundInPlaceBehaviorKey,
     kRollBlockBehaviorKey,
     kEnrollFaceBehaviorKey,
+    kWallyLookAtPersonBehaviorKey,
   };
   expectedKeys.insert( std::begin(list), std::end(list) );
 }
@@ -344,7 +364,45 @@ void BehaviorSDKInterface::BehaviorUpdate()
     CancelSelf();
   }
 
+  ProcessWallyLookAtPerson();
   ProcessUserIntents();
+}
+
+// WallyOS: "look at the person first" before wire-pod takes a photo
+void BehaviorSDKInterface::ProcessWallyLookAtPerson()
+{
+  UserIntentComponent& uic = GetBehaviorComp<UserIntentComponent>();
+  UserIntent intent;
+  if( !uic.IsUserIntentPending(USER_INTENT(wally_look_at_person), intent) ) {
+    return;
+  }
+  const std::string mode = intent.Get_wally_look_at_person().level;
+  uic.DropUserIntent(USER_INTENT(wally_look_at_person));
+  auto look = std::static_pointer_cast<BehaviorWallyLookAtPerson>(_iConfig.wallyLookAtPersonBehavior);
+  if( look == nullptr || IsControlDelegated() ) {
+    SendWallyLookDone();
+    return;
+  }
+  look->SetMode(mode);
+  if( look->WantsToBeActivated() &&
+      DelegateIfInControl(look.get(), [this]() {
+        SetAllowExternalMovementCommands(true);
+        SendWallyLookDone();
+      }) ) {
+    SetAllowExternalMovementCommands(false);
+    PRINT_NAMED_WARNING("BehaviorSDKInterface.WallyLookAtPerson", "looking for the person first (%s)", mode.c_str());
+    return;
+  }
+  SendWallyLookDone();
+}
+
+void BehaviorSDKInterface::SendWallyLookDone()
+{
+  auto* gi = GetBEI().GetRobotInfo().GetGatewayInterface();
+  if( gi != nullptr ) {
+    auto* msg = new external_interface::UserIntent(kWallyLookDoneIntentId, "{\"wally_look_at_person\": \"done\"}");
+    gi->Broadcast( ExternalMessageRouter::Wrap(msg) );
+  }
 }
 
 template <class ResponseType>

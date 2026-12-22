@@ -180,11 +180,11 @@ def audio(cues):
 # eyes dart, in the clip's mood. Only where the clip has no sound of its own close by.
 def _mood(anim):
     n = anim.lower()
-    for keys, m in ((("lonely", "sad", "low_battery", "seek_miss", "stare_lose", "goodnight"), "Sad"),
+    for keys, m in ((("lonely", "sad", "low_battery", "seek_miss", "stare_lose", "goodnight", "shrug"), "Sad"),
                     (("grumpy", "angry"), "Angry"),
                     (("startled", "scared", "static", "glitch", "fx_upside", "selfdestruct"), "Surprised"),
                     (("peek", "sniff", "sneak", "curious", "mirror", "copycat", "patrol", "stare", "hopeful",
-                      "daydream", "count", "hide_seek", "stargaze"), "Curious")):
+                      "daydream", "count", "hide_seek", "stargaze", "confused", "hand_wait", "letmesee"), "Curious")):
         if any(k in n for k in keys): return m
     return "Happy"
 

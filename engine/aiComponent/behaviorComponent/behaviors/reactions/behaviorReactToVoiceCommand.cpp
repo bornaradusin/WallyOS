@@ -923,6 +923,19 @@ void BehaviorReactToVoiceCommand::TransitionToThinking()
     // Play a reaction behavior if we were told to ...
     // ** only in the case that we've heard a valid intent **
     UpdateUserIntentStatus();
+
+    // WallyOS: remember where the person is (the robot did not move while listening)
+    {
+      const MicDirectionIndex dir = GetReactionDirection();
+      if( dir != kMicDirectionUnknown ) {
+        const Radians rel( DEG_TO_RAD( -30.0f * (float)dir ) );
+        const Radians heading = GetBEI().GetRobotInfo().GetPose().GetRotationAngle<'Z'>() + rel;
+        GetBEI().GetMicComponent().SetLastVoiceHeading( heading.ToFloat(),
+                                                        BaseStationTimer::getInstance()->GetCurrentTimeInSeconds() );
+        PRINT_NAMED_WARNING( "WallyVoiceDirection", "voice from %d o'clock (%.0f deg)", (dir == 0) ? 12 : (int)dir,
+                             rel.getDegrees() );
+      }
+    }
     const bool heardValidIntent = ( _dVars.intentStatus == EIntentStatus::IntentHeard );
     if ( heardValidIntent && _iVars.reactionBehavior )
     {

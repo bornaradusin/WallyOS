@@ -12,6 +12,7 @@
   "findFacesBehavior": "ObservingFindFaces",
   "lookAroundInPlaceBehavior": "ShortLookAroundForFaceAndCube",
   "rollBlockBehavior": "PlayRollBlock",
-  "enrollFaceBehavior": "MeetVictor"
+  "enrollFaceBehavior": "MeetVictor",
+  "wallyLookAtPersonBehavior": "WallyLookAtPerson"
 
 }

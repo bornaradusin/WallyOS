@@ -35,7 +35,7 @@
   },
 
   "behaviors": [
-    "InitialPickupAnimation",
+    "WallyPickedUp", // WallyOS: InitialPickupAnimation, or a happy snuggle after "pick me up!"
     "WhileInAirResponses",
     "WhileInAirResponsesPRDemo"
   ]

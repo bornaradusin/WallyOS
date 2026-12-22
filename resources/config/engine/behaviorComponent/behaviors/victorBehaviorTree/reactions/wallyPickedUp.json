@@ -1,0 +1,6 @@
+{
+  // WallyOS: first reaction when picked up. Happy snuggle if he had just asked "pick me up!",
+  // else the stock InitialPickupAnimation.
+  "behaviorID": "WallyPickedUp",
+  "behaviorClass": "WallyPickedUp"
+}

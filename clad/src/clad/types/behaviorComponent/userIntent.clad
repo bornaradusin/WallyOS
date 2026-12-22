@@ -223,6 +223,8 @@ union dupes_allowed UserIntent
   UserIntent_Level            wally_eye_size,
   UserIntent_Void             wally_laser,
   UserIntent_Void             wally_self_destruct,
+  UserIntent_Void             wally_come_to_hand,
+  UserIntent_Level            wally_look_at_person,
 
   // used for validation to know when the above "normal intents" end
   UserIntent_Void               test_SEPARATOR,

@@ -130,6 +130,13 @@ void AIComponent::OnRobotWakeUp()
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void AIComponent::CheckForSuddenObstacle(Robot& robot)
 {
+  // WallyOS: a hand he is going to on purpose is no obstacle
+  if( BaseStationTimer::getInstance()->GetCurrentTimeInSeconds() < _suppressObstacleUntil_s ) {
+    _suddenObstacleTickCount = 0;
+    _suddenObstacleDetected = false;
+    return;
+  }
+
   // calculate average sensor value over several samples
   f32 avgProxValue_mm       = 0;  // average forward sensor value
   f32 avgRobotSpeed_mmps    = 0;  // average forward wheel speed

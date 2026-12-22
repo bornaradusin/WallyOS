@@ -19,7 +19,9 @@
     "WallySetFps60",
     "WallySetScreen",
     "WallyLaserGame",
-    "WallySelfDestruct"
+    "WallySelfDestruct",
+    "WallyComeToHand",
+    "WallyLookAtPersonVoice"
   ],
   "anonymousBehaviors": [
     {
@@ -575,6 +577,42 @@
       "animName": "anim_wally_fx_selfdestruct_boom_01",
       "thenText": "Just kidding!",
       "thenSpeakAnimName": "anim_wally_fx_selfdestruct_kidding_01"
+    },
+    {
+      // "come to my hand": drive off the charger if needed, turn to the voice, find the face, drive over and stop
+      // gently at the hand (front distance sensor), then nuzzle / hand hold / "pick me up!" / shy, at random
+      "behaviorClass": "DispatcherQueue",
+      "behaviorName": "WallyComeToHand",
+      "respondToUserIntents": [{"type": "wally_come_to_hand"}],
+      "wantsToBeActivatedCondition": {
+        "conditionType": "Compound",
+        "or": [
+          {
+            "conditionType": "OffTreadsState",
+            "targetState": "OnTreads"
+          },
+          {
+            "conditionType": "OnCharger"
+          }
+        ]
+      },
+      "behaviors": [
+        "DriveOffChargerFace",
+        "WallyComeToHandInternal"
+      ],
+      "anonymousBehaviors": [
+        {
+          "behaviorClass": "WallyComeToHand",
+          "behaviorName": "WallyComeToHandInternal"
+        }
+      ]
+    },
+    {
+      // app intent intent_wally_look_at_person outside SDK control (normally wire-pod sends it during a photo
+      // question and the SDK behaviour runs WallyLookAtPerson): turn to the person, never drives
+      "behaviorClass": "WallyLookAtPerson",
+      "behaviorName": "WallyLookAtPersonVoice",
+      "respondToUserIntents": [{"type": "wally_look_at_person"}]
     }
   ]
 }

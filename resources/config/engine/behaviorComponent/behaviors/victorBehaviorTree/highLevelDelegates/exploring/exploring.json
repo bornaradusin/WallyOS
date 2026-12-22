@@ -10,6 +10,11 @@
       "cooldown_s": 0.0
     },
     {
+      // WallyOS: someone he knows close by -> "pick me up!" (own 30-60 min cooldown inside)
+      "behavior": "WallyAskToBePickedUp",
+      "cooldown_s": 0.0
+    },
+    {
       "behavior": "ReactToMotion",
       "cooldown_s": 10.0
     },

@@ -61,6 +61,8 @@ private:
   // behavior is activated and _not_ delegating to another behavior.
   void SetAllowExternalMovementCommands(const bool allow);
   void ProcessUserIntents();
+  void ProcessWallyLookAtPerson();
+  void SendWallyLookDone();
 
   struct InstanceConfig {
     InstanceConfig();
@@ -74,6 +76,8 @@ private:
     std::string lookAroundInPlaceBehaviorStr;
     std::string rollBlockBehaviorStr;
     std::string enrollFaceBehaviorStr;
+    std::string wallyLookAtPersonBehaviorStr;
+    ICozmoBehaviorPtr wallyLookAtPersonBehavior;
     ICozmoBehaviorPtr driveOffChargerBehavior;
     ICozmoBehaviorPtr findAndGoToHomeBehavior;
     ICozmoBehaviorPtr findFacesBehavior;

@@ -4,7 +4,7 @@
 #
 # WallyOS background services, run as root (started once by vic-init.sh as the transient unit wally-services):
 #   - network name: he answers to Vector-XXXX.local and to a second name (default Wally.local)
-#   - remote log: streams his log to a log server, if one is set (off by default)
+#   - remote log: streams his log to wire-pod, which keeps 7 days (or to a log server of your own, or off)
 #   - vitals: one line a minute in his log (CPU, memory, temperatures, battery)
 #   - crash note: a line in his log when a new crash dump is written (the dump itself stays on the robot)
 #   - robot count: once a day, an anonymous "I'm running WallyOS" ping (always on)
@@ -39,9 +39,17 @@ apply_name() {
 LOG_DEST=""
 LOG_PID=""
 LOG_FIRST=1
+# The log goes to wire-pod by default (it keeps 7 days per robot, port 8085); "off" or a host:port of your own also work.
+wirepod_host() {
+  h=$(tr -d ' \t\r\n' < /data/data/server_config.json 2> /dev/null | sed -n 's/.*"chipper":"\([^":]*\).*/\1/p')
+  case "$h" in *.local|[0-9]*.[0-9]*.[0-9]*.[0-9]*) echo "$h" ;; esac
+}
 remote_log() {
   dest=$(get remote_log)
-  [ "$dest" = "off" ] && dest=""
+  case "$dest" in
+    off) dest="" ;;
+    ""|wire-pod) h=$(wirepod_host); dest=""; [ -n "$h" ] && dest="$h:8085" ;;
+  esac
   if [ -n "$LOG_PID" ] && { [ "$dest" != "$LOG_DEST" ] || ! kill -0 "$LOG_PID" 2> /dev/null; }; then
     kill "$LOG_PID" 2> /dev/null
     LOG_PID=""
@@ -51,8 +59,10 @@ remote_log() {
     host=${dest%:*}; port=${dest##*:}
     lines=0
     [ "$LOG_FIRST" = 1 ] && lines=1000          # the boot, on the first connection
-    tail -n $lines -F /var/log/messages 2> /dev/null |
-      awk 'BEGIN { us = sprintf("%c", 31) } { gsub(us, " "); print "<14>wally: " $0; fflush() }' |
+    esn=$(/bin/emr-cat e 2> /dev/null)
+    { echo "#wally esn=$esn"
+      tail -n $lines -F /var/log/messages 2> /dev/null |
+        awk 'BEGIN { us = sprintf("%c", 31) } { gsub(us, " "); print "<14>wally: " $0; fflush() }'; } |
       nc "$host" "$port" &
     LOG_PID=$!
     LOG_FIRST=0
@@ -137,8 +147,6 @@ robot_count() {
 # settings report: tells wire-pod what is saved here, so its robot page shows the real values. Sent when something
 # changes and every 5 minutes, only to a wire-pod on the local network (a .local name or an address), port 8080.
 report_settings() {
-  host=$(tr -d ' \t\r\n' < /data/data/server_config.json 2> /dev/null | sed -n 's/.*"chipper":"\([^":]*\).*/\1/p')
-  case "$host" in *.local|[0-9]*.[0-9]*.[0-9]*.[0-9]*) ;; *) return ;; esac
   b="brightness=$(get brightness)
 eye_size=$(get eye_size)
 fps60=$([ -f "$P/fps60" ] && echo on || echo off)
@@ -147,6 +155,7 @@ question_len=$(get question_len)
 net_name=$(get net_name)
 remote_log=$(get remote_log)
 speech_level=$(get speech_level)"
+  host=$(wirepod_host); [ -n "$host" ] || return
   sum=$(printf '%s' "$b" | sha256sum | cut -c1-12)
   now=$(date +%s)
   set -- $(cat "$S/report" 2> /dev/null)             # sum time

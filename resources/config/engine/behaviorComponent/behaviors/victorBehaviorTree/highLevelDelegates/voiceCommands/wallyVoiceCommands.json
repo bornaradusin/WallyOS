@@ -358,7 +358,7 @@
           "behaviorClass": "FistBump",
           "behaviorName": "WallyHighFiveInternal",
           "abortIfNoFaceFound": false,
-          "maxTimeToLookForFace_s": 0.0,
+          "maxTimeToLookForFace_s": 3.5,
           "requestAnimName": "anim_wally_highfive_request_01",
           "idleAnimName": "anim_wally_highfive_wait_01",
           "successAnimName": "anim_wally_highfive_yay_01"

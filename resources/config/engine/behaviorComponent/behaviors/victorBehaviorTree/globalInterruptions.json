@@ -24,6 +24,7 @@
     "HeldInPalmDispatcher",
     "WhileInAirDispatcher",
     "ReactToPutDown",
+    "WallyChargerGrace", // WallyOS: charger contact flicker, wait a minute
     "OptionalReactions",
     "StayOnChargerUntilCharged", // delegate includes ReactToSoundAwake
     "ReactToSoundAwake",

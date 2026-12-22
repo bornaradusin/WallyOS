@@ -1,0 +1,5 @@
+{
+  // WallyOS: stay put for up to a minute when the charger contact flickers while charging
+  "behaviorID": "WallyChargerGrace",
+  "behaviorClass": "WallyChargerGrace"
+}

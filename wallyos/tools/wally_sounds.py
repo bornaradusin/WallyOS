@@ -400,6 +400,30 @@ SOUNDS.update({
 })
 
 
+# --- snake on his screen / power off / restart (WallyOS 1.3.2) ---
+SOUNDS.update({
+    # "ooh, a game!": a quick rising little arpeggio
+    "Play__Wally_Sfx__Game_Start": lambda: mix(.62, *((k * .1, voice([(.08, NOTE(m), NOTE(m) * 1.02, .2, .6), (.04, NOTE(m) * 1.02, NOTE(m), .6, 0)],
+                                                                    harm=(1, .3, .1), crush=2, seed=120 + k), .8)
+                                                    for k, m in enumerate((72, 76, 79, 84)))),
+    # the snake ate something: a short bright 8-bit "blip-bip"
+    "Play__Wally_Sfx__Snake_Score": lambda: voice([(.035, 1320, 1320, .5, .5)] + gap(.02) + [(.05, 1760, 1760, .5, 0)],
+                                                  harm=(1, .5, .25), crush=4, seed=125),
+    # a really good game: happy "ta-daa!" with a wobble
+    "Play__Wally_Sfx__Snake_Win": lambda: join(voice([(.1, 660, 700, .2, .6), (.04, 700, 690, .6, 0)], harm=(1, .3, .1), crush=2, seed=126),
+                                               voice([(.42, 880, 1050, .3, .55), (.12, 1050, 1000, .55, 0)], harm=(1, .3, .1),
+                                                     vib=(9, .03), crush=2, seed=127), gap=.05),
+    # powering off: a sleepy two-note "night-night" that slides down
+    "Play__Wally_Sfx__Night_Night": lambda: join(voice([(.18, 620, 560, .1, .5), (.06, 560, 540, .5, 0)], harm=(1, .25, .1), vib=(5, .02), seed=128),
+                                                 voice([(.5, 520, 300, .4, 0)], harm=(1, .25, .1), vib=(5, .03), breath=.04, seed=129),
+                                                 gap=.09),
+    # restarting: "be right back!", three quick notes, the last one bouncing up
+    "Play__Wally_Sfx__Be_Right_Back": lambda: join(voice([(.07, 600, 640, .2, .6), (.03, 640, 620, .6, 0)], harm=(1, .3, .12), crush=2, seed=130),
+                                                   voice([(.07, 700, 740, .2, .6), (.03, 740, 720, .6, 0)], harm=(1, .3, .12), crush=2, seed=131),
+                                                   voice([(.16, 760, 1150, .2, .6), (.05, 1150, 1100, .6, 0)], harm=(1, .3, .12), crush=2, seed=132),
+                                                   gap=.05),
+})
+
 def pcm16(samples, peak=0.7):
     m = max(1e-9, max(abs(s) for s in samples))
     return b"".join(struct.pack("<h", int(32767 * peak * s / m)) for s in samples)

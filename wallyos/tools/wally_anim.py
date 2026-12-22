@@ -4,10 +4,10 @@ and treads as keyframes with durations; backpack glow; audio only from events pr
 Original work: no film assets, only parameters and Vector SFX already on the robot."""
 import json, os, glob, re, sys
 
-ROOT   = os.environ.get("WALLYOS_ROOT", "/mnt/media/builder/projects/wireos")
+ROOT   = os.environ.get("WALLYOS_ROOT", "/mnt/media/builder/projects/wallyos")
 ENG    = ROOT + "/banks-work/anim-merge/robot/config/engine/animations"
 BANKS  = ROOT + "/banks-work/sound-test"
-OUTDIR = ROOT + "/wire-os-victor/wallyos/animations"
+OUTDIR = ROOT + "/wallyos/wallyos/animations"
 
 # ---- eye parameter order (identical to the animation files' leftEye/rightEye) ----
 P = dict(cx=0,cy=1,sx=2,sy=3,ang=4,liRX=5,liRY=6,uiRX=7,uiRY=8,uoRX=9,uoRY=10,loRX=11,loRY=12,
@@ -180,7 +180,7 @@ def audio(cues):
 # eyes dart, in the clip's mood. Only where the clip has no sound of its own close by.
 def _mood(anim):
     n = anim.lower()
-    for keys, m in ((("lonely", "sad", "low_battery", "seek_miss", "stare_lose", "goodnight", "shrug"), "Sad"),
+    for keys, m in ((("lonely", "sad", "low_battery", "seek_miss", "stare_lose", "goodnight", "shrug", "snake_lose", "poweroff"), "Sad"),
                     (("grumpy", "angry"), "Angry"),
                     (("startled", "scared", "static", "glitch", "fx_upside", "selfdestruct"), "Surprised"),
                     (("peek", "sniff", "sneak", "curious", "mirror", "copycat", "patrol", "stare", "hopeful",

@@ -72,6 +72,8 @@ namespace {
   CONSOLE_VAR_RANGED(uint32_t, kMicData_PrefillCheckWindow_ms, CONSOLE_GROUP, 300, 30, 1000);
   // ... and at least this fraction of it must be voice
   CONSOLE_VAR_RANGED(float, kMicData_PrefillVoiceFraction, CONSOLE_GROUP, 0.5f, 0.0f, 1.0f);
+  // The speaker flag rises when audio is handed to the driver; it is heard at least this much later
+  CONSOLE_VAR_RANGED(uint32_t, kMicData_SpeakerOnsetMin_ms, CONSOLE_GROUP, 60, 0, 500);
 
   // WallyOS: keep Signal Essence beamforming on while the robot moves (default off = Anki's behaviour: fall back to
   // the no-beamforming policy while moving). For a live A/B test while he drives.
@@ -331,17 +333,31 @@ RobotTimeStamp_t MicDataProcessor::CreateStreamJob(CloudMic::StreamType streamTy
       const uint64_t consumedEnd = oldestChunk + maxIndex; // first chunk the detector hasn't seen yet
       if ((triggerEndChunk <= consumedEnd) && (consumedEnd >= oldestChunk + 1)) {
         // Does the speech go on straight after the wake word? Check the audio after the detection until the
-        // speaker becomes audible (the earcon), using the same VAD start threshold the mic VAD uses
+        // earcon is really coming out of the speaker, using the same VAD start threshold the mic VAD uses.
+        // The speaker flag rises when the audio is handed to the sound driver, which is the speaker latency before
+        // it is heard, so keep checking for that long after the flag first rises.
         const uint32_t windowMax = std::max<uint32_t>(1, kMicData_PrefillCheckWindow_ms / kTimePerChunk_ms);
+        const uint64_t speakerOnsetChunks = std::max<uint32_t>(_micDataSystem->GetSpeakerLatency_ms(),
+                                                               kMicData_SpeakerOnsetMin_ms) / kTimePerChunk_ms;
         const float voiceThreshold = _sVadConfig->StartThresholdFactor;
         uint32_t window = 0;
         uint32_t voiced = 0;
+        float maxRatio = 0.f;
+        int32_t firstAudibleAt = -1; // chunks after the detection
+        uint64_t firstAudible = UINT64_MAX;
         for (uint64_t c = std::max(triggerEndChunk, oldestChunk); (c < consumedEnd) && (window < windowMax); ++c) {
           const auto& block = _immediateAudioBuffer[(size_t)(c - oldestChunk)];
           if (block.speakerAudible) {
-            break;
+            if (firstAudible == UINT64_MAX) {
+              firstAudible = c;
+              firstAudibleAt = (int32_t)(c - triggerEndChunk);
+            }
+            if (c >= firstAudible + speakerOnsetChunks) {
+              break;
+            }
           }
           ++window;
+          maxRatio = std::max(maxRatio, block.vadRatio);
           if (block.vadRatio >= voiceThreshold) {
             ++voiced;
           }
@@ -359,10 +375,12 @@ RobotTimeStamp_t MicDataProcessor::CreateStreamJob(CloudMic::StreamType streamTy
         }
         LOG_WARNING("MicDataProcessor.StreamPrefill",
                     "prefill %s: %zu ms before the stream (checked %u ms after the wake word, %u ms voice, "
-                    "detected %llu ms before the stream)",
+                    "max ratio %.2f / %.2f, speaker flag at %d ms, latency %u ms, detected %llu ms before the stream)",
                     usePrefill ? "on" : "off",
                     (size_t)((maxIndex - prefillStartIdx) * kTimePerChunk_ms),
-                    window * kTimePerChunk_ms, voiced * kTimePerChunk_ms,
+                    window * kTimePerChunk_ms, voiced * kTimePerChunk_ms, maxRatio, voiceThreshold,
+                    (firstAudibleAt < 0) ? -1 : firstAudibleAt * (int32_t)kTimePerChunk_ms,
+                    (uint32_t)(speakerOnsetChunks * kTimePerChunk_ms),
                     (unsigned long long)((consumedEnd - triggerEndChunk) * kTimePerChunk_ms));
         triggerOverlapStartIdx = prefillStartIdx;
       }

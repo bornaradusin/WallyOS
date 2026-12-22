@@ -17,6 +17,7 @@
 #pragma once
 
 #include "engine/aiComponent/behaviorComponent/behaviors/iCozmoBehavior.h"
+#include "coretech/common/engine/robotTimeStamp.h"
 
 namespace Anki {
 namespace Vector {
@@ -47,6 +48,10 @@ protected:
 
   bool IsLowLightVision() const;
 
+  // WallyOS: white eyes at full brightness light up the charger marker in the dark
+  void SetFlashlight(bool on);
+  bool ChargerSeenSinceStart() const;
+
 private:
 
   struct InstanceConfig {
@@ -70,6 +75,11 @@ private:
 
     bool isLowlight = false;
     bool playedGetout = false;
+
+    // WallyOS
+    bool flashlightOn = false;
+    int  pass = 0;                  // a second, longer look if the first one in the dark finds nothing
+    RobotTimeStamp_t startImageTime_ms = 0;
   };
 
   InstanceConfig _iConfig;

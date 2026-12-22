@@ -506,6 +506,13 @@ namespace Anki
     // Wire (kercre123) - Rainbow Eyes
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
+    void SettingsManager::RestoreEyeColor()
+    {
+      // the rainbow setting only changes the hue, so put the colour back first
+      _robot->SendRobotMessage<RobotInterface::SetFaceSaturation>(1.0f);
+      ApplySettingEyeColor();
+    }
+
     bool SettingsManager::ApplySettingEyeColor()
     {
       static const std::string &key = RobotSetting_Name(external_interface::RobotSetting::eye_color);

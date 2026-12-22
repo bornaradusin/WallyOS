@@ -20,6 +20,9 @@
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/behaviorExternalInterface.h"
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/beiRobotInfo.h"
 #include "engine/blockWorld/blockWorld.h"
+#include "engine/blockWorld/blockWorldFilter.h"
+#include "engine/components/animationComponent.h"
+#include "engine/components/settingsManager.h"
 #include "engine/components/powerStateManager.h"
 #include "engine/components/visionComponent.h"
 #include "engine/moodSystem/moodManager.h"
@@ -106,6 +109,7 @@ void BehaviorRobustChargerObservation::GetBehaviorJsonKeys(std::set<const char*>
 void BehaviorRobustChargerObservation::OnBehaviorActivated() 
 {
   _dVars = DynamicVariables();
+  _dVars.startImageTime_ms = GetBEI().GetRobotInfo().GetLastImageTimeStamp();
   
   TransitionToIlluminationCheck();
 }
@@ -120,6 +124,8 @@ void BehaviorRobustChargerObservation::OnBehaviorDeactivated()
     PlayEmergencyGetOut(AnimationTrigger::LowlightChargerSearchGetout);
     GetBEI().GetPowerStateManager().RequestLCDBrightnessChange(kNormalLCDBrightness);
   }
+  // his own eye colour back, whatever ended the search
+  SetFlashlight(false);
 
   DASMSG(robust_observe_charger_stats, "robust_observe_charger.stats", "Vision stats for RobustChargerObservation behavior");
   DASMSG_SET(i1, _dVars.numFramesOfDetectingMarkers, "Count of total number of processed image frames searching for Markers");
@@ -197,11 +203,14 @@ void BehaviorRobustChargerObservation::TransitionToObserveCharger()
       getinAndSetLcd->AddAction(new TriggerAnimationAction(AnimationTrigger::LowlightChargerSearchGetin));
       getinAndSetLcd->AddAction(new WaitForLambdaAction([this,level=kMaxLCDBrightness](Robot& robot) {
                                   GetBEI().GetPowerStateManager().RequestLCDBrightnessChange(level);
+                                  SetFlashlight(true);
                                   return true;
                                 }));
       compoundAction->AddAction(getinAndSetLcd);
     }
-    waitAction = new WaitForImagesAction(_iConfig.numImageCompositingCyclesToWaitFor, VisionMode::Markers_Composite);
+    // second pass: look twice as long
+    const int cycles = _iConfig.numImageCompositingCyclesToWaitFor * ((_dVars.pass > 0) ? 2 : 1);
+    waitAction = new WaitForImagesAction(cycles, VisionMode::Markers_Composite);
     waitAction->SetTracksToLock((u8)AnimTrackFlag::BODY_TRACK | (u8)AnimTrackFlag::HEAD_TRACK);
     compoundAction->AddAction(new LoopAnimWhileAction(waitAction, AnimationTrigger::LowlightChargerSearchLoop));
     {
@@ -210,6 +219,7 @@ void BehaviorRobustChargerObservation::TransitionToObserveCharger()
       getoutAndSetLcd->AddAction(new WaitForLambdaAction([this,level=kNormalLCDBrightness](Robot& robot) {
                                   _dVars.playedGetout = true;
                                   GetBEI().GetPowerStateManager().RequestLCDBrightnessChange(level);
+                                  SetFlashlight(false);
                                   return true;
                                 }));
       compoundAction->AddAction(getoutAndSetLcd);
@@ -236,7 +246,43 @@ void BehaviorRobustChargerObservation::TransitionToObserveCharger()
     waitAction->SetSaveParams(params);
   }
 
-  DelegateIfInControl(compoundAction); // Behavior exits after this action completes
+  DelegateIfInControl(compoundAction, [this]() {
+    // WallyOS: in the dark, if the first look found nothing, have one more, longer look before giving up
+    if( _dVars.isLowlight && (_dVars.pass == 0) && !ChargerSeenSinceStart() ) {
+      _dVars.pass = 1;
+      _dVars.playedGetout = false;
+      PRINT_NAMED_WARNING("BehaviorRobustChargerObservation.WallySecondLook", "no charger in the dark, looking once more");
+      TransitionToObserveCharger();
+    } else {
+      PRINT_NAMED_WARNING("BehaviorRobustChargerObservation.WallyDone", "lowlight %d, pass %d, charger seen %d",
+                          _dVars.isLowlight, _dVars.pass, ChargerSeenSinceStart());
+    }
+  }); // Behavior exits after this action completes
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void BehaviorRobustChargerObservation::SetFlashlight(bool on)
+{
+  if( on == _dVars.flashlightOn ) {
+    return;
+  }
+  _dVars.flashlightOn = on;
+  if( on ) {
+    // no colour = white eyes; with the screen at full brightness they light up what is in front of him
+    GetBEI().GetAnimationComponent().SetFaceSaturation(0.f);
+  } else {
+    GetBEI().GetSettingsManager().RestoreEyeColor();
+  }
+  PRINT_NAMED_WARNING("BehaviorRobustChargerObservation.WallyFlashlight", "%s", on ? "on" : "off");
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+bool BehaviorRobustChargerObservation::ChargerSeenSinceStart() const
+{
+  BlockWorldFilter filter;
+  filter.AddAllowedType(ObjectType::Charger_Basic);
+  const ObservableObject* charger = GetBEI().GetBlockWorld().FindMostRecentlyObservedObject(filter);
+  return (charger != nullptr) && (charger->GetLastObservedTime() >= _dVars.startImageTime_ms);
 }
 
 }

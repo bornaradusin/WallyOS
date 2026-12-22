@@ -104,6 +104,10 @@ public:
 
   void ApplyAllCurrentSettings();
 
+  // WallyOS: put his own eye colour back after a behavior changed it for a moment (e.g. white eyes as a
+  // flashlight in the dark)
+  void RestoreEyeColor();
+
 private:
 
   bool ApplyRobotSetting(const external_interface::RobotSetting robotSetting, bool force = true);

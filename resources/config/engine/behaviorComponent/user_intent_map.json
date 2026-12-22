@@ -464,6 +464,16 @@
       "app_substitutions": {
         "param": "level"
       }
+    },
+    {
+      "cloud_intent": "intent_wally_power_off",
+      "app_intent": "intent_wally_power_off",
+      "user_intent": "wally_power_off"
+    },
+    {
+      "cloud_intent": "intent_wally_restart",
+      "app_intent": "intent_wally_restart",
+      "user_intent": "wally_restart"
     }
   ],
 

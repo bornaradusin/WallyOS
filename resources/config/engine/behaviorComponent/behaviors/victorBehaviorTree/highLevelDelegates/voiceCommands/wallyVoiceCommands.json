@@ -21,7 +21,8 @@
     "WallyLaserGame",
     "WallySelfDestruct",
     "WallyComeToHand",
-    "WallyLookAtPersonVoice"
+    "WallyLookAtPersonVoice",
+    "WallyPowerVoice"
   ],
   "anonymousBehaviors": [
     {
@@ -529,6 +530,13 @@
       "behaviorClass": "WallyFps60",
       "behaviorName": "WallySetFps60",
       "respondToUserIntents": [{"type": "wally_fps60"}]
+    },
+    {
+      // "power off" / "shut down" / "turn off" and "restart" / "reboot" (exact phrases only in wire-pod):
+      // goodbye animation, then a clean power-down or a restart
+      "behaviorClass": "WallyPower",
+      "behaviorName": "WallyPowerVoice",
+      "respondToUserIntents": [{"type": "wally_power_off"}, {"type": "wally_restart"}]
     },
     {
       "behaviorClass": "WallyScreen",

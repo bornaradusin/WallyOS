@@ -39,6 +39,11 @@ jobs:
           submodules: recursive
           fetch-depth: 0   # merge_anims.py reads WireOS animations from the base commit
 
+      # the asset tools expect the repo at $WALLYOS_ROOT/wallyos (as on the build machine); the checkout
+      # keeps its old folder name so the build caches stay valid
+      - name: Repo folder name
+        run: ln -sfn wire-os-victor "$GITHUB_WORKSPACE/wallyos"
+
       - name: Version
         id: v
         env:

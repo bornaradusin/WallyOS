@@ -1,6 +1,6 @@
 name: Release
 
-# Builds WallyOS and packs it into an OTA on top of the WireOS 3.0.2.36d base, as a draft release.
+# Builds WallyOS and packs it into an OTA on top of the WallyOS system base (bornaradusin/wallyos-system), as a draft release.
 # Start it by pushing a version tag:  git tag v1.3.4 && git push origin v1.3.4
 # (The build's own token may not create tags on commits that change workflow files, so the tag comes first.)
 # Publishing the draft (by hand) runs robot-update-files.yml, which robots use to update themselves.
@@ -27,10 +27,11 @@ jobs:
     timeout-minutes: 300
     env:
       WALLYOS_ROOT: ${{ github.workspace }}
-      BASE_OTA_URL: http://ota.pvic.xyz/vic/latest/dev.ota
-      # WireOS 3.0.2.36d, still WireOS's newest OTA. WallyOS since 1.2.0 is built with WireOS's newer toolchain
-      # (compat 210): its /anki brings its own libc++, so it runs on this base; repack_ota.py sets the compat file.
-      BASE_OTA_SHA256: e57bf7bdbeade888f1e6272ecc33ce99ee0152fd042c7f33222416dc2f2029b3
+      # WallyOS system base 3.0.2.112d (WireOS's system with WallyOS's changes: zram, per-robot SSH host keys,
+      # no dev tools, auto-update allowed), built from bornaradusin/wallyos-system; its stock /anki is replaced.
+      BASE_OTA_URL: https://github.com/bornaradusin/wallyos-system/releases/download/base-3.0.2.112d/vicos-3.0.2.112d.ota
+      BASE_OTA_SHA256: 3ebd420072f46b4fcc1f4529134c2bed4acea73b3f79b1eecec322c4e75355e0
+      BASE_OS_CODE: 112          # robot software number of the base; releases always go above it
       WIREOS_COMMIT: a6e4c3a88da42a08085b084791444f736164b62d                              # for ota/ota_test.pass
     steps:
       - name: Make room
@@ -69,7 +70,9 @@ jobs:
           # N goes up by one from the newest version in the robot update files.
           last=$(gh release view full -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' 2>/dev/null \
                  | sed -n 's/^3\.0\.2\.\([0-9]*\)d\.ota$/\1/p' | sort -n | tail -1)
-          OS="3.0.2.$(( ${last:-100} + 1 ))d"
+          # and always above the base, so robots on the base accept it
+          n=$(( ${last:-100} + 1 )); [ "$n" -gt "$BASE_OS_CODE" ] || n=$(( BASE_OS_CODE + 1 ))
+          OS="3.0.2.${n}d"
           echo "version=$V" >> "$GITHUB_OUTPUT"
           echo "os_version=$OS" >> "$GITHUB_OUTPUT"
           echo "WallyOS $V (robot software $OS)"
@@ -192,7 +195,7 @@ jobs:
           sudo apt-get install -y -qq zerofree >/dev/null
           curl -fsSL -o base.ota "$BASE_OTA_URL"
           echo "$BASE_OTA_SHA256  base.ota" | sha256sum -c - \
-            || { echo "::error::WireOS published a different base OTA. Check it, then update BASE_OTA_SHA256."; exit 1; }
+            || { echo "::error::The base OTA is not the one pinned here. Check it, then update BASE_OTA_SHA256."; exit 1; }
           curl -fsSL -o ota.pass "https://raw.githubusercontent.com/os-vector/wire-os/$WIREOS_COMMIT/ota/ota_test.pass"
           sudo python3 wire-os-victor/wallyos/ci/repack_ota.py base.ota "$RUNNER_TEMP/dist/anki" "$OS" "wallyos-$V.ota" ota.pass "$V"
           sudo chown "$(id -u):$(id -g)" "wallyos-$V.ota"

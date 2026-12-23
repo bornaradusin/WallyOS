@@ -15,6 +15,7 @@
 #include "engine/actions/animActions.h"
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/behaviorExternalInterface.h"
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/beiRobotInfo.h"
+#include "coretech/common/engine/utils/timer.h"
 #include "osState/osState.h"
 #include "util/cladHelpers/cladFromJSONHelpers.h"
 
@@ -29,6 +30,10 @@ const char* kAnimNamesKey   = "animNames";
 const char* kLoopsKey       = "num_loops";
 const char* kTracksToLock   = "tracksToLock";
 const char* kRenderInEyeHue = "renderInEyeHue";
+// WallyOS: one shared instance can be used from several places and keep a single cooldown
+const char* kOwnCooldownKey = "ownCooldown_s";
+// WallyOS: tracksToLock only applies while on the charger contacts
+const char* kLockOnChargerOnlyKey = "lockTracksOnChargerOnly";
 }
 
 
@@ -90,6 +95,8 @@ BehaviorAnimSequence::BehaviorAnimSequence(const Json::Value& config)
   }
 
   _iConfig.renderInEyeHue = config.get(kRenderInEyeHue, true).asBool();
+  _iConfig.ownCooldown_s = config.get(kOwnCooldownKey, 0.0f).asFloat();
+  _iConfig.lockOnChargerOnly = config.get(kLockOnChargerOnlyKey, false).asBool();
 }
   
   
@@ -102,6 +109,8 @@ void BehaviorAnimSequence::GetBehaviorJsonKeys(std::set<const char*>& expectedKe
     kLoopsKey,
     kTracksToLock,
     kRenderInEyeHue,
+    kOwnCooldownKey,
+    kLockOnChargerOnlyKey,
   };
   expectedKeys.insert( std::begin(list), std::end(list) );
 }
@@ -120,6 +129,10 @@ bool BehaviorAnimSequence::WantsToBeActivatedBehavior() const
   }
 
   const bool hasAnims = !_iConfig.animTriggers.empty() || !_iConfig.animationNames.empty();
+  if( (_iConfig.ownCooldown_s > 0.0f) && (_lastActivated_s >= 0.0f) &&
+      (BaseStationTimer::getInstance()->GetCurrentTimeInSeconds() - _lastActivated_s < _iConfig.ownCooldown_s) ) {
+    return false;
+  }
   return hasAnims && WantsToBeActivatedAnimSeqInternal();
 }
 
@@ -127,6 +140,7 @@ bool BehaviorAnimSequence::WantsToBeActivatedBehavior() const
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void BehaviorAnimSequence::OnBehaviorActivated()
 {
+  _lastActivated_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
   StartPlayingAnimations();
 }
 
@@ -235,6 +249,9 @@ void BehaviorAnimSequence::CallToListeners()
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 u8 BehaviorAnimSequence::GetTracksToLock() const
 {
+  if( _iConfig.lockOnChargerOnly && !GetBEI().GetRobotInfo().IsOnChargerContacts() ) {
+    return static_cast<u8>(AnimTrackFlag::NO_TRACKS);
+  }
   return _iConfig.tracksToLock;
 }
 

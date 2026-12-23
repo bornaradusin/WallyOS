@@ -40,6 +40,8 @@
 #include "engine/aiComponent/beiConditions/conditions/conditionMotionDetected.h"
 #include "engine/aiComponent/beiConditions/conditions/conditionMotionDetectedWithProx.h"
 #include "engine/aiComponent/beiConditions/conditions/conditionNoFaceWhileAwake.h"
+#include "engine/aiComponent/beiConditions/conditions/conditionFindHomeGaveUp.h"
+#include "engine/aiComponent/beiConditions/conditions/conditionRoomLit.h"
 #include "engine/aiComponent/beiConditions/conditions/conditionObjectInitialDetection.h"
 #include "engine/aiComponent/beiConditions/conditions/conditionObjectKnown.h"
 #include "engine/aiComponent/beiConditions/conditions/conditionObjectMoved.h"
@@ -327,6 +329,16 @@ IBEIConditionPtr BEIConditionFactory::CreateBEICondition(const Json::Value& conf
     case BEIConditionType::NoFaceWhileAwake:
     {
       condition = std::make_shared<ConditionNoFaceWhileAwake>(config);
+      break;
+    }
+    case BEIConditionType::FindHomeGaveUp:
+    {
+      condition = std::make_shared<ConditionFindHomeGaveUp>(config);
+      break;
+    }
+    case BEIConditionType::RoomLit:
+    {
+      condition = std::make_shared<ConditionRoomLit>(config);
       break;
     }
     case BEIConditionType::ObjectInitialDetection:

@@ -32,6 +32,7 @@
 #include "util/logging/logging.h"
 
 #include <cstdlib>
+#include <ctime>
 
 
 namespace Anki {
@@ -57,6 +58,41 @@ namespace {
   const float kLiftMoveGap_s = 0.45f;   // his arm "presses the buttons", but not on every single turn
   const char* kBestFile = "/data/data/com.anki.victor/persistent/wally/snake_best";
   float sNextAllowed_s = 900.0f;        // not in the first 15 min after start-up
+  // the gap between games survives restarts: wall-clock time (seconds) of the next allowed game
+  const char* kNextFile = "/data/data/com.anki.victor/persistent/wally/snake_next";
+  const double kClockValid = 1.7e9;     // before this the clock isn't set yet (no network time)
+  bool   sNextWallLoaded = false;
+  double sNextWall = 0.0;
+
+  double WallNow() { return static_cast<double>( std::time(nullptr) ); }
+
+  bool WallGapOver(float minGap_s)
+  {
+    if( !sNextWallLoaded ) {
+      sNextWallLoaded = true;
+      const std::string str = Util::FileUtils::ReadFile( kNextFile );
+      if( !str.empty() ) {
+        sNextWall = std::atof( str.c_str() );
+      }
+    }
+    const double now = WallNow();
+    if( now < kClockValid ) {
+      return false;                     // can't tell how long ago the last game was
+    }
+    // a time far ahead (clock was wrong when it was saved) doesn't block for more than one gap
+    return (now >= sNextWall) || (sNextWall - now > minGap_s);
+  }
+
+  void SaveWallNext(float minGap_s)
+  {
+    const double now = WallNow();
+    if( now < kClockValid ) {
+      return;
+    }
+    sNextWall = now + minGap_s;
+    Util::FileUtils::CreateDirectory( "/data/data/com.anki.victor/persistent/wally", false, true );
+    Util::FileUtils::WriteFile( kNextFile, std::to_string( static_cast<long long>(sNextWall) ) );
+  }
 
   using AMD_GE_GE = AudioMetaData::GameEvent::GenericEvent;
   using AMD_GOT = AudioMetaData::GameObjectType;
@@ -95,7 +131,7 @@ bool BehaviorSnakeGame::WantsToBeActivatedBehavior() const
     return true;
   }
   const float now = Now();
-  if( now < sNextAllowed_s ) {
+  if( (now < sNextAllowed_s) || !WallGapOver(_iConfig.minGap_s) ) {
     return false;
   }
   // never while someone is talking to him
@@ -132,6 +168,7 @@ void BehaviorSnakeGame::OnBehaviorActivated()
 
   if( _iConfig.wallyIdle ) {
     sNextAllowed_s = _dVars.start_s + _iConfig.minGap_s;
+    SaveWallNext(_iConfig.minGap_s);
     PRINT_NAMED_WARNING("BehaviorSnakeGame.WallyStart", "playing snake (on charger %d)",
                         GetBEI().GetRobotInfo().IsOnChargerContacts());
     // "ooh, a game!", then the head goes up so the game on his screen faces you

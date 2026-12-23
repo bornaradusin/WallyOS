@@ -1,0 +1,26 @@
+{
+  // WallyOS: right after docking a battery meter fills to his real level while he watches it proudly (~10 s,
+  // then it fades); otherwise his proud moment when he feels confident (cooldown_s inside, one instance shared
+  // by every pool that uses it). On the charger the body stays still.
+  "behaviorID": "WallyProud",
+  "behaviorClass": "WallyChargeMeter",
+  "proudAnimName": "anim_wally_proud_01|anim_wally_proud_02",
+  "freshDock_s": 180.0,
+  "cooldown_s": 2700.0,
+  "minConfident": 0.4,
+  "wantsToBeActivatedCondition": {
+    // in the daytime, or later while the room is lit (lights off means bedtime)
+    "conditionType": "Compound",
+    "or": [
+      {
+        "conditionType": "Compound",
+        "not": {
+          "conditionType": "IsNightTime"
+        }
+      },
+      {
+        "conditionType": "RoomLit"
+      }
+    ]
+  }
+}

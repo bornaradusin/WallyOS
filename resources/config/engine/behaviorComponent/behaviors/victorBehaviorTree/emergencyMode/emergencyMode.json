@@ -26,24 +26,43 @@
       "not": {
         "conditionType": "OnCharger"
       }
+    },
+    {
+      // WallyOS: he couldn't find the charger and asked for help: SleepCycle's emergency sleep takes over
+      // (being picked up, touched or put on the charger starts the search again)
+      "conditionType": "Compound",
+      "not": {
+        "conditionType": "FindHomeGaveUp",
+        "helpAsked": true
+      }
     }
     ]
   },
   
   "wantsToCancelSelfCondition": {
     "conditionType": "Compound",
-    "not": {
-      "conditionType": "Compound",
-      "or" : [
-        {
-          "conditionType" : "BatteryLevel",
-          "targetBatteryLevel" : "Low"
-        },
-        {
-          "conditionType" : "HighTemperature"
+    "or": [
+      {
+        "conditionType": "Compound",
+        "not": {
+          "conditionType": "Compound",
+          "or" : [
+            {
+              "conditionType" : "BatteryLevel",
+              "targetBatteryLevel" : "Low"
+            },
+            {
+              "conditionType" : "HighTemperature"
+            }
+          ]
         }
-      ]
-    }
+      },
+      {
+        // WallyOS: asked for help after the charger search gave up -> sleep (SleepCycle)
+        "conditionType": "FindHomeGaveUp",
+        "helpAsked": true
+      }
+    ]
   },
  
   "associatedActiveFeature" : "LowBattery",

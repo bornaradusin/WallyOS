@@ -80,7 +80,9 @@ void BehaviorWallyChargeMeter::OnBehaviorActivated()
   size_t start = 0, bar;
   while( (bar = _proudAnim.find('|', start)) != std::string::npos ) { alts.push_back(_proudAnim.substr(start, bar - start)); start = bar + 1; }
   alts.push_back(_proudAnim.substr(start));
-  DelegateIfInControl(new PlayAnimationAction(alts[GetRNG().RandInt((int)alts.size())], 1, true, kLocked));
+  // the same behaviour also runs off the charger (one shared cooldown): the body only stays still on the charger
+  const u8 locked = GetBEI().GetRobotInfo().IsOnChargerContacts() ? kLocked : (u8)AnimTrackFlag::NO_TRACKS;
+  DelegateIfInControl(new PlayAnimationAction(alts[GetRNG().RandInt((int)alts.size())], 1, true, locked));
 }
 
 } // namespace Vector

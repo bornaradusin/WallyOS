@@ -11,6 +11,7 @@
  **/
 
 #include "engine/aiComponent/behaviorComponent/behaviors/basicWorldInteractions/behaviorFindHome.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/basicWorldInteractions/wallyFindHomeState.h"
 
 #include "engine/actions/animActions.h"
 #include "engine/actions/basicActions.h"
@@ -237,6 +238,9 @@ void BehaviorFindHome::OnBehaviorActivated()
     _dVars = DynamicVariables();
     _dVars.persistent = std::move(persistent);
   }
+
+  // WallyOS: remember how long he has been searching (see wallyFindHomeState.h)
+  WallyFindHomeState::Get().NoteSearchStarted( BaseStationTimer::getInstance()->GetCurrentTimeInSeconds() );
     
   // If we're carrying a block, we must first put it down
   const auto& robotInfo = GetBEI().GetRobotInfo();
@@ -375,8 +379,9 @@ void BehaviorFindHome::TransitionToRandomDrive()
     LOG_WARNING("BehaviorFindHome.TransitionToRandomDrive.TooManyRecentSearches",
                         "We have performed too many (%zu) searches in the past %.1f seconds - ending behavior",
                         recentlySearchedLocations.size(), _iConfig.recentSearchWindow_sec);
-    // Clear our recent searches so we can start fresh next time
-    _dVars.persistent.searchedLocations.clear();
+    // WallyOS: keep the recent searches (they expire after recentSearchWindow_sec) and count the give-up, so
+    // a search that keeps failing ends in a request for help instead of starting fresh forever
+    WallyFindHomeState::Get().NoteGaveUp( BaseStationTimer::getInstance()->GetCurrentTimeInSeconds() );
     CancelSelf();
     return;
   }

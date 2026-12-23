@@ -34,8 +34,9 @@
       "cooldown_s" : 0.0
     },
     {
+      // WallyOS: after a search that gave up, wait 5 min before searching again
       "behavior" : "FindHome",
-      "cooldown_s" : 0.0
+      "cooldown_s" : 300.0
     }
   ]
 }

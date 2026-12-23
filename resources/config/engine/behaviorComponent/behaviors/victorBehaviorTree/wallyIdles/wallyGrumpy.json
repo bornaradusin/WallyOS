@@ -1,0 +1,19 @@
+{
+  // WallyOS: grumpy when he feels frustrated
+  // One instance shared by every pool that uses it, so it keeps one cooldown (ownCooldown_s).
+  "behaviorID": "WallyGrumpy",
+  "behaviorClass": "AnimSequence",
+  "animNames": [
+    "anim_wally_grumpy_01|anim_wally_grumpy_02"
+  ],
+  // the body stays still on the charger only
+  "tracksToLock": [
+    "BODY_TRACK"
+  ],
+  "lockTracksOnChargerOnly": true,
+  "ownCooldown_s": 2700.0,
+  "wantsToBeActivatedCondition": {
+    "conditionType": "SimpleMood",
+    "mood": "Frustrated"
+  }
+}

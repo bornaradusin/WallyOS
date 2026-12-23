@@ -19,7 +19,8 @@
       "cooldown_s": 10.0
     },
     {
-      // WallyOS: happy / proud / lonely when the mood is there, each at most every 45 min
+      // WallyOS: happy / proud / lonely when the mood is there (shared behaviours in wallyIdles/, one cooldown
+      // each wherever they run)
       "behavior": "WallyHappyWiggle",
       "cooldown_s": 2700.0
     },
@@ -32,12 +33,14 @@
       "cooldown_s": 2700.0
     },
     {
+      // about once an hour at most
       "behavior": "Singing_Bingo",
-      "cooldown_s": 300.0
+      "cooldown_s": 3600.0,
+      "cooldown_random_factor": 0.5
     },
     {
       "behavior": "WallyExploreExtras",
-      "cooldown_s": 420.0,
+      "cooldown_s": 600.0,
       "cooldown_random_factor": 0.5
     },
     {
@@ -46,51 +49,6 @@
     }
   ],
   "anonymousBehaviors": [
-    {
-      "behaviorClass": "AnimSequence",
-      "behaviorName": "WallyHappyWiggle",
-      "animNames": [
-        "anim_wally_happy_wiggle_01|anim_wally_happy_wiggle_02"
-      ],
-      "wantsToBeActivatedCondition": {
-        "conditionType": "Emotion",
-        "emotion": "Happy",
-        "min": 0.5
-      }
-    },
-    {
-      "behaviorClass": "AnimSequence",
-      "behaviorName": "WallyLonely",
-      "animNames": [
-        "anim_wally_lonely_01|anim_wally_lonely_02"
-      ],
-      "wantsToBeActivatedCondition": {
-        "conditionType": "Compound",
-        "or": [
-          {
-            "conditionType": "Emotion",
-            "emotion": "Social",
-            "max": -0.3
-          },
-          {
-            "conditionType": "NoFaceWhileAwake",
-            "minTime_s": 2700.0
-          }
-        ]
-      }
-    },
-    {
-      "behaviorClass": "AnimSequence",
-      "behaviorName": "WallyProud",
-      "animNames": [
-        "anim_wally_proud_01|anim_wally_proud_02"
-      ],
-      "wantsToBeActivatedCondition": {
-        "conditionType": "Emotion",
-        "emotion": "Confident",
-        "min": 0.4
-      }
-    },
     {
       "behaviorName": "ExploringInternal",
       "behaviorClass": "Exploring",
@@ -108,6 +66,11 @@
     {
       "behaviorName": "WallyExploreExtras",
       "behaviorClass": "DispatcherRandom",
+      // nothing when all are cooling down, and not the last two again while others can run
+      "strictCooldowns": true,
+      "avoidRecent": 2,
+      // WallyDaydream, WallyGrumpy, WallySneeze, WallySneezeBig and WallyMirror are shared behaviours
+      // (wallyIdles/), each with its own cooldown too
       "behaviors": [
         {
           "behavior": "WallyTidyUp",
@@ -116,8 +79,8 @@
         },
         {
           "behavior": "WallySnakeGame",
-          "weight": 0.5,
-          "cooldown_s": 5400.0
+          "weight": 0.25,
+          "cooldown_s": 10800.0
         },
         {
           "behavior": "WallyTreasureHunt",
@@ -142,7 +105,7 @@
         {
           "behavior": "WallyDaydream",
           "weight": 1.0,
-          "cooldown_s": 1800.0
+          "cooldown_s": 2400.0
         },
         {
           "behavior": "WallyPatrol",
@@ -192,8 +155,8 @@
         },
         {
           "behavior": "WallyLowBattery",
-          "weight": 3.0,
-          "cooldown_s": 900.0
+          "weight": 1.0,
+          "cooldown_s": 1800.0
         }
       ],
       "anonymousBehaviors": [
@@ -235,32 +198,16 @@
         },
         {
           "behaviorClass": "AnimSequence",
-          "behaviorName": "WallyDaydream",
-          "animNames": [
-            "anim_wally_daydream_01|anim_wally_daydream_02"
-          ]
-        },
-        {
-          "behaviorClass": "AnimSequence",
           "behaviorName": "WallyPatrol",
           "animNames": [
             "anim_wally_patrol_01"
           ]
         },
         {
-          "behaviorClass": "AnimSequence",
-          "behaviorName": "WallyGrumpy",
-          "animNames": [
-            "anim_wally_grumpy_01|anim_wally_grumpy_02"
-          ],
-          "wantsToBeActivatedCondition": {
-            "conditionType": "SimpleMood",
-            "mood": "Frustrated"
-          }
-        },
-        {
           "behaviorClass": "DispatcherRandom",
           "behaviorName": "WallyHumming",
+          // not the last two tunes again
+          "avoidRecent": 2,
           // WallyOS: the humming animations drive forward a little, so only with a clear path ahead
           "wantsToBeActivatedCondition": {
             "conditionType": "Compound",
@@ -332,20 +279,6 @@
         },
         {
           "behaviorClass": "AnimSequence",
-          "behaviorName": "WallySneeze",
-          "animNames": [
-            "anim_wally_sneeze_01|anim_wally_sneeze_02"
-          ]
-        },
-        {
-          "behaviorClass": "AnimSequence",
-          "behaviorName": "WallySneezeBig",
-          "animNames": [
-            "anim_wally_fx_sneeze_big_01"
-          ]
-        },
-        {
-          "behaviorClass": "AnimSequence",
           "behaviorName": "WallyTailChase",
           "animNames": [
             "anim_wally_tail_chase_01"
@@ -356,13 +289,6 @@
           "behaviorName": "WallySneak",
           "animNames": [
             "anim_wally_sneak_01"
-          ]
-        },
-        {
-          "behaviorClass": "AnimSequence",
-          "behaviorName": "WallyMirror",
-          "animNames": [
-            "anim_wally_mirror_01"
           ]
         },
         {

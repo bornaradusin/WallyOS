@@ -1,0 +1,49 @@
+{
+  // WallyOS: lonely when nobody has been around, at most every 45 min
+  // One instance shared by every pool that uses it, so it keeps one cooldown (ownCooldown_s).
+  "behaviorID": "WallyLonely",
+  "behaviorClass": "AnimSequence",
+  "animNames": [
+    "anim_wally_lonely_01|anim_wally_lonely_02"
+  ],
+  // the body stays still on the charger only
+  "tracksToLock": [
+    "BODY_TRACK"
+  ],
+  "lockTracksOnChargerOnly": true,
+  "ownCooldown_s": 2700.0,
+  "wantsToBeActivatedCondition": {
+    "conditionType": "Compound",
+    "and": [
+      {
+        // in the daytime, or later while the room is lit (lights off means bedtime)
+        "conditionType": "Compound",
+        "or": [
+          {
+            "conditionType": "Compound",
+            "not": {
+              "conditionType": "IsNightTime"
+            }
+          },
+          {
+            "conditionType": "RoomLit"
+          }
+        ]
+      },
+      {
+        "conditionType": "Compound",
+        "or": [
+          {
+            "conditionType": "Emotion",
+            "emotion": "Social",
+            "max": -0.3
+          },
+          {
+            "conditionType": "NoFaceWhileAwake",
+            "minTime_s": 2700.0
+          }
+        ]
+      }
+    ]
+  }
+}

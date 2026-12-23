@@ -52,7 +52,8 @@
           "cooldown_s": 0.0
         },
         {
-          // WallyOS: happy / proud / lonely when the mood is there, each at most every 45 min
+          // WallyOS: happy / proud / lonely when the mood is there (shared behaviours in wallyIdles/, one cooldown
+          // each wherever they run)
           "behavior": "WallyHappyWiggle",
           "cooldown_s": 2700.0
         },
@@ -97,53 +98,12 @@
           }
         },
         {
-          "behaviorClass": "AnimSequence",
-          "behaviorName": "WallyHappyWiggle",
-          "animNames": [
-            "anim_wally_happy_wiggle_01|anim_wally_happy_wiggle_02"
-          ],
-          "wantsToBeActivatedCondition": {
-            "conditionType": "Emotion",
-            "emotion": "Happy",
-            "min": 0.5
-          }
-        },
-        {
-          "behaviorClass": "AnimSequence",
-          "behaviorName": "WallyLonely",
-          "animNames": [
-            "anim_wally_lonely_01|anim_wally_lonely_02"
-          ],
-          "wantsToBeActivatedCondition": {
-            "conditionType": "Compound",
-            "or": [
-              {
-                "conditionType": "Emotion",
-                "emotion": "Social",
-                "max": -0.3
-              },
-              {
-                "conditionType": "NoFaceWhileAwake",
-                "minTime_s": 2700.0
-              }
-            ]
-          }
-        },
-        {
-          "behaviorClass": "AnimSequence",
-          "behaviorName": "WallyProud",
-          "animNames": [
-            "anim_wally_proud_01|anim_wally_proud_02"
-          ],
-          "wantsToBeActivatedCondition": {
-            "conditionType": "Emotion",
-            "emotion": "Confident",
-            "min": 0.4
-          }
-        },
-        {
           "behaviorName": "WallyIdleCute",
           "behaviorClass": "DispatcherRandom",
+          // nothing when all are cooling down, and not the last two again while others can run
+          "strictCooldowns": true,
+          "avoidRecent": 2,
+          // shared behaviours (wallyIdles/), each with its own cooldown too
           "behaviors": [
             {
               "behavior": "WallyHiccups",
@@ -175,54 +135,6 @@
               "behavior": "WallyMirror",
               "weight": 1.0,
               "cooldown_s": 2700.0
-            }
-          ],
-          "anonymousBehaviors": [
-            {
-              "behaviorClass": "AnimSequence",
-              "behaviorName": "WallyHiccups",
-              "animNames": [
-                "anim_wally_hiccups_01|anim_wally_hiccups_02"
-              ]
-            },
-            {
-              "behaviorClass": "AnimSequence",
-              "behaviorName": "WallyStretchYawn",
-              "animNames": [
-                "anim_wally_yawn_01|anim_wally_yawn_02"
-              ]
-            },
-            {
-              "behaviorClass": "AnimSequence",
-              "behaviorName": "WallyGrumpy",
-              "animNames": [
-                "anim_wally_grumpy_01|anim_wally_grumpy_02"
-              ],
-              "wantsToBeActivatedCondition": {
-                "conditionType": "SimpleMood",
-                "mood": "Frustrated"
-              }
-            },
-            {
-              "behaviorClass": "AnimSequence",
-              "behaviorName": "WallySneeze",
-              "animNames": [
-                "anim_wally_sneeze_01|anim_wally_sneeze_02"
-              ]
-            },
-            {
-              "behaviorClass": "AnimSequence",
-              "behaviorName": "WallySneezeBig",
-              "animNames": [
-                "anim_wally_fx_sneeze_big_01"
-              ]
-            },
-            {
-              "behaviorClass": "AnimSequence",
-              "behaviorName": "WallyMirror",
-              "animNames": [
-                "anim_wally_mirror_01"
-              ]
             }
           ]
         }

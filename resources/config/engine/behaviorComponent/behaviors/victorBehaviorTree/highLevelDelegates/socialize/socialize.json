@@ -17,9 +17,27 @@
     // TEMP: maybe only one of these  // TEMP:  // TEMP: 
     "PossibleIntentionalPerformance",
     "ReactToGazeDirection",
-    "Singing_AbaDaba",
+    "SocializeSinging",
     "SocializeInteraction"
 
     // TEMP: add intentional and unintentional after "look at me" voice command?
+  ],
+
+  "anonymousBehaviors": [
+    {
+      // WallyOS: the song at most about once an hour (skipped while cooling down). The voice command
+      // "sing a song" uses Singing_AbaDaba directly, without this cooldown.
+      "behaviorName": "SocializeSinging",
+      "behaviorClass": "DispatcherRandom",
+      "strictCooldowns": true,
+      "behaviors": [
+        {
+          "behavior": "Singing_AbaDaba",
+          "weight": 1.0,
+          "cooldown_s": 3600.0,
+          "cooldown_random_factor": 0.5
+        }
+      ]
+    }
   ]
 }

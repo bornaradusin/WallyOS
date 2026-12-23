@@ -1,0 +1,15 @@
+{
+  // WallyOS: checks himself in an imaginary mirror
+  // One instance shared by every pool that uses it, so it keeps one cooldown (ownCooldown_s).
+  "behaviorID": "WallyMirror",
+  "behaviorClass": "AnimSequence",
+  "animNames": [
+    "anim_wally_mirror_01"
+  ],
+  // the body stays still on the charger only
+  "tracksToLock": [
+    "BODY_TRACK"
+  ],
+  "lockTracksOnChargerOnly": true,
+  "ownCooldown_s": 2700.0
+}

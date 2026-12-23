@@ -1,10 +1,25 @@
 {
-  // WallyOS: now and then he plays a little game of snake on his own screen (Anki's game), at most once an
-  // hour, never within 3 min of someone talking to him, no wheels
+  // WallyOS: now and then he plays a little game of snake on his own screen (Anki's game), at most every
+  // 3 hours (kept across restarts in persistent/wally/snake_next), never within 3 min of someone talking to
+  // him, not at night or in the dark, no wheels
   "behaviorID": "WallySnakeGame",
   "behaviorClass": "SnakeGame",
   "wallyIdle": true,
   "maxGame_s": 75.0,
   "quietBefore_s": 180.0,
-  "minGap_s": 3600.0
+  "minGap_s": 10800.0,
+  "wantsToBeActivatedCondition": {
+    "conditionType": "Compound",
+    "and": [
+      {
+        "conditionType": "Compound",
+        "not": {
+          "conditionType": "IsNightTime"
+        }
+      },
+      {
+        "conditionType": "RoomLit"
+      }
+    ]
+  }
 }

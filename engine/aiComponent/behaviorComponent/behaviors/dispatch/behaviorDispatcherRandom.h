@@ -18,6 +18,8 @@
 
 #include "engine/aiComponent/behaviorComponent/behaviors/dispatch/helpers/behaviorCooldownInfo.h"
 
+#include <deque>
+
 namespace Anki {
 namespace Vector {
 
@@ -28,6 +30,9 @@ class BehaviorDispatcherRandom : public IBehaviorDispatcher
   // Enforce creation through BehaviorFactory
   friend class BehaviorFactory;  
   BehaviorDispatcherRandom(const Json::Value& config);
+
+public:
+  virtual bool WantsToBeActivatedBehavior() const override;
 
 protected:
 
@@ -43,6 +48,8 @@ private:
     // index here matches the index in IBehaviorDispatcher::GetAllPossibleDispatches()
     std::vector< float > weights;
     std::vector< BehaviorCooldownInfo > cooldownInfo;
+    bool strictCooldowns = false;
+    int  avoidRecent = 0;
   };
 
   struct DynamicVariables {
@@ -55,6 +62,10 @@ private:
 
   InstanceConfig   _iConfig;
   DynamicVariables _dVars;
+  // WallyOS: the last picks, kept across activations (it's what "recently" means here)
+  std::deque<size_t> _recentPicks;
+
+  void NoteRecentPick(size_t idx);
 
 };
 

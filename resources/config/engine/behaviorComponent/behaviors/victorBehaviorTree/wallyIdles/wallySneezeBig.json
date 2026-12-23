@@ -1,0 +1,15 @@
+{
+  // WallyOS: the occasional big sneeze: his eyes burst into pixels and drift back together
+  // One instance shared by every pool that uses it, so it keeps one cooldown (ownCooldown_s).
+  "behaviorID": "WallySneezeBig",
+  "behaviorClass": "AnimSequence",
+  "animNames": [
+    "anim_wally_fx_sneeze_big_01"
+  ],
+  // the body stays still on the charger only
+  "tracksToLock": [
+    "BODY_TRACK"
+  ],
+  "lockTracksOnChargerOnly": true,
+  "ownCooldown_s": 3600.0
+}

@@ -1,15 +1,18 @@
 {
   "behaviorID": "SocializeInteraction",
   "behaviorClass": "DispatcherRandom",
+  // WallyOS: nothing when all are cooling down, and not the last two again while others can run
+  "strictCooldowns": true,
+  "avoidRecent": 2,
   "behaviors": [
     {
       "behavior": "FistBump",
-      "cooldown_s": 300.0,
+      "cooldown_s": 1200.0,
       "weight": 0.4
     },
     {
       "behavior": "FindCubeAndPlayKeepaway",
-      "cooldown_s": 500.0,
+      "cooldown_s": 1200.0,
       "weight": 0.4
     },
     {

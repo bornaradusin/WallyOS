@@ -1,0 +1,15 @@
+{
+  // WallyOS: a daydream now and then
+  // One instance shared by every pool that uses it, so it keeps one cooldown (ownCooldown_s).
+  "behaviorID": "WallyDaydream",
+  "behaviorClass": "AnimSequence",
+  "animNames": [
+    "anim_wally_daydream_01|anim_wally_daydream_02"
+  ],
+  // the body stays still on the charger only
+  "tracksToLock": [
+    "BODY_TRACK"
+  ],
+  "lockTracksOnChargerOnly": true,
+  "ownCooldown_s": 2400.0
+}

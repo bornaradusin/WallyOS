@@ -12,6 +12,7 @@
  **/
 
 #include "engine/aiComponent/behaviorComponent/behaviors/basicWorldInteractions/behaviorRequestToGoHome.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/basicWorldInteractions/wallyFindHomeState.h"
 
 #include "engine/actions/animActions.h"
 #include "engine/actions/basicActions.h"
@@ -265,6 +266,8 @@ void BehaviorRequestToGoHome::TransitionToLowPowerMode()
   // NOTE: Low power mode is not quite defined yet, so simply end the behavior.
   PRINT_NAMED_WARNING("BehaviorRequestToGoHome.TransitionToLowPowerMode.LowPowerModeUndefined",
                       "Should transition to \"low power mode\" here");
+  // WallyOS: he has asked for help; a low battery now ends in sleep (see wallyFindHomeState.h)
+  WallyFindHomeState::Get().NoteHelpAsked();
 }
 
 

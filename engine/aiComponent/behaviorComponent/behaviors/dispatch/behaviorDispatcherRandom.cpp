@@ -16,12 +16,19 @@
 #include "coretech/common/engine/jsonTools.h"
 #include "engine/aiComponent/behaviorComponent/behaviorTypesWrapper.h"
 #include "util/random/randomVectorSampler.h"
+#include "json/json.h"
+
+#include <algorithm>
 
 namespace Anki {
 namespace Vector {
   
 namespace {
 const char* kBehaviorsKey = "behaviors";
+// WallyOS: when every entry is cooling down, pick nothing (instead of the one closest to being ready)
+const char* kStrictCooldownsKey = "strictCooldowns";
+// WallyOS: the last N picks are skipped while anything else can run
+const char* kAvoidRecentKey = "avoidRecent";
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -65,6 +72,9 @@ BehaviorDispatcherRandom::BehaviorDispatcherRandom(const Json::Value& config)
     }
   }
   
+  _iConfig.strictCooldowns = config.get(kStrictCooldownsKey, false).asBool();
+  _iConfig.avoidRecent = std::max(0, config.get(kAvoidRecentKey, 0).asInt());
+
   // initialize last idx to invalid value
   _dVars.lastDesiredBehaviorIdx = _iConfig.cooldownInfo.size();
 }
@@ -73,7 +83,37 @@ BehaviorDispatcherRandom::BehaviorDispatcherRandom(const Json::Value& config)
 void BehaviorDispatcherRandom::GetBehaviorJsonKeys(std::set<const char*>& expectedKeys) const
 {
   expectedKeys.insert( kBehaviorsKey );
+  expectedKeys.insert( kStrictCooldownsKey );
+  expectedKeys.insert( kAvoidRecentKey );
   IBehaviorDispatcher::GetBehaviorJsonKeys(expectedKeys);
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+bool BehaviorDispatcherRandom::WantsToBeActivatedBehavior() const
+{
+  if( !_iConfig.strictCooldowns ) {
+    return BaseClass::WantsToBeActivatedBehavior();
+  }
+  // WallyOS: only when at least one entry is off cooldown (the entries' own conditions are checked once
+  // activated: they aren't in scope before that)
+  for( const auto& cooldownInfo : _iConfig.cooldownInfo ) {
+    if( !cooldownInfo.OnCooldown() ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void BehaviorDispatcherRandom::NoteRecentPick(size_t idx)
+{
+  if( _iConfig.avoidRecent <= 0 ) {
+    return;
+  }
+  _recentPicks.push_back(idx);
+  while( _recentPicks.size() > static_cast<size_t>(_iConfig.avoidRecent) ) {
+    _recentPicks.pop_front();
+  }
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -111,6 +151,7 @@ ICozmoBehaviorPtr BehaviorDispatcherRandom::GetDesiredBehavior()
   _dVars.shouldEndAfterBehavior = true;
   
   Util::RandomVectorSampler<size_t> availableBehaviorIdxs;
+  Util::RandomVectorSampler<size_t> recentBehaviorIdxs;   // WallyOS: available, but picked lately
 
   const size_t numBehaviors = _iConfig.cooldownInfo.size();
   for( size_t idx = 0; idx < numBehaviors; ++idx ) {
@@ -120,7 +161,12 @@ ICozmoBehaviorPtr BehaviorDispatcherRandom::GetDesiredBehavior()
     if( !cooldownInfo.OnCooldown() &&
         ( behavior->IsActivated() ||
           behavior->WantsToBeActivated() ) ) {
-      availableBehaviorIdxs.PushBack(idx, _iConfig.weights[idx]);
+      const bool recent = std::find(_recentPicks.begin(), _recentPicks.end(), idx) != _recentPicks.end();
+      if( recent ) {
+        recentBehaviorIdxs.PushBack(idx, _iConfig.weights[idx]);
+      } else {
+        availableBehaviorIdxs.PushBack(idx, _iConfig.weights[idx]);
+      }
 
       PRINT_CH_DEBUG("Behaviors", "BehaviorDispatcherRandom.ConsiderBehavior",
                      "%s: considering '%s' with weight %f",
@@ -136,10 +182,17 @@ ICozmoBehaviorPtr BehaviorDispatcherRandom::GetDesiredBehavior()
     }
   }
 
-  if( !availableBehaviorIdxs.Empty() ) {
-    size_t idx = availableBehaviorIdxs.Sample(GetRNG());
+  if( !availableBehaviorIdxs.Empty() || !recentBehaviorIdxs.Empty() ) {
+    // a recent pick only when nothing else can run
+    auto& sampler = availableBehaviorIdxs.Empty() ? recentBehaviorIdxs : availableBehaviorIdxs;
+    size_t idx = sampler.Sample(GetRNG());
     _dVars.lastDesiredBehaviorIdx = idx;
+    NoteRecentPick(idx);
     return IBehaviorDispatcher::GetAllPossibleDispatches().at(idx);
+  }
+  else if( _iConfig.strictCooldowns ) {
+    // WallyOS: everything is cooling down (or doesn't want to run): nothing this time
+    return nullptr;
   }
   else {
     

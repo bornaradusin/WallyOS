@@ -1,19 +1,77 @@
 {
-  "behaviorClass" : "DispatcherPassThrough",
+  // WallyOS: the low-battery charger search. Like FindAndGoToHome, but searches again right away after a search
+  // gives up, and stops once the search gave up twice or ran for 10 min (wallyFindHomeState.h): then
+  // EmergencyModeOffCharger asks for help and he goes to sleep (see emergencyMode.json).
+  "behaviorClass" : "DispatcherStrictPriorityWithCooldown",
   "behaviorID" : "EmergencyModeFindAndGoToHome",
+
+  "associatedActiveFeature": "GoHome",
+
+  "interruptActiveBehavior" : true,
+  "linkScope": true,
 
   "wantsToBeActivatedCondition" : {
     "conditionType": "Compound",
-    "or" : [
+    "and": [
       {
-        "conditionType" : "BatteryLevel",
-        "targetBatteryLevel" : "Low"
+        "conditionType": "Compound",
+        "or" : [
+          {
+            "conditionType" : "BatteryLevel",
+            "targetBatteryLevel" : "Low"
+          },
+          {
+            "conditionType" : "HighTemperature"
+          }
+        ]
       },
       {
-        "conditionType" : "HighTemperature"
+        "conditionType": "Compound",
+        "not": {
+          "conditionType": "OnCharger"
+        }
+      },
+      {
+        "conditionType": "Compound",
+        "not": {
+          "conditionType": "Compound",
+          "or": [
+            {
+              "conditionType": "FindHomeGaveUp",
+              "helpAsked": false
+            },
+            {
+              "conditionType": "FindHomeGaveUp",
+              "helpAsked": true
+            }
+          ]
+        }
       }
     ]
   },
 
-  "delegateID" : "FindAndGoToHome"
+  "wantsToCancelSelfCondition": {
+    "conditionType": "Compound",
+    "not": {
+      "conditionType": "OffTreadsState",
+      "targetState": "OnTreads"
+    }
+  },
+
+  "behaviors" : [
+    {
+      "behavior" : "AcknowledgeCharger",
+      "cooldown_s" : 60.0,
+      "ignoreFastForward": true,
+      "cooldown_random_factor" : 0.0
+    },
+    {
+      "behavior" : "GoHome",
+      "cooldown_s" : 0.0
+    },
+    {
+      "behavior" : "FindHome",
+      "cooldown_s" : 0.0
+    }
+  ]
 }

@@ -2,10 +2,10 @@
   "behaviorID": "PossibleUnintentionalPerformance",
   "behaviorClass": "PossiblePerformance",
 
-  "cooldown_hours": 0.05,  // TEMP: 
+  "cooldown_hours": 0.5,   // WallyOS: at most every 30 min
 
-  "probability": 0.7, // TEMP: 
-  "period_hours": 0.01, // TEMP: 
+  "probability": 0.3,
+  "period_hours": 0.1,
   
   "animTrigger": "UnintentionalPerformance"
 }

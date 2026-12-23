@@ -53,6 +53,8 @@
         {
           "behaviorClass": "DispatcherRandom",
           "behaviorName": "WallySongbook",
+          // WallyOS: not one of the last two songs again
+          "avoidRecent": 2,
           "behaviors": [
             {
               "behavior": "Singing_AbaDaba",

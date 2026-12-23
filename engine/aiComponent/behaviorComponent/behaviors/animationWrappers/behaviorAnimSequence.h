@@ -70,6 +70,8 @@ private:
     int  numLoops;
     u8 tracksToLock;
     bool renderInEyeHue;
+    float ownCooldown_s = 0.0f;       // WallyOS
+    bool  lockOnChargerOnly = false;  // WallyOS
     // Class supports playing a series of animation triggers OR a series of animations by name
     // BUT NOT BOTH AT THE SAME TIME!!!!
     std::vector<AnimationTrigger> animTriggers;
@@ -85,6 +87,7 @@ private:
 
   InstanceConfig   _iConfig;
   DynamicVariables _dVars;
+  float _lastActivated_s = -1.0f;   // WallyOS: for ownCooldown_s
 
   // queues actions to play all the animations specified in animTriggers
   void StartSequenceLoop();

@@ -781,7 +781,9 @@ int main(int argc, char **argv)
   ::unlink(ERROR_FILE);
   write_status(DONE_FILE, "1");
   write_status(PHASE_FILE, "done");
-  write_status(PROGRESS_FILE, "0");
+  // WallyOS: leave the real total here; switchboard only reboots after a Bluetooth install
+  // when progress equals expected-size
+  write_status(PROGRESS_FILE, std::to_string(written_so_far));
   std::cout << "update complete\n";
   return 0;
 }

@@ -479,8 +479,17 @@ namespace Anki
         const auto &presetColor = _currentSettings[presetEyeColorKey].asUInt();
         if (!external_interface::EyeColor_IsValid(presetColor))
         {
-          LOG_ERROR("SettingsManager.ApplySettingEyeColor.Invalid", "Invalid eye color value %i", presetColor);
-          return false;
+          // invalid preset (e.g. an old or hand-edited setting): fall back to the default eye colour
+          // (settings_config.json) instead of refusing the setting (idea from Switch-modder/wire-os-victor 96bbab79)
+          const Json::Value defaultColor = (*_settingsConfig)[presetEyeColorKey][kConfigDefaultValueKey];
+          if (!external_interface::EyeColor_IsValid(defaultColor.asUInt()))
+          {
+            LOG_ERROR("SettingsManager.ApplySettingEyeColor.Invalid", "Invalid eye color value %i", presetColor);
+            return false;
+          }
+          LOG_ERROR("SettingsManager.ApplySettingEyeColor.Invalid", "Invalid eye color value %i, using the default %u",
+                    presetColor, defaultColor.asUInt());
+          _currentSettings[presetEyeColorKey] = defaultColor;
         }
       }
       else

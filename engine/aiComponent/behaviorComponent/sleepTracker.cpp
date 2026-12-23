@@ -35,7 +35,6 @@ namespace Vector {
 CONSOLE_VAR_RANGED(int, kSleepTracker_moning_hour, CONSOLE_GROUP, 7, 0, 23);
 CONSOLE_VAR_RANGED(int, kSleepTracker_moning_minute, CONSOLE_GROUP, 0, 0, 59);
 
-// NOTE: Because of a lazy developer, night time must be before midnight
 CONSOLE_VAR_RANGED(int, kSleepTracker_night_hour, CONSOLE_GROUP, 21, 0, 23);
 CONSOLE_VAR_RANGED(int, kSleepTracker_night_minute, CONSOLE_GROUP, 0, 0, 59);
 
@@ -181,14 +180,14 @@ bool SleepTracker::IsNightTime() const
   const float morningDecimalHours = kSleepTracker_moning_hour + kSleepTracker_moning_minute / 60.0f;
   const float nightDecimalHours = kSleepTracker_night_hour + kSleepTracker_night_minute / 60.0f;
 
-  DEV_ASSERT(morningDecimalHours < nightDecimalHours, "SleepTracker.MorningMustBeBeforeNight");
-
-  if( Util::InRange( currDecimalHours, morningDecimalHours, nightDecimalHours ) ) {
-    return false;
+  // night runs from nightDecimalHours to morningDecimalHours and may wrap past midnight
+  // (zynwire/zy-os-victor 87a61319)
+  if( nightDecimalHours > morningDecimalHours ) {
+    // e.g. morning 7:00, night 21:00: day is [7:00, 21:00)
+    return !( currDecimalHours >= morningDecimalHours && currDecimalHours < nightDecimalHours );
   }
-  else {
-    return true;
-  }
+  // e.g. night 0:30, morning 7:00: night is [0:30, 7:00)
+  return ( currDecimalHours >= nightDecimalHours && currDecimalHours < morningDecimalHours );
 }
 
 void SleepTracker::EnsureSleepDebtAtLeast(const float minDebt_s)

@@ -135,7 +135,9 @@ void BehaviorSleeping::TransitionToBoutOfStirring()
   SetDebugStateName("inBout");
 
   if (GetBEI().GetSleepTracker().IsNightTime()) {
+    // at night: no stirring, straight back to sleep (and nothing else this time)
     TransitionToSleeping();
+    return;
   }
 
   _dVars.animIsPlaying = false;

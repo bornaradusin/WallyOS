@@ -2,10 +2,14 @@
   "behaviorID": "PossibleUnintentionalPerformance",
   "behaviorClass": "PossiblePerformance",
 
-  "cooldown_hours": 0.5,   // WallyOS: at most every 30 min
+  // Anki shipped test values here (3 min cooldown, 70% every 36 s): the loose-pixel / binary-eyes glitch came
+  // constantly when he saw a face. At most once per 4 hours, 50% each time it re-rolls (every 15 min).
+  // (Livinglive234/wire-os-victor e1a5f6f7)
+  "cooldown_hours": 4.0,
 
-  "probability": 0.3,
-  "period_hours": 0.1,
-  
+  "probability": 0.5,
+  "period_hours": 0.25,
+
+
   "animTrigger": "UnintentionalPerformance"
 }

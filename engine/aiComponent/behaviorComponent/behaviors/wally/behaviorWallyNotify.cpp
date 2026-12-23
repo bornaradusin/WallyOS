@@ -10,7 +10,11 @@
 #include "engine/actions/compoundActions.h"
 #include "engine/actions/sayTextAction.h"
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/behaviorExternalInterface.h"
+#include "engine/aiComponent/behaviorComponent/behaviorContainer.h"
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/beiRobotInfo.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/robotDrivenDialog/behaviorPromptUserForVoiceCommand.h"
+#include "engine/aiComponent/behaviorComponent/userIntentComponent.h"
+#include "engine/aiComponent/behaviorComponent/userIntentData.h"
 #include "engine/aiComponent/behaviorComponent/sleepTracker.h"
 #include "engine/robot.h"
 #include "clad/robotInterface/messageEngineToRobot.h"
@@ -20,6 +24,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 
 namespace Anki {
@@ -38,6 +43,20 @@ namespace {
 
   // what he says before showing a message (could become a setting)
   const char* kMessageLine = "You've got a message. I'll show it on my screen.";
+  // after it: he offers to read it out, listening without the wake word (yes: reads it, no: "Okay.", else nothing)
+  const char* kReadQuestion = "Want me to read it for you?";
+  const char* kReadNo = "Okay.";
+
+  bool MicMuted()
+  {
+    // written by vic-anim when the mics are muted or unmuted (none yet: not muted since boot)
+    char c = '0';
+    if( FILE* fp = fopen("/tmp/wally_mic_muted", "r") ) {
+      c = (char)fgetc(fp);
+      fclose(fp);
+    }
+    return c == '1';
+  }
 
   // same reading time as WallyFaceFx: 0.3 s fade, 13 characters a second, then 2.5 s to finish reading
   const float kFade_s = .3f;
@@ -48,6 +67,20 @@ namespace {
 BehaviorWallyNotify::BehaviorWallyNotify(const Json::Value& config)
 : ICozmoBehavior(config)
 {
+}
+
+void BehaviorWallyNotify::InitBehavior()
+{
+  GetBEI().GetBehaviorContainer().FindBehaviorByIDAndDowncast(BEHAVIOR_ID(WallyNotifyReadPrompt),
+                                                              BEHAVIOR_CLASS(PromptUserForVoiceCommand),
+                                                              _readPrompt);
+}
+
+void BehaviorWallyNotify::GetAllDelegates(std::set<IBehavior*>& delegates) const
+{
+  if( _readPrompt != nullptr ) {
+    delegates.insert(_readPrompt.get());
+  }
 }
 
 bool BehaviorWallyNotify::IsQuietTime() const
@@ -128,7 +161,7 @@ void BehaviorWallyNotify::PlayMessage()
     new PlayAnimationAction(kLetterRead, loops, true, kNoMotors, kAnimTimeout_s),
     new PlayAnimationAction(kLetterOut, 1, true, kNoMotors, kAnimTimeout_s),
   });
-  DelegateIfInControl(seq, [this]() { Done(); });
+  DelegateIfInControl(seq, [this]() { AskToRead(); });
 }
 
 void BehaviorWallyNotify::PlayAnnouncement()
@@ -142,10 +175,43 @@ void BehaviorWallyNotify::PlayAnnouncement()
   });
 }
 
-void BehaviorWallyNotify::Done()
+void BehaviorWallyNotify::AskToRead()
+{
+  // not when he can't hear the answer (muted) or in quiet hours (an urgent message got through)
+  if( _readPrompt == nullptr || MicMuted() || IsQuietTime() ) {
+    Done();
+    return;
+  }
+  _readPrompt->SetPromptString(kReadQuestion);
+  if( !_readPrompt->WantsToBeActivated() ) {
+    Done();
+    return;
+  }
+  DelegateIfInControl(_readPrompt.get(), &BehaviorWallyNotify::OnReadAnswer);
+}
+
+void BehaviorWallyNotify::OnReadAnswer()
+{
+  // yes or no from wire-pod's intents; silence, anything unmatched or a timeout: carry on (the prompt clears those)
+  UserIntentComponent& uic = GetBehaviorComp<UserIntentComponent>();
+  if( uic.IsUserIntentPending(USER_INTENT(imperative_affirmative)) ) {
+    uic.DropUserIntent(USER_INTENT(imperative_affirmative));
+    LOG_WARNING("BehaviorWallyNotify.ReadAnswer", "yes");
+    DelegateIfInControl(new SayTextAction(_dVars.item.text), [this]() { Done("read_aloud"); });
+  } else if( uic.IsUserIntentPending(USER_INTENT(imperative_negative)) ) {
+    uic.DropUserIntent(USER_INTENT(imperative_negative));
+    LOG_WARNING("BehaviorWallyNotify.ReadAnswer", "no");
+    DelegateIfInControl(new SayTextAction(kReadNo), [this]() { Done(); });
+  } else {
+    LOG_WARNING("BehaviorWallyNotify.ReadAnswer", "none");
+    Done();
+  }
+}
+
+void BehaviorWallyNotify::Done(const char* result)
 {
   _dVars.done = true;
-  WallyNotify::Report(_dVars.item, "done");
+  WallyNotify::Report(_dVars.item, result);
   LOG_WARNING("BehaviorWallyNotify.Done", "%s", WallyNotify::KindName(_dVars.item.kind));
 }
 

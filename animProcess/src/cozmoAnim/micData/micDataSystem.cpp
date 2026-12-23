@@ -43,6 +43,7 @@
 
 #include "clad/robotInterface/messageRobotToEngine_sendAnimToEngine_helper.h"
 
+#include <cstdio>
 #include <iomanip>
 #include <sstream>
 
@@ -769,6 +770,11 @@ void MicDataSystem::ToggleMicMute()
   // and recognizers methods, therefore, saving CPU. However, mic threads are still runing.
   _micMuted = !_micMuted;
   _micDataProcessor->MuteMics(_micMuted);
+  // WallyOS: /tmp/wally_mic_muted (1 or 0), so the engine knows not to ask a question while he can't hear
+  if( FILE* fp = fopen("/tmp/wally_mic_muted", "w") ) {
+    fputs(_micMuted ? "1" : "0", fp);
+    fclose(fp);
+  }
   
   // play audio event for changing mic mute state
   auto* audioController = _context->GetAudioController();

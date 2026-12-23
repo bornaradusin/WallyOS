@@ -20,6 +20,8 @@
 namespace Anki {
 namespace Vector {
 
+class BehaviorPromptUserForVoiceCommand;
+
 class BehaviorWallyNotify : public ICozmoBehavior
 {
 protected:
@@ -37,6 +39,8 @@ protected:
     modifiers.wantsToBeActivatedWhenCarryingObject = true;
   }
   virtual void GetBehaviorJsonKeys(std::set<const char*>& expectedKeys) const override {}
+  virtual void InitBehavior() override;
+  virtual void GetAllDelegates(std::set<IBehavior*>& delegates) const override;
   virtual void OnBehaviorActivated() override;
   virtual void OnBehaviorDeactivated() override;
 
@@ -45,7 +49,11 @@ private:
   void Start();
   void PlayMessage();
   void PlayAnnouncement();
-  void Done();
+  void AskToRead();
+  void OnReadAnswer();
+  void Done(const char* result = "done");
+
+  std::shared_ptr<BehaviorPromptUserForVoiceCommand> _readPrompt;
 
   struct DynamicVariables {
     WallyNotify::Item item;

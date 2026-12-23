@@ -291,6 +291,16 @@ public:
   using SimpleVoiceResponseLambda = std::function< void( const MetaUserIntent_SimpleVoiceResponse& ) >;
   void DEVONLY_IterateSimpleVoiceResponse(UnitTestKey key, SimpleVoiceResponseLambda lambda);
 
+  // WallyOS: resume a voice command that a reaction (cliff, pounce, timer ringing, ...) cut off.
+  // Called by the dispatcher that holds the voice commands (GlobalInterruptions).
+  // A voice command is being cut off by behavior 'by'; allowResume is false for a new wake word or SDK control
+  void WallyNoteVoiceCommandInterrupted(const std::string& by, bool allowResume);
+  // true while a cut-off command waits for its reaction to end
+  bool WallyIsVoiceResumeWaiting() const { return _wallyResume.waiting; }
+  // every tick while waiting: asks the command again once the reaction is over
+  void WallyUpdateVoiceResume(bool reactionRunning, bool pickedUp, const std::string& nowRunning);
+  void WallyForgetVoiceResume(const char* why);
+
 private:
   
   // callback from the cloud
@@ -402,6 +412,19 @@ private:
   float _waitingForTriggerWordGetInToFinish_setTime_s = 0.0f;
 
   std::vector<UserIntentCallbackHandle> _newUserIntentCallbacks;
+
+  // WallyOS: the last voice command he took, for resuming it after a reaction
+  struct WallyResume {
+    std::unique_ptr<UserIntentData> intent; // copy of the command as it was asked
+    size_t activationID = 0;                // activation of that command (or of its resume)
+    float  askedTime_s = 0.0f;              // when it was first taken
+    int    resumes = 0;                     // how many times it was asked again
+    bool   finished = false;                // its behavior let go of it on its own
+    bool   waiting = false;                 // cut off, waiting for the reaction to end
+    bool   reissuing = false;               // we are setting it pending ourselves
+    bool   expectResume = false;            // next activation of this tag is our resume
+    std::string interruptedBy;
+  } _wallyResume;
 
 };
 

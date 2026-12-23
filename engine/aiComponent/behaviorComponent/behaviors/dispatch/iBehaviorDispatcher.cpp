@@ -19,6 +19,10 @@
 #include "engine/aiComponent/behaviorComponent/behaviorContainer.h"
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/behaviorExternalInterface.h"
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/delegationComponent.h"
+#include "engine/aiComponent/aiComponent.h"
+#include "engine/aiComponent/behaviorComponent/behaviorComponent.h"
+#include "engine/aiComponent/behaviorComponent/heldInPalmTracker.h"
+#include "engine/aiComponent/behaviorComponent/userIntentComponent.h"
 
 namespace Anki {
 namespace Vector {
@@ -26,6 +30,8 @@ namespace Vector {
 namespace {
 static const char* kInterruptBehaviorKey = "interruptActiveBehavior";
 static const char* kRequireGentleInterruptionKey = "requireGentleInterruption";
+static const char* kWallyResumeVoiceKey = "wallyResumeVoiceCommands";
+static const char* kWallyNoResumeAfterKey = "wallyNoResumeAfter";
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -56,6 +62,12 @@ IBehaviorDispatcher::IBehaviorDispatcher(const Json::Value& config)
                       "%s: specified not to interrupt active behavior, but that a gentle interruption was required",
                       GetDebugLabel().c_str());
   }
+
+  // WallyOS: which child holds the voice commands, and which reactions above it mean "don't resume"
+  _iConfig.wallyVoiceStr = config.get(kWallyResumeVoiceKey, "").asString();
+  for( const auto& name : config[kWallyNoResumeAfterKey] ) {
+    _iConfig.wallyNoResumeAfter.insert( name.asString() );
+  }
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -78,6 +90,8 @@ IBehaviorDispatcher::IBehaviorDispatcher(const Json::Value& config, bool shouldI
 void IBehaviorDispatcher::GetBehaviorJsonKeys(std::set<const char*>& expectedKeys) const
 {
   expectedKeys.insert( kInterruptBehaviorKey );
+  expectedKeys.insert( kWallyResumeVoiceKey );
+  expectedKeys.insert( kWallyNoResumeAfterKey );
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -87,6 +101,20 @@ void IBehaviorDispatcher::InitBehavior()
     ICozmoBehaviorPtr behavior = FindBehavior( behaviorStr );
     if(behavior != nullptr){
       _iConfig.behaviors.push_back(behavior);
+    }
+  }
+
+  // WallyOS: find the voice command child by name
+  if( !_iConfig.wallyVoiceStr.empty() ) {
+    for( size_t i = 0; i < _iConfig.behaviors.size(); ++i ) {
+      if( _iConfig.behaviors[i]->GetDebugLabel() == _iConfig.wallyVoiceStr ) {
+        _iConfig.wallyVoiceIdx = static_cast<int>(i);
+      }
+    }
+    if( _iConfig.wallyVoiceIdx < 0 ) {
+      PRINT_NAMED_ERROR("IBehaviorDispatcher.WallyResumeVoice.NotFound",
+                        "%s: '%s' is not one of its behaviors",
+                        GetDebugLabel().c_str(), _iConfig.wallyVoiceStr.c_str());
     }
   }
 
@@ -148,6 +176,10 @@ void IBehaviorDispatcher::OnBehaviorActivated()
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void IBehaviorDispatcher::OnBehaviorDeactivated()
 {
+  if( _iConfig.wallyVoiceIdx >= 0 ) {
+    // the whole stack under us is going away (sleep, off, ...); forget any command waiting to resume
+    GetBehaviorComp<UserIntentComponent>().WallyForgetVoiceResume("GlobalInterruptions stopped");
+  }
   BehaviorDispatcher_OnDeactivated();
 }
 
@@ -205,12 +237,76 @@ void IBehaviorDispatcher::BehaviorUpdate()
     if( desiredBehavior != nullptr &&
         static_cast<IBehavior*>( desiredBehavior.get() ) != currBehavior ) {
 
+      if( _iConfig.wallyVoiceIdx >= 0 ) {
+        WallyNoteSwitch(currBehavior, desiredBehavior.get());
+      }
+
       const bool delegated = DelegateNow(desiredBehavior.get());
       DEV_ASSERT_MSG(delegated, "IBehaviorDispatcher.BehaviorUpdate.DelegateFailed",
                      "Failed to delegate to behavior '%s'",
                      desiredBehavior->GetDebugLabel().c_str());
     }
   }
+
+  if( _iConfig.wallyVoiceIdx >= 0 ) {
+    WallyResumeTick();
+  }
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+int IBehaviorDispatcher::WallyIndexOf(const IBehavior* behavior) const
+{
+  if( behavior == nullptr ) {
+    return -1;
+  }
+  for( size_t i = 0; i < _iConfig.behaviors.size(); ++i ) {
+    if( static_cast<const IBehavior*>( _iConfig.behaviors[i].get() ) == behavior ) {
+      return static_cast<int>(i);
+    }
+  }
+  return -1;
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void IBehaviorDispatcher::WallyNoteSwitch(const IBehavior* currBehavior, const ICozmoBehavior* desiredBehavior)
+{
+  // only care when a running voice command is being cut off by something above it
+  const IBehavior* voice = _iConfig.behaviors[_iConfig.wallyVoiceIdx].get();
+  if( currBehavior != voice ) {
+    return;
+  }
+  auto& delegationComponent = GetBEI().GetDelegationComponent();
+  if( delegationComponent.GetBehaviorDelegatedTo(voice) == nullptr ) {
+    // the voice dispatcher has nothing running (command already over)
+    return;
+  }
+  const int desiredIdx = WallyIndexOf(desiredBehavior);
+  if( desiredIdx < 0 || desiredIdx >= _iConfig.wallyVoiceIdx ) {
+    return;
+  }
+  const std::string& by = desiredBehavior->GetDebugLabel();
+  const bool allowResume = (_iConfig.wallyNoResumeAfter.count(by) == 0);
+  GetBehaviorComp<UserIntentComponent>().WallyNoteVoiceCommandInterrupted(by, allowResume);
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void IBehaviorDispatcher::WallyResumeTick()
+{
+  auto& uic = GetBehaviorComp<UserIntentComponent>();
+  if( !uic.WallyIsVoiceResumeWaiting() ) {
+    return;
+  }
+
+  // still in the reaction if what runs now sits above the voice commands
+  const IBehavior* nowRunning = GetBEI().GetDelegationComponent().GetBehaviorDelegatedTo(this);
+  const int nowIdx = WallyIndexOf(nowRunning);
+  const bool reactionRunning = (nowIdx >= 0) && (nowIdx < _iConfig.wallyVoiceIdx);
+
+  const bool offTreads = (GetBEI().GetOffTreadsState() != OffTreadsState::OnTreads);
+  const bool inPalm = GetBEI().HasHeldInPalmTracker() && GetBEI().GetHeldInPalmTracker().IsHeldInPalm();
+
+  uic.WallyUpdateVoiceResume(reactionRunning, offTreads || inPalm,
+                             nowRunning != nullptr ? nowRunning->GetDebugLabel() : std::string("nothing"));
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

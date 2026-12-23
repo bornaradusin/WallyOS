@@ -65,6 +65,10 @@ static const char* kAltParamsKey = "parameters"; // "params" is reserved in CLAD
 static const float kDefaultIntentFeedbackShutoffTime     =  5.0f;
 static const float kIntentFeedbackTransitionShutoffTime  =  2.0f;
 
+// WallyOS: asking a cut-off voice command again
+static const float kWallyResumeWindow_s = 60.0f; // only this long after it was first asked
+static const int   kWallyMaxResumes     = 2;     // at most this many times per command
+
   CONSOLE_VAR(bool, kStreamAfterDevWakeWord, "UserIntentComponent", false);
   CONSOLE_VAR(bool, kPlayGetInAfterDevWakeWord, "UserIntentComponent", false);
 
@@ -164,6 +168,9 @@ void UserIntentComponent::SetTriggerWordPending(const bool willOpenStream, const
     }
   }
 
+  // WallyOS: a new wake word means a new command; never carry on the old one after it
+  WallyForgetVoiceResume("new wake word");
+
   if (_pendingTrigger) {
     LOG_WARNING("UserIntentComponent.SetPendingTrigger.AlreadyPending",
                 "setting a pending trigger word but the last one hasn't been cleared");
@@ -225,6 +232,22 @@ UserIntentPtr UserIntentComponent::ActivateUserIntent(UserIntentTag userIntent, 
   _activeIntent = std::move(_pendingIntent);
   _activeIntent->activationID = ++sActivatedIntentID;
 
+  // WallyOS: remember the command, so it can be asked again if a reaction cuts it off
+  if( _wallyResume.expectResume && _wallyResume.intent &&
+      _wallyResume.intent->intent.GetTag() == userIntent ) {
+    // this is our own resume: keep when it was first asked and how often it was resumed
+    _wallyResume.expectResume = false;
+  }
+  else {
+    _wallyResume.intent.reset( new UserIntentData(_activeIntent->intent, _activeIntent->source) );
+    _wallyResume.askedTime_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+    _wallyResume.resumes = 0;
+    _wallyResume.expectResume = false;
+  }
+  _wallyResume.activationID = _activeIntent->activationID;
+  _wallyResume.finished = false;
+  _wallyResume.waiting = false;
+
   // track the owner for easier debugging
   _activeIntentOwner = owner;
 
@@ -259,6 +282,12 @@ void UserIntentComponent::DeactivateUserIntent(UserIntentTag userIntent)
             "Deactivating intent '%s' (activated by %s)",
             UserIntentTagToString(userIntent),
             _activeIntentOwner.c_str());
+
+  // WallyOS: let go of on its own (not cut off by a reaction) means the command is done
+  if( _wallyResume.intent && !_wallyResume.waiting &&
+      _activeIntent->activationID == _wallyResume.activationID ) {
+    _wallyResume.finished = true;
+  }
   _activeIntent.reset();
   _activeIntentOwner.clear();
 
@@ -498,6 +527,11 @@ void UserIntentComponent::SetUserIntentPending(UserIntentTag userIntent, const U
 
 void UserIntentComponent::SetUserIntentPending(UserIntent&& userIntent, const UserIntentSource& source)
 {
+  // WallyOS: a new command replaces any cut-off one
+  if( !_wallyResume.reissuing ) {
+    WallyForgetVoiceResume( (std::string("new command ") + UserIntentTagToString(userIntent.GetTag())).c_str() );
+  }
+
   if (_pendingIntent != nullptr) {
     LOG_WARNING("UserIntentComponent.SetUserIntentPending.AlreadyPending",
                 "Setting pending user intent to '%s' which will overwrite '%s'",
@@ -937,6 +971,103 @@ void UserIntentComponent::UpdateDependent(const BCCompMap& dependentComps)
 }
 
 
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void UserIntentComponent::WallyForgetVoiceResume(const char* why)
+{
+  if( _wallyResume.waiting && _wallyResume.intent ) {
+    LOG_INFO("WallyResumeIntent", "not resuming '%s': %s",
+             UserIntentTagToString(_wallyResume.intent->intent.GetTag()), why);
+  }
+  _wallyResume.intent.reset();
+  _wallyResume.waiting = false;
+  _wallyResume.expectResume = false;
+  _wallyResume.finished = false;
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void UserIntentComponent::WallyNoteVoiceCommandInterrupted(const std::string& by, bool allowResume)
+{
+  if( !_wallyResume.intent || _wallyResume.finished ) {
+    LOG_INFO("WallyResumeIntent", "voice behavior cut off by %s, no open command to resume", by.c_str());
+    return;
+  }
+
+  const char* tag = UserIntentTagToString(_wallyResume.intent->intent.GetTag());
+  const float age_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds() - _wallyResume.askedTime_s;
+
+  const char* whyNot = nullptr;
+  if( !allowResume ) {
+    whyNot = "cut off by a new wake word or SDK control";
+  }
+  else if( age_s > kWallyResumeWindow_s ) {
+    whyNot = "asked more than 60 s ago";
+  }
+  else if( _wallyResume.resumes >= kWallyMaxResumes ) {
+    whyNot = "already resumed twice";
+  }
+
+  if( whyNot != nullptr ) {
+    LOG_INFO("WallyResumeIntent", "not resuming '%s' (cut off by %s): %s", tag, by.c_str(), whyNot);
+    _wallyResume.waiting = false;
+    WallyForgetVoiceResume(whyNot);
+    return;
+  }
+
+  _wallyResume.waiting = true;
+  _wallyResume.interruptedBy = by;
+  LOG_INFO("WallyResumeIntent", "'%s' cut off by %s after %.1f s, will carry on once it is over",
+           tag, by.c_str(), age_s);
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void UserIntentComponent::WallyUpdateVoiceResume(bool reactionRunning, bool pickedUp, const std::string& nowRunning)
+{
+  if( !_wallyResume.waiting ) {
+    return;
+  }
+  if( !_wallyResume.intent ) {
+    _wallyResume.waiting = false;
+    return;
+  }
+
+  if( pickedUp ) {
+    WallyForgetVoiceResume("picked up or held");
+    return;
+  }
+
+  const float age_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds() - _wallyResume.askedTime_s;
+  if( age_s > kWallyResumeWindow_s ) {
+    WallyForgetVoiceResume("asked more than 60 s ago");
+    return;
+  }
+
+  if( reactionRunning ) {
+    return;
+  }
+
+  if( _pendingIntent != nullptr || _pendingTrigger || _activeIntent != nullptr ) {
+    WallyForgetVoiceResume("something new came in");
+    return;
+  }
+
+  // the reaction is over: ask the same command again
+  _wallyResume.waiting = false;
+  _wallyResume.expectResume = true;
+  ++_wallyResume.resumes;
+
+  LOG_INFO("WallyResumeIntent", "resuming '%s' (%d of %d) after %s, %.1f s since asked (now running %s)",
+           UserIntentTagToString(_wallyResume.intent->intent.GetTag()),
+           _wallyResume.resumes, kWallyMaxResumes,
+           _wallyResume.interruptedBy.c_str(), age_s, nowRunning.c_str());
+
+  UserIntent again = _wallyResume.intent->intent;
+  const UserIntentSource source = _wallyResume.intent->source;
+  _wallyResume.reissuing = true;
+  SetUserIntentPending(std::move(again), source);
+  _wallyResume.reissuing = false;
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void UserIntentComponent::StartWakeWordlessStreaming( CloudMic::StreamType streamType, bool playGetInFromAnimProcess )
 {
   RobotInterface::StartWakeWordlessStreaming message{ static_cast<uint8_t>(streamType), playGetInFromAnimProcess};

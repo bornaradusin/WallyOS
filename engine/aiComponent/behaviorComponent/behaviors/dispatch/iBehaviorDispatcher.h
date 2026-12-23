@@ -16,6 +16,7 @@
 
 #include "engine/aiComponent/behaviorComponent/behaviors/iCozmoBehavior.h"
 
+#include <set>
 #include <string>
 
 namespace Anki {
@@ -73,6 +74,11 @@ private:
 
     bool shouldInterruptActiveBehavior = false;
     bool requireGentleInterruption = false;
+
+    // WallyOS: resume a voice command cut off by a reaction (see globalInterruptions.json)
+    std::string           wallyVoiceStr;
+    std::set<std::string> wallyNoResumeAfter;
+    int                   wallyVoiceIdx = -1;
   };
 
   struct DynamicVariables {
@@ -80,6 +86,11 @@ private:
   };
 
   bool ShouldInterruptBehavior() const;
+
+  // WallyOS: index of a behavior in the dispatch list, -1 if not in it
+  int WallyIndexOf(const IBehavior* behavior) const;
+  void WallyNoteSwitch(const IBehavior* currBehavior, const ICozmoBehavior* desiredBehavior);
+  void WallyResumeTick();
 
   InstanceConfig   _iConfig;
   DynamicVariables _dVars;

@@ -4,6 +4,11 @@
 
   "interruptActiveBehavior": true,
 
+  // WallyOS: a voice command cut off by a reaction above "VoiceFeatures" is asked again once the
+  // reaction ends (not after these, a new wake word or SDK control; not if he was picked up)
+  "wallyResumeVoiceCommands": "VoiceFeatures",
+  "wallyNoResumeAfter": ["SDKDefault", "SDKLock", "TriggerWordDetected"],
+
   "behaviors": [
     "MandatoryPhysicalReactions",
     "SDKDefault",
@@ -13,12 +18,14 @@
     "TimerUtilityCoordinator",
     "WeatherResponses",
     "TakeAPhotoCoordinator",
+    "SimpleVoiceResponses", // these are simple voice commands that we want to ignore obstacles
+    "VoiceFeatures",
+    // WallyOS: these were above VoiceFeatures and could cut a command off (e.g. a pounce in the middle
+    // of "go home"). ReactToObstacle only fires on something moving at him, not on walls he drives to.
     "ReactToRobotShakenSnowGlobe",
     "ReactToTouchPetting",
-    "SimpleVoiceResponses", // these are simple voice commands that we want to ignore obstacles
     "ReactToObstacle",
     "SingletonPounceDispatcher",
-    "VoiceFeatures",
     "ChangeEyeColor",
     "ReactToUnclaimedIntent",
     "HeldInPalmDispatcher",

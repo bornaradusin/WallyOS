@@ -1,0 +1,233 @@
+# WallyOS ↔ wire-pod interface (WallyOS 1.3.4)
+
+How wire-pod talks to a WallyOS robot for messages and announcements, the back-button option, back-light
+packs and the extra sensors. Everything uses what wire-pod already has: its authenticated SDK/gateway
+connection to the robot (port 443) and its own HTTP server (port 8080). Nothing here needs Home Assistant
+add-ons, JARVIS or a change to the robot's system layer.
+
+Two directions:
+
+| Direction | How | Used for |
+|---|---|---|
+| wire-pod → robot | gateway `AppIntent` RPC (`/Anki.Vector.external_interface.ExternalInterface/AppIntent`, the SDK's `AppIntentRequest{intent, param}`), with wire-pod's normal SDK token | messages, announcements, spoken replies, settings |
+| robot → wire-pod | HTTP `POST http://<wire-pod>:8080/api-sdk/wally_report?serial=<ESN>` (exists) and `POST http://<wire-pod>:8080/api-sdk/wally_event?serial=<ESN>` (new) | settings report, button presses, asleep, temperature, notify results |
+
+`<wire-pod>` is the host in the robot's `/data/data/server_config.json` ("chipper"), only when it is a
+`.local` name or an IP address. Both POSTs are `Content-Type: text/plain`, body = `key=value` lines (`\n`),
+fire and forget (5 s timeout, no retry). wire-pod should answer `200` and ignore keys it does not know.
+
+**Hard limit:** an AppIntent `param` is sent to the engine as a CLAD string with a one-byte length, so it
+must be **at most 255 bytes of UTF-8** (and `intent` too). wire-pod must cut longer text itself, at a
+character (not byte) boundary, preferably at a word. The robot drops anything it cannot parse.
+
+On a robot without this feature (older WallyOS, other firmware) an unknown intent is ignored and logged
+(`UserIntentMap.NoAppIntentMatch`); the RPC still returns `REQUEST_PROCESSING`. Use the `version` and
+`features` lines of `wally_report` (below) to decide what to show.
+
+---
+
+## 1. Messages and announcements
+
+### wire-pod → robot
+
+`AppIntent{ intent: "intent_wally_notify", param: "<kind>|<flags>|<text>" }`
+
+| field | values |
+|---|---|
+| `kind` | `message`: shown on his face screen. `announce`: he says "Announcement from Home Assistant: <text>". `say`: he just says `<text>` (used for button replies such as time and weather; no intro). |
+| `flags` | empty, or `urgent` (comma-separated list, unknown flags ignored) |
+| `text` | the text, UTF-8, may contain `|`. Control characters are turned into spaces; it is trimmed. Empty text is dropped. |
+
+Examples: `message||Dinner is ready`, `announce|urgent|Front door open`, `say||It's 9:41. 18 degrees and cloudy.`
+
+The whole `param` is ≤ 255 bytes, so text is at most ~240 bytes.
+
+### What the robot does
+
+- **message:** short "hm-hm" sound and a glance up; his two eyes slide together into one letter shape,
+  envelope lines are drawn on it, the flap opens and it fills the screen in his eye colour; the text types
+  out in black (30 characters a second, blinking cursor) and scrolls up line by line when it is longer than
+  4 lines; then it shrinks, splits back into two eyes, blinks and smiles. Drawn by the robot itself (184×96).
+  Letters outside plain ASCII are shown without accents (é → e); characters it cannot draw become `?`.
+- **announce:** announcement chime, a little hop with a glance left and right and a smile, then his own TTS:
+  "Announcement from Home Assistant: <text>", with a gentle eye bob while talking.
+- **say:** his own TTS says `<text>`, nothing else.
+- No motors are used by any of these (eyes, screen, sound and speech only).
+
+### Rules (robot side)
+
+- Never cuts off a voice command: it waits while the wake word, listening, a voice command or its answer is
+  running, and starts afterwards.
+- Quiet hours 23:00–07:00 (robot local time) and while he is asleep: non-urgent items wait, in memory only,
+  until quiet hours end and he is awake. `urgent` items play straight away; if he is asleep he wakes gently
+  first.
+- Queue: at most 5 waiting items (the oldest is dropped when a 6th arrives); an item older than 12 hours is
+  dropped. Items play one after the other, in order.
+- Text is never written to disk (not stored, not logged; the log shows only kind and length).
+
+### robot → wire-pod (optional to use)
+
+`wally_event` line `notify=<kind>:<result>` with result `done`, `held` (waiting for quiet hours/sleep),
+`dropped` (queue full, too old, or bad request), `interrupted` (a voice command or being picked up cut it off).
+
+---
+
+## 2. Back-button single press
+
+Setting `button_press` (double press and long hold stay stock):
+
+| value | single press does |
+|---|---|
+| `listen` (default) | stock: listens, like the wake word |
+| `home_assistant` | robot sends `wally_event` `button=home_assistant`; wire-pod runs the HA script/scene/switch chosen on its page. The robot shows a short backpack-light blink as feedback. |
+| `mute` | toggles microphone mute (same as stock double press off the charger) |
+| `time_weather` | robot sends `wally_event` `button=time_weather`; wire-pod answers with `intent_wally_notify` `say||<time and weather>` using its own weather setup (time only if no weather is set up). |
+
+When the microphones are muted, a single press always unmutes (stock), whatever the setting.
+
+---
+
+## 3. Back-light packs
+
+Setting `light_pack`, applied live (within ~2 s, no restart):
+
+| id | name on the page | source / credit |
+|---|---|---|
+| `wallyos` (default) | WallyOS | WallyOS, on Viccyware patterns |
+| `anki` | Anki (original) | Anki Vector original lights (also 1.6/1.7/1.8-rebuild) |
+| `wireos` | WireOS | os-vector/wire-os-victor (kercre123, Switch-modder) |
+| `viccyware` | Viccyware | The-Viccyware-Group/Viccyware |
+| `purplos` | purplOS | purpl-org/purplOS (froggitti) |
+| `redos` | redOS | purpl-org/redOS (froggitti) |
+| `rainbos` | RainbOS | gamingtimevr/new-victor (RainbOS branch) |
+| `claudos` | ClaudOS | Claudix29/claud-os-victor |
+| `custom` | Custom | your colour and pattern per state |
+
+Credits for the pages (show under the picker): "Light packs from Anki, WireOS (kercre123, Switch-modder),
+Viccyware (The Viccyware Group), purplOS and redOS (froggitti), RainbOS (gamingtimevr) and ClaudOS
+(claudix29). GPL-3.0 except the Anki originals." The full table ships on the robot as
+`/anki/data/assets/cozmo_resources/config/engine/lights/lightPacks/CREDITS.md`.
+Boot colours are not part of the packs (they stay WallyOS's).
+
+### Custom
+
+Setting `light_custom` = a JSON object with any of the states below; each is merged into the stored custom
+definition (`persistent/wally/light_custom.json`), so wire-pod can send one or a few states per intent to stay
+under 255 bytes. `light_custom=reset` clears it. A state left out uses the WallyOS pack.
+
+```
+light_custom={"streaming":{"color":"1FE3C3","pattern":"p040"},"charging":{"color":"A8F03C","pattern":"p017"}}
+```
+
+| key | rule |
+|---|---|
+| `color` | required, `RRGGBB` hex (with or without `#`) |
+| `pattern` | required, a pattern id below |
+| `color2` | optional `RRGGBB`, used for the "off" half of the pattern; for the colour-swap patterns (marked ⇄) this is the second colour. Without it the off half uses `color`. |
+
+The whole intent is rejected (nothing merged, logged) if any state, key or value is invalid.
+
+| state | when |
+|---|---|
+| `off` | normal / idle |
+| `streaming` | listening |
+| `workingOnIt` | thinking |
+| `charging` | on the charger |
+| `badCharger` | low battery |
+| `muted` | microphones muted |
+| `offline` | no connection |
+| `petting` | being petted |
+| `sleeping` | asleep |
+| `danceToTheBeat` | dancing to music |
+| `meetVictor` | learning a face |
+
+### Pattern ids for Custom (name — credit)
+
+| id | name | | id | name |
+|---|---|---|---|---|
+| p001 | Off — Anki | | p022 | Soft middle flicker — purplOS |
+| p002 | Steady — Anki | | p023 | Reverse chase — purplOS |
+| p003 | Shimmer — Anki | | p024 | Ends blink — purplOS |
+| p004 | Fill up — Anki | | p025 | Quick chase — purplOS |
+| p005 | Top light pulse — Anki | | p026 | Long sweep — redOS |
+| p006 | Slow blink — Anki | | p027 | Snappy sweep — redOS |
+| p007 | Beat flash — Anki | | p028 | Gentle sweep — redOS |
+| p008 | Ripple — Anki | | p029 | Breathe — redOS |
+| p009 | Steady, no fade — Anki | | p030 | Colour wave ⇄ — RainbOS |
+| p010 | Dim with a flash — Anki | | p031 | Strong middle flicker — RainbOS |
+| p011 | Middle flicker — WireOS | | p032 | Fill up, dimmed — RainbOS |
+| p012 | Slow alternate — WireOS | | p033 | Colour chase ⇄ — RainbOS |
+| p013 | Rare wink — WireOS | | p034 | Very slow breathe — RainbOS |
+| p014 | Outer sweep — Viccyware | | p035 | Fade pulse — RainbOS |
+| p015 | Soft alternate — Viccyware | | p036 | Half pulse — RainbOS |
+| p016 | Chase — Viccyware | | p037 | Slow bounce — ClaudOS |
+| p017 | Slow sweep — Viccyware | | p038 | Seesaw — ClaudOS |
+| p018 | Fast sweep — Viccyware | | p039 | Slow alternate glow — ClaudOS |
+| p019 | Soft steady — Viccyware | | p040 | Running lights — WallyOS |
+| p020 | Gentle wave — Viccyware | | p041 | Colour flicker ⇄ — WallyOS |
+| p021 | Slow pulse — Viccyware | | p042 | Sleepy pulse — WallyOS |
+
+The same list ships on the robot as `.../lights/lightPacks/patterns/index.json` (`id`, `label`, `credit`).
+
+---
+
+## 4. Settings: how they are set and reported
+
+**Set** (unchanged mechanism): `AppIntent{ intent: "intent_wally_setting", param: "<key>=<value>" }`.
+New keys: `button_press`, `light_pack`, `light_custom` (values above). Bad values are ignored and logged
+(`BehaviorWallyScreen.BadSetting`).
+
+**Report** (`wally_report`, existing): sent by the robot when a setting changes (within ~15 s) and every 5 min.
+New lines in the body:
+
+```
+button_press=listen
+light_pack=wallyos
+light_custom={"streaming":{"color":"1FE3C3","pattern":"p040"}}     (compact JSON on one line, {} if none)
+version=1.3.4
+features=notify,button_press,light_packs,events
+```
+
+An empty value means the default (`listen`, `wallyos`).
+
+---
+
+## 5. Sensors for Home Assistant
+
+Already available to wire-pod over the SDK/gateway, no robot change:
+
+| sensor | where |
+|---|---|
+| battery | `BatteryState` RPC: `battery_level` (1 low, 2 nominal, 3 full), `battery_volts` |
+| charging | `BatteryState.is_charging`, or `RobotState.status` & `ROBOT_STATUS_IS_CHARGING` (0x2000) |
+| on charger | `BatteryState.is_on_charger_platform`, or `RobotState.status` & `ROBOT_STATUS_IS_ON_CHARGER` (0x1000) |
+| touched | `RobotState.touch_data.is_being_touched` (EventStream `robot_state`) |
+| picked up | `RobotState.status` & `ROBOT_STATUS_IS_PICKED_UP` (0x8); held: `ROBOT_STATUS_IS_BEING_HELD` (0x10000) |
+
+Note: `robot_state` arrives many times a second on an open `EventStream`; wire-pod should debounce.
+
+New, sent by the robot as `wally_event` lines:
+
+| line | when |
+|---|---|
+| `asleep=on` / `asleep=off` | the moment he falls asleep / wakes up |
+| `temp_c=<int>` | battery temperature in °C, when it changes by 2 °C or more |
+| both lines together | at start-up and every 5 min with the settings report, so wire-pod has values after its own restart |
+| `button=home_assistant` / `button=time_weather` | single press, when that option is set |
+| `notify=<kind>:<result>` | see section 1 |
+
+Example body: `asleep=off\ntemp_c=31`.
+
+---
+
+## 6. Error cases (summary)
+
+| case | robot behaviour |
+|---|---|
+| param > 255 bytes | must not be sent (CLAD length is one byte) |
+| unknown kind / empty text / bad flags syntax | dropped, logged, `notify=<kind>:dropped` |
+| unknown setting key or bad value | ignored, logged |
+| bad `light_custom` JSON or unknown state/pattern/colour | whole intent ignored, logged, stored custom unchanged |
+| `light_pack=custom` with nothing stored | WallyOS look until states are set |
+| wire-pod down or not on the local network | robot's POSTs fail silently; nothing is retried or queued |
+| robot without these features | intents ignored; `wally_report` has no `features` line |

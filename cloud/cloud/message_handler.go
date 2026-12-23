@@ -3146,34 +3146,9 @@ func (service *rpcService) UpdateAndRestart(ctx context.Context, in *extint.Upda
 	}, nil
 }
 
-// UploadDebugLogs will upload debug logs to S3, and return a url to the caller.
+// UploadDebugLogs stays in the app/SDK protocol, but WallyOS has no log upload (Anki's log storage is gone).
 func (service *rpcService) UploadDebugLogs(ctx context.Context, in *extint.UploadDebugLogsRequest) (*extint.UploadDebugLogsResponse, error) {
-	if !debugLogLimiter.Allow() {
-		return nil, grpc.Errorf(codes.ResourceExhausted, "Maximum upload rate exceeded. Please wait and try again later.")
-	}
-
-	/* disabling so we can build the gateway -bd
-
-	url, err := loguploader.UploadDebugLogs()
-	if err != nil {
-		log.Println("MessageHandler.UploadDebugLogs.Error: " + err.Error())
-		return nil, grpc.Errorf(codes.Internal, err.Error())
-	}
-	response := &extint.UploadDebugLogsResponse{
-		Status: &extint.ResponseStatus{
-			Code: extint.ResponseStatus_OK,
-		},
-		Url: url,
-	}
-	return response, nil
-	*/
-
-	response := &extint.UploadDebugLogsResponse{
-		Status: &extint.ResponseStatus{
-			Code: extint.ResponseStatus_OK,
-		},
-	}
-	return response, nil
+	return nil, grpc.Errorf(codes.Unimplemented, "Uploading debug logs is not part of WallyOS")
 }
 
 var lastResult *extint.CheckCloudResponse

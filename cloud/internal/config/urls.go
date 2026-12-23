@@ -14,7 +14,6 @@ type URLs struct {
 	Token          string  `json:"tms"`
 	Chipper        string  `json:"chipper"`
 	Check          string  `json:"check"`
-	LogFiles       string  `json:"logfiles"`
 	AppKey         string  `json:"appkey"`
 	OffboardVision *string `json:"offboard_vision,omitempty"`
 }
@@ -22,12 +21,11 @@ type URLs struct {
 // DefaultURLs provides a default, hard-coded configuration that can be used
 // if an expected configuration is not found on disk
 var DefaultURLs = URLs{
-	JDocs:    "jdocs-dev.api.anki.com:443",
-	Token:    "token-dev.api.anki.com:443",
-	Chipper:  "chipper-dev.api.anki.com:443",
-	Check:    "conncheck.global.anki-dev-services.com/ok",
-	LogFiles: "s3://anki-device-logs-dev/victor",
-	AppKey:   "",
+	JDocs:   "jdocs-dev.api.anki.com:443",
+	Token:   "token-dev.api.anki.com:443",
+	Chipper: "chipper-dev.api.anki.com:443",
+	Check:   "conncheck.global.anki-dev-services.com/ok",
+	AppKey:  "",
 }
 
 // Env represents the URLs associated with the most recent successful call to

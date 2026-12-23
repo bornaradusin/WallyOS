@@ -5,7 +5,6 @@ import (
 	"sync"
 
 	"github.com/digital-dream-labs/vector-cloud/internal/log"
-	"github.com/digital-dream-labs/vector-cloud/internal/logcollector"
 	"github.com/digital-dream-labs/vector-cloud/internal/offboard_vision"
 	"github.com/digital-dream-labs/vector-cloud/internal/token"
 	"github.com/digital-dream-labs/vector-cloud/internal/token/identity"
@@ -69,14 +68,6 @@ func Run(ctx context.Context, procOptions ...Option) {
 				jdocs.WithErrorListener(tokenServer.ErrorListener())},
 				opts.jdocOpts...)
 			jdocs.Run(ctx, jdocOpts...)
-		})
-	}
-	if opts.logcollectorOpts != nil {
-		launchProcess(&wg, func() {
-			logcollectorOpts := append([]logcollector.Option{logcollector.WithTokener(tokener),
-				logcollector.WithErrorListener(tokenServer.ErrorListener())},
-				opts.logcollectorOpts...)
-			logcollector.Run(ctx, logcollectorOpts...)
 		})
 	}
 	launchProcess(&wg, func() {

@@ -2,7 +2,6 @@ package cloudproc
 
 import (
 	"github.com/digital-dream-labs/vector-cloud/internal/jdocs"
-	"github.com/digital-dream-labs/vector-cloud/internal/logcollector"
 	"github.com/digital-dream-labs/vector-cloud/internal/token"
 	"github.com/digital-dream-labs/vector-cloud/internal/token/identity"
 	"github.com/digital-dream-labs/vector-cloud/internal/voice"
@@ -16,7 +15,6 @@ type options struct {
 	voiceOpts        []voice.Option
 	tokenOpts        []token.Option
 	jdocOpts         []jdocs.Option
-	logcollectorOpts []logcollector.Option
 }
 
 func WithVoice(process *voice.Process) Option {
@@ -49,16 +47,6 @@ func WithJdocs(jdocOptions ...jdocs.Option) Option {
 		if o.jdocOpts == nil {
 			// even if no options specified, code is saying "run jdocs plz" by calling this
 			o.jdocOpts = []jdocs.Option{}
-		}
-	}
-}
-
-func WithLogCollectorOptions(logcollectorOptions ...logcollector.Option) Option {
-	return func(o *options) {
-		o.logcollectorOpts = append(o.logcollectorOpts, logcollectorOptions...)
-		if o.logcollectorOpts == nil {
-			// even if no options specified, code is saying "run log collector plz" by calling this
-			o.logcollectorOpts = []logcollector.Option{}
 		}
 	}
 }

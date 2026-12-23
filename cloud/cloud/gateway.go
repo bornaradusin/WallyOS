@@ -39,7 +39,6 @@ var (
 	demoKeyPair            *tls.Certificate
 	demoCertPool           *x509.CertPool
 	cloudCheckLimiter      *MultiLimiter
-	debugLogLimiter        *MultiLimiter
 	userAuthLimiter        *MultiLimiter
 	switchboardManager     SwitchboardIpcManager
 	engineProtoManager     EngineProtoIpcManager
@@ -187,11 +186,6 @@ func mainGateway() {
 	cloudCheckLimiter = NewMultiLimiter(
 		rate.NewLimiter(rate.Every(10*time.Second), 1),
 		rate.NewLimiter(rate.Every(time.Minute), 3),
-	)
-
-	debugLogLimiter = NewMultiLimiter(
-		rate.NewLimiter(rate.Every(time.Minute), 1),
-		rate.NewLimiter(rate.Every(time.Hour), 3),
 	)
 
 	userAuthLimiter = NewMultiLimiter(

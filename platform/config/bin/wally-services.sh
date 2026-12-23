@@ -110,7 +110,8 @@ crash_note() {
 
 # ---------------------------------------------------------------------------------------------------------------
 # robot count: version, country (the server uses its own lookup of the connection; the time zone is only a fallback) and a code that changes every day and can't be traced back
-# to the robot. Once a day at a random time, one retry an hour later, then not again that day.
+# to the robot. Once a day, at a random time in the first hour of the day (UTC) so the day's count fills up early, or as
+# soon as he is on if he was off then; if it fails, again every hour until it gets through.
 country() {
   tz=$(cat /data/etc/timezone 2> /dev/null)
   c=""
@@ -123,7 +124,7 @@ robot_count() {
   now=$(( $(date -u +%s) % 86400 ))
   set -- $(cat "$S/count" 2> /dev/null)              # date due_seconds tries done
   if [ "$1" != "$today" ]; then
-    set -- "$today" $(awk -v s=$$ 'BEGIN { srand(); srand(srand() + s); print int(rand() * 86400) }') 0 0
+    set -- "$today" $(awk -v s=$$ 'BEGIN { srand(); srand(srand() + s); print int(rand() * 3600) }') 0 0
     echo "$*" > "$S/count"
   fi
   [ "$4" = 1 ] && return
@@ -135,11 +136,7 @@ robot_count() {
          --data "{\"v\":\"$ver\",\"c\":\"$(country)\",\"id\":\"$id\"}" "$COUNT_URL" 2> /dev/null)
   case "$code" in
     2*) echo "$today $2 $(( $3 + 1 )) 1" > "$S/count"; say "robot count: counted ($ver)" ;;
-    *)  if [ "$3" -ge 1 ]; then
-          echo "$today $2 $(( $3 + 1 )) 1" > "$S/count"         # failed twice: not again today
-        else
-          echo "$today $(( now + 3600 )) 1 0" > "$S/count"       # one more try in an hour
-        fi ;;
+    *)  echo "$today $(( now + 3600 )) $(( $3 + 1 )) 0" > "$S/count" ;;   # try again in an hour
   esac
 }
 

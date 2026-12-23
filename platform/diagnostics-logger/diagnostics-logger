@@ -27,7 +27,9 @@ collect_logs () {
     dmesg > $DIAG_LOGS/dmesg.txt
     top -n 1 > $DIAG_LOGS/top.txt
     gateway=$(netstat -rn | grep UG | tr -s " " | cut -d" " -f2) && ping -c 4 "$gateway" > $DIAG_LOGS/ping-gateway.txt
-    ping -c 4 anki.com > $DIAG_LOGS/ping-anki.txt
+    # wire-pod: the chipper host from the robot's server config, else escape-pod's name
+    wirepod=$(sed -n 's/.*"chipper"[[:space:]]*:[[:space:]]*"\([^":]*\).*/\1/p' /data/data/server_config.json 2>/dev/null | head -1)
+    ping -c 4 "${wirepod:-escapepod.local}" > $DIAG_LOGS/ping-wirepod.txt
     connmanctl services > $DIAG_LOGS/connman-services.txt
 
     mkdir -m 0760 -p $SSH_LOGS

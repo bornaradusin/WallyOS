@@ -19,12 +19,13 @@ type URLs struct {
 }
 
 // DefaultURLs provides a default, hard-coded configuration that can be used
-// if an expected configuration is not found on disk
+// if an expected configuration is not found on disk. WallyOS: wire-pod's escape-pod
+// defaults (what wire-pod writes into server_config.json in escape-pod mode).
 var DefaultURLs = URLs{
-	JDocs:   "jdocs-dev.api.anki.com:443",
-	Token:   "token-dev.api.anki.com:443",
-	Chipper: "chipper-dev.api.anki.com:443",
-	Check:   "conncheck.global.anki-dev-services.com/ok",
+	JDocs:   "escapepod.local:443",
+	Token:   "escapepod.local:443",
+	Chipper: "escapepod.local:443",
+	Check:   "escapepod.local/ok",
 	AppKey:  "",
 }
 

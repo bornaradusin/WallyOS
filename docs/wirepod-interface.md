@@ -64,11 +64,18 @@ The whole `param` is ≤ 255 bytes, so text is at most ~240 bytes.
 - Queue: at most 5 waiting items (the oldest is dropped when a 6th arrives); an item older than 12 hours is
   dropped. Items play one after the other, in order.
 - Text is never written to disk (not stored, not logged; the log shows only kind and length).
+- A `message` starts with the "hm-hm" sound and him saying "You've got a message. I'll show it on my screen.",
+  then the letter. Afterwards he asks "Want me to read it for you?" and listens without the wake word (the
+  answer is streamed in GAME mode, `StreamingIntentRequest.mode = RobotMode_GAME`): `intent_imperative_affirmative`
+  reads the text out, `intent_imperative_negative` gets "Okay.", silence or anything else and he carries on.
+  Not asked while his mics are muted or in quiet hours. wire-pod should not send a GAME-mode request that matches
+  nothing to its LLM.
 
 ### robot → wire-pod (optional to use)
 
-`wally_event` line `notify=<kind>:<result>` with result `done`, `held` (waiting for quiet hours/sleep),
-`dropped` (queue full, too old, or bad request), `interrupted` (a voice command or being picked up cut it off).
+`wally_event` line `notify=<kind>:<result>` with result `done`, `read_aloud` (a message he also read out after
+a yes), `dropped` (queue full, too old, or bad request), `interrupted` (a voice command or being picked up cut it
+off). Items waiting for quiet hours or sleep are not reported until they play.
 
 ---
 

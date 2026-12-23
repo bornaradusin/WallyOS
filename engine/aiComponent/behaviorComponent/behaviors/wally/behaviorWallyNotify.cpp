@@ -27,7 +27,8 @@ namespace Vector {
 
 namespace {
   // eye-only clips (gen_notify.py); the motors never move: head, lift and treads are locked out
-  const char* kLetterIn   = "anim_wally_fx_letter_in_01";    // hm-hm, glance up, eyes become the letter, it opens
+  const char* kHmHm       = "anim_wally_notify_hmhm_01";     // hm-hm, glance up and blink
+  const char* kLetterIn   = "anim_wally_fx_letter_in_01";    // eyes become the letter, it opens
   const char* kLetterRead = "anim_wally_fx_letter_read_01";  // 1 s, looped while the text types and is read
   const char* kLetterOut  = "anim_wally_fx_letter_out_01";   // letter back to eyes, blink, smile
   const char* kHop        = "anim_wally_announce_hop_01";    // chime, hop, glance left and right, smile
@@ -35,9 +36,13 @@ namespace {
   const u8 kNoMotors = (u8)AnimTrackFlag::HEAD_TRACK | (u8)AnimTrackFlag::LIFT_TRACK | (u8)AnimTrackFlag::BODY_TRACK;
   const float kAnimTimeout_s = 120.f;
 
-  // same reading speed as WallyFaceFx: 30 characters a second, then 1.8 s to finish reading
-  const float kTypeChars_s = 30.f;
-  const float kHoldAfter_s = 1.8f;
+  // what he says before showing a message (could become a setting)
+  const char* kMessageLine = "You've got a message. I'll show it on my screen.";
+
+  // same reading time as WallyFaceFx: 0.3 s fade, 13 characters a second, then 2.5 s to finish reading
+  const float kFade_s = .3f;
+  const float kTypeChars_s = 13.f;
+  const float kHoldAfter_s = 2.5f;
 }
 
 BehaviorWallyNotify::BehaviorWallyNotify(const Json::Value& config)
@@ -114,9 +119,11 @@ void BehaviorWallyNotify::PlayMessage()
   std::copy_n(text.data(), n, msg.text.begin());
   GetBEI().GetRobotInfo()._robot.SendMessage(RobotInterface::EngineToRobot(std::move(msg)));
 
-  const float read_s = (float)n / kTypeChars_s + kHoldAfter_s;
+  const float read_s = kFade_s + (float)(n + 1) / kTypeChars_s + kHoldAfter_s;
   const u32 loops = (u32)std::max(1.f, std::ceil(read_s));
   auto* seq = new CompoundActionSequential({
+    new PlayAnimationAction(kHmHm, 1, true, kNoMotors, kAnimTimeout_s),
+    new SayTextAction(kMessageLine),
     new PlayAnimationAction(kLetterIn, 1, true, kNoMotors, kAnimTimeout_s),
     new PlayAnimationAction(kLetterRead, loops, true, kNoMotors, kAnimTimeout_s),
     new PlayAnimationAction(kLetterOut, 1, true, kNoMotors, kAnimTimeout_s),

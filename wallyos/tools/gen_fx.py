@@ -328,12 +328,16 @@ def eyes_only(name, WK, extra, fx=()):
 
 UP = [0, 0, -11, 1, 46 / 52]                       # glance up: 11 px up, eyes a little flatter
 def up_blink(f, k): return [f[0], f[1], f[2], f[3], f[4] * k]
-# letter in: glance up and blink (0-900 ms), then vic-anim turns the eyes into the letter and opens it (900-2400)
+# hm-hm: glance up and blink, back to neutral (1.2 s); then he says he got a message (BehaviorWallyNotify)
 WK = [(0, L(), Rr(), F0, 0, 0), (150, L(), Rr(), F0, 0, 0), (500, L(), Rr(), UP, 0, 0), (620, L(), Rr(), UP, 0, 0),
-      (720, L(), Rr(), up_blink(UP, .1), 0, 0), (820, L(), Rr(), UP, 0, 0), (2400, L(), Rr(), UP, 0, 0)]
-eyes_only("anim_wally_fx_letter_in_01", WK, [ws(150, "Notify_HmHm")], [("LetterIn", 900, 1500, 0)])
+      (720, L(), Rr(), up_blink(UP, .1), 0, 0), (820, L(), Rr(), UP, 0, 0), (1100, L(), Rr(), F0, 0, 0),
+      (1200, L(), Rr(), F0, 0, 0)]
+eyes_only("anim_wally_notify_hmhm_01", WK, [ws(150, "Notify_HmHm")])
+# letter in: vic-anim turns his eyes into the letter and opens it (0-1500 ms)
+WK = [(0, L(), Rr(), F0, 0, 0), (1500, L(), Rr(), F0, 0, 0)]
+eyes_only("anim_wally_fx_letter_in_01", WK, [], [("LetterIn", 0, 1500, 0)])
 # reading: 1 s, looped by the behaviour for as long as the text needs (the face underneath is covered)
-WK = [(0, L(), Rr(), UP, 0, 0), (1000, L(), Rr(), UP, 0, 0)]
+WK = [(0, L(), Rr(), F0, 0, 0), (1000, L(), Rr(), F0, 0, 0)]
 eyes_only("anim_wally_fx_letter_read_01", WK, [], [("LetterRead", 0, 1000, 0)])
 # letter out: back to two eyes (0-800 ms, vic-anim), blink, happy squint, neutral
 WK = [(0, L(), Rr(), F0, 0, 0), (800, L(), Rr(), F0, 0, 0), (900, L(), Rr(), up_blink(F0, .1), 0, 0),
@@ -391,6 +395,6 @@ def write_header():
 
 if __name__ == "__main__":
     for a, kf in N.items():
-        write(a, kf, sounds=not a.startswith(("anim_wally_fx_letter_", "anim_wally_announce_")))
+        write(a, kf, sounds=not a.startswith(("anim_wally_fx_letter_", "anim_wally_announce_", "anim_wally_notify_")))
     write_header()
     print(len(N), "animations")

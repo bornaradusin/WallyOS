@@ -34,47 +34,6 @@ for f in sorted(os.listdir(W)):
 U32=lambda x: struct.pack("<I",x)
 def newid(i): return fnv1("wally_w_%d"%i)
 out=collections.OrderedDict((i,bytearray(r)) for i,r in wall.items() if i not in vobj)
-# ---- Alexa (removed from WallyOS): leave out its events and every object and sound that only they use.
-#      The mic mute on/off sounds sit in Anki's Alexa folder but are the mute sounds, so they stay.
-REPO=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-KEEP_ALEXA_FOLDER={"Play__Robot_Vic_Alexa__Sfx_Sml_State_Privacy_Mode_On","Play__Robot_Vic_Alexa__Sfx_Sml_State_Privacy_Mode_Off"}
-info=json.load(open(REPO+"/EXTERNALS/victor-audio-assets/metadata/Victor_Linux/SoundbanksInfo.json"))["SoundBanksInfo"]
-alexa_ev={fnv1(e["Name"]) for b in info["SoundBanks"] for e in b.get("IncludedEvents",[])
-          if "alexa" in e["Name"].lower() and e["Name"] not in KEEP_ALEXA_FOLDER}
-vall={}
-for f in os.listdir(V):
-    if f.endswith(".bnk"):
-        c=dict(chunks(open(os.path.join(V,f),"rb").read()))
-        if b"HIRC" in c:
-            for i,r in hirc_parse(c[b"HIRC"]): vall.setdefault(i,r)
-allo=dict(vall)
-for i,r in wall.items(): allo.setdefault(i,r)
-def reach(roots):
-    seen=set(); st=list(roots)
-    while st:
-        i=st.pop()
-        if i in seen: continue
-        seen.add(i); r=allo.get(i)
-        if r is None: continue
-        if r[0]==4: st+=list(struct.unpack_from("<%dI"%r[9],r,10))      # event -> actions
-        elif r[0]==3: st.append(struct.unpack_from("<I",r,11)[0])       # action -> target
-        st+=kids.get(i,[])
-    return seen
-events=[i for i,r in allo.items() if r[0]==4]
-kept=reach([e for e in events if e not in alexa_ev])
-alexa_only=reach([e for e in events if e in alexa_ev])-kept
-grew=True
-while grew:                                    # containers left empty by the above go too
-    grew=False
-    for i in list(out):
-        if i not in alexa_only and i not in kept and kids.get(i) and all(c in alexa_only for c in kids[i]):
-            alexa_only.add(i); grew=True
-src=lambda r: struct.unpack_from("<I",r,14)[0]   # sound -> its media id
-alexa_media={src(allo[i]) for i in alexa_only if i in allo and allo[i][0]==2}
-alexa_media-={src(r) for i,r in allo.items() if r[0]==2 and i not in alexa_only}
-for i in alexa_only: out.pop(i,None)
-for m in alexa_media: media.pop(m,None)
-print("Alexa left out: objects",len(alexa_only),"| sounds",len(alexa_media))
 clones={}
 def clone(i, parent_old, parent_new):
     """Clone WireOS object i (and its subtree) under a new id, reparented from parent_old to parent_new."""
@@ -92,6 +51,10 @@ for p in list(out.keys()):
     for c in kids.get(p,[]):
         if c in vobj and c in wall:
             cn=clone(c,p,p); out[p]=bytearray(bytes(out[p]).replace(U32(c),U32(cn))); changed+=1
+# Wwise refuses the whole bank if a parent lists a child it cannot find: stop the build instead
+known=set(out)|vobj
+lost=[(p,c) for p,r in out.items() if r[0] in (5,6,7,9,10,11) for c in kids.get(p,[]) if c not in known and U32(c) in bytes(r)]
+if lost: raise SystemExit("Wally_WireOS_extra: parents list children that are not in any bank: %s" % lost[:10])
 print("WireOS-only objects:",len([i for i in wall if i not in vobj]),"| shared children cloned:",changed,"| clone objects:",len(clones))
 struct.pack_into("<I",bk,4,fnv1("Wally_WireOS_extra")); ch=[(b"BKHD",bytes(bk))]
 di=b""; da=b""
@@ -114,11 +77,6 @@ open(os.path.join(OUT,"Wally_WireOS_extra.bnk"),"wb").write(pack(ch))
 S=os.environ.get("WALLYOS_ROOT", "/mnt/media/builder/projects/wallyos") + "/banks-work/sound-test"
 for f in os.listdir(S):
     if f.startswith(("Wally_X_","Wally_T_")): os.remove(os.path.join(S,f))
-gone=0
-for d,_,fs in os.walk(S):                      # Alexa's streamed sound files
-    for f in fs:
-        if f.endswith(".wem") and f[:-4].isdigit() and int(f[:-4]) in alexa_media: os.remove(os.path.join(d,f)); gone+=1
-print("Alexa sound files removed:",gone)
 import shutil; shutil.copy2(os.path.join(OUT,"Wally_WireOS_extra.bnk"),S)
 d=json.load(open(S+"/SoundbankBundleInfo.json")); d=[x for x in d if not x["soundbank_name"].startswith(("Wally_X_","Wally_T_","Wally_WireOS"))]
 d.append({"bundle_name":"Wally_WireOS_extra","language":"SFX","path":"Wally_WireOS_extra.bnk","soundbank_name":"Wally_WireOS_extra"})

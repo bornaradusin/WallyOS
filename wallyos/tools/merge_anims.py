@@ -9,6 +9,7 @@ Rules applied per clip name:
   2. compiled clips: Viccyware's, then WireOS's for names nobody else has
   3. a compiled clip that an engine JSON clip replaces is left out, so nothing is loaded twice
 Non-animation files (groups, sprites, composite images): Viccyware's, WireOS fills missing paths.
+Alexa's clips, groups and face pictures are left out (WallyOS has no Alexa; nothing else uses them).
 Output mirrors the robot's assets layout in banks-work/anim-merge/robot."""
 import os, sys, shutil, tarfile, json, glob, subprocess, tempfile, re
 ROOT = os.environ.get("WALLYOS_ROOT", "/mnt/media/builder/projects/wallyos")
@@ -25,6 +26,12 @@ shutil.rmtree(OUT, ignore_errors=True); os.makedirs(M); os.makedirs(D + "/assets
 os.makedirs(D + "/config/engine/animations")
 TMP = tempfile.mkdtemp(dir=OUT)
 
+# ---------- Alexa (removed from WallyOS): its clips, groups and face pictures are not shipped
+def alexa_clip(n): return n.startswith("anim_avs_")
+def alexa_group(rel): return os.path.basename(rel).startswith("ag_avs_") or rel.split(os.sep)[:2] == ["animationGroups", "AVS"]
+def alexa_sprite(rel): return re.search(r"(^|/)face_(alexa|avs)", rel.replace(os.sep, "/")) is not None
+alexa_left_out = {"clips": 0, "files": 0}
+
 # ---------- 1. engine JSON clips: Viccyware, then WireOS's originals for missing names
 subprocess.run(f"git -C {REPO} archive {WIREOS_BASE} resources/config/engine/animations | tar -x -C {TMP}",
                shell=True, check=True)
@@ -33,6 +40,8 @@ engine = {}                                   # clip name -> source
 for src, base in (("viccy", VE), ("wireos", WE)):
     for f in sorted(glob.glob(base + "/*.json")):
         names = list(json.load(open(f)))
+        if any(alexa_clip(n) for n in names):
+            alexa_left_out["clips"] += len(names); continue
         if any(n in engine for n in names):
             continue                          # Viccyware already has this clip
         shutil.copy2(f, D + "/config/engine/animations/")
@@ -67,6 +76,7 @@ def add_tar(tar, bin_name, taken):
     keep = []
     for m in mem:
         p = os.path.join(o, m.name); nl = vad.get_anim_name_and_length(p)
+        if any(alexa_clip(n) for n in nl): alexa_left_out["clips"] += len(nl); continue
         if any(n in taken for n in nl): stats["dup_clips_left_out"] += len(nl); continue
         keep.append(p); mapping.update(nl); taken.update(nl)
     if not keep: stats["dropped_all_dup"] += 1; return
@@ -79,6 +89,10 @@ def add_tar(tar, bin_name, taken):
 def add_bin(path, bin_name, taken):
     """committed .bin: ship as is, or rebuilt without clips somebody else already has"""
     clips = decode_bin(path)
+    alexa = [c for c in clips if alexa_clip(c["Name"])]
+    alexa_left_out["clips"] += len(alexa)
+    clips = [c for c in clips if not alexa_clip(c["Name"])]
+    if not clips: return
     keep = [c for c in clips if c["Name"] not in taken]
     stats["dup_clips_left_out"] += len(clips) - len(keep)
     if not keep: stats["dropped_all_dup"] += 1; return
@@ -104,8 +118,14 @@ print("compiled:", stats)
 
 # ---------- 3. everything else: Viccyware first, WireOS fills missing paths
 def files(base):
-    return {os.path.relpath(os.path.join(d, f), base) for d, _, fs in os.walk(base) for f in fs
-            if not os.path.relpath(d, base).split(os.sep)[0] == "animations"}
+    out = set()
+    for d, _, fs in os.walk(base):
+        if os.path.relpath(d, base).split(os.sep)[0] == "animations": continue
+        for f in fs:
+            r = os.path.relpath(os.path.join(d, f), base)
+            if alexa_group(r) or alexa_sprite(r): alexa_left_out["files"] += 1; continue
+            out.add(r)
+    return out
 vf, wf = files(VI), files(WO)
 for base, rels in ((VI, vf), (WO, wf - vf)):
     for r in rels:
@@ -114,6 +134,10 @@ for base, rels in ((VI, vf), (WO, wf - vf)):
 print("other files: viccy", len(vf), "wireos fill", len(wf - vf))
 for sub in dep.UNPACK_INTO_SUBDIR:
     for t in sorted(glob.glob(f"{M}/sprites/{sub}/*.tar")): dep.unpack_tarball(t, put_in_subdir=True)
+for p in sorted(glob.glob(M + "/sprites/**/*", recursive=True)):   # Alexa pictures that came out of a sprite tarball
+    if alexa_sprite(os.path.relpath(p, M)) and os.path.lexists(p):
+        shutil.rmtree(p) if os.path.isdir(p) else os.remove(p); alexa_left_out["files"] += 1
+print("Alexa left out:", alexa_left_out)
 for sub in ("animationGroups", "sprites", "compositeImageResources"):
     shutil.copytree(M + "/" + sub, D + "/assets/" + sub, ignore=shutil.ignore_patterns("*.tar"))
 

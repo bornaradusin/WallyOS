@@ -18,25 +18,18 @@
 #include <functional>
 #include <memory>
 #include <array>
-#include <mutex>
 #include <string>
 
 namespace Anki {
   namespace AudioUtil {
     class SpeechRecognizer;
     struct SpeechRecognizerCallbackInfo;
-    struct SpeechRecognizerIgnoreReason;
   }
   namespace Vector {
-    class Alexa;
     namespace Anim {
       class AnimContext;
     }
-    class NotchDetector;
     class SpeechRecognizerPicovoice;
-  }
-  namespace Util {
-    class Locale;
   }
 }
 
@@ -56,57 +49,19 @@ public:
   SpeechRecognizerSystem& operator=(const SpeechRecognizerSystem& other) = delete;
   
   using TriggerWordDetectedCallback = std::function<void(const AudioUtil::SpeechRecognizerCallbackInfo& info)>;
-  using AlexaTriggerWordDetectedCallback = std::function<void(const AudioUtil::SpeechRecognizerCallbackInfo& info,
-                                                              const AudioUtil::SpeechRecognizerIgnoreReason& reason)>;
   
   // Init Vector trigger detector
   // Note: This always happens at boot
   void InitVector(TriggerWordDetectedCallback callback);
 
-  // set whether the notch detector should be active (for alexa keyword only). When active,
-  // alexa triggers get dropped if we detect a notch.
-  void ToggleNotchDetector(bool active);
-  
-  // add 'raw' audio samples
-  void UpdateNotch(const AudioUtil::AudioSample* audioChunk, unsigned int audioDataLen);
-
   // Update recognizer audio
   // NOTE: Always call from the same thread
   void Update(const AudioUtil::AudioSample * audioData, unsigned int audioDataLen, bool vadActive);
-  
-  void UpdateTriggerForLocale(const Util::Locale& newLocale);
-  
-  // Alexa Methods
-  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-  // Alexa has been set active set current locale and callback for Alexa trigger recognitions
-  void ActivateAlexa(const Util::Locale& locale, AlexaTriggerWordDetectedCallback callback);
-  
-  // Alexa has been disabled, turn off the "Alexa" recognizer
-  void DisableAlexa();
-  
-  // Start/Stop playback recognizer when Alexa is in Speaking state
-  void SetAlexaSpeakingState(bool isSpeaking);
-  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 
 private:
 
-  const Anim::AnimContext*                    _context = nullptr;
   std::unique_ptr<SpeechRecognizerPicovoice>  _victorTrigger;
-
-  TriggerWordDetectedCallback                 _alexaTrigger;
-  Alexa*                                      _alexaComponent = nullptr;
-  bool                                        _isAlexaActive = false;
-  std::atomic_bool                            _isAlexaLocaleEnabled{ false };
-
-  std::unique_ptr<SpeechRecognizerPicovoice>  _alexaPlaybackTrigger;
-  std::atomic_uint64_t                        _playbackTrigerSampleIdx{ 0 };
-  std::atomic_bool                            _isDisableAlexaPending{ false };
-
-  
-  std::shared_ptr<NotchDetector>              _notchDetector;
-  std::mutex                                  _notchMutex;
-  bool                                        _notchDetectorActive = false;
 
   // WallyOS: the wake word detector only runs while the mic VAD hears something, so keep the last few hundred ms of
   // the skipped audio and give it to the detector first when the VAD wakes up (a soft "Hey" isn't cut off)
@@ -115,19 +70,6 @@ private:
   std::array<std::array<AudioUtil::AudioSample, kPreRollChunkSamples>, kPreRollMaxChunks> _preRoll;
   size_t                                      _preRollHead = 0;   // next slot to write
   size_t                                      _preRollCount = 0;  // valid chunks
-  
-  // Alexa Methods
-  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-  // Init Alexa trigger detector
-  // Note: This is done after Alex user has been authicated
-  void InitAlexa(const AlexaTriggerWordDetectedCallback callback);
-
-  // Init Alex playback trigger detector
-  void InitAlexaPlayback(TriggerWordDetectedCallback callback);
-
-  // Check Alexa component states to update _isAlexaActive flag
-  void UpdateAlexaActiveState();
-  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 };
 
 

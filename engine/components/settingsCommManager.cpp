@@ -74,17 +74,6 @@ namespace
   }
   CONSOLE_FUNC(DebugSetEyeColor, kConsoleGroup);
   
-  // NOTE: Need to keep kButtonWakeWords in sync with enum ButtonWakeWord in settings.proto
-  constexpr const char* kButtonWakeWords = "BUTTON_WAKEWORD_HEY_VECTOR,BUTTON_WAKEWORD_ALEXA";
-  CONSOLE_VAR_ENUM(u8, kButtonWakeWord, kConsoleGroup, 0, kButtonWakeWords);
-  void DebugSetButtonWakeWord(ConsoleFunctionContextRef context)
-  {
-    s_SettingsCommManager->HandleRobotSettingChangeRequest(external_interface::RobotSetting::button_wakeword,
-                                                           Json::Value(kButtonWakeWord),
-                                                           kUpdateSettingsJdoc);
-  }
-  CONSOLE_FUNC(DebugSetButtonWakeWord, kConsoleGroup);
-
   void DebugSetLocale(ConsoleFunctionContextRef context)
   {
     const std::string& localeValue = ConsoleArg_Get_String(context, "localeValue");
@@ -361,9 +350,6 @@ void SettingsCommManager::RefreshConsoleVars()
 
   const auto& eyeColorValue = _settingsManager->GetRobotSettingAsUInt(external_interface::RobotSetting::eye_color);
   kEyeColor = static_cast<u8>(eyeColorValue);
-  
-  const auto& buttonWakeWordValue = _settingsManager->GetRobotSettingAsUInt(external_interface::RobotSetting::button_wakeword);
-  kButtonWakeWord = static_cast<u8>(buttonWakeWordValue);
 #endif
 }
 
@@ -552,16 +538,7 @@ void SettingsCommManager::OnRequestUpdateSettings(const external_interface::Upda
       saveToCloudImmediately |= _settingsManager->DoesSettingUpdateCloudImmediately(external_interface::RobotSetting::time_zone);
     }
   }
-  
-  if (settings.oneof_button_wakeword_case() == external_interface::RobotSettingsConfig::OneofButtonWakewordCase::kButtonWakeword)
-  {
-    if (HandleRobotSettingChangeRequest(external_interface::RobotSetting::button_wakeword,
-                                        Json::Value(settings.button_wakeword())))
-    {
-      updateSettingsJdoc = true;
-      saveToCloudImmediately |= _settingsManager->DoesSettingUpdateCloudImmediately(external_interface::RobotSetting::button_wakeword);
-    }
-  }
+  // button_wakeword (Hey Vector / Alexa on the back button) stays in the app protocol, but WallyOS has no Alexa: ignored
 
   // The request can handle multiple settings changes, but we only update the jdoc once, for efficiency
   if (updateSettingsJdoc)

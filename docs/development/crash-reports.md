@@ -17,9 +17,9 @@ The crash report file is found on the robot at `/data/data/com.anki.victor/cache
 
 When Victor is running you may see some of these files with a size of zero.  That's because we open the file when the process starts.  When Victor shuts down normally those files should disappear.
 
-## Automatic uploading/deletion
+## Uploading
 
-When victor is running on the robot, every 60 seconds a process called vic-crashuploader runs.  It looks for files ending in ".dmp" in the crash folder that have a non-zero size and are not held by any process.  If running a local victor build, the file is simply renamed to append ".local" to the filename.  If not (e.g. running a build that came from TeamCity), it first attempts to upload the crash dump file to Backtrace IO, our third-party crash reporting service.  If the upload succeeds the file is then renamed to append ".uploaded" to the filename. vic-crashuploader also deletes all but the newest 50 ".uploaded" and/or ".local" files on the robot to give developers a chance to examine them, without filling up robot storage.
+WallyOS keeps crash dumps on the robot only; nothing uploads them.
 
 ## Backtrace IO and symbolication of call stacks (WIP)
 

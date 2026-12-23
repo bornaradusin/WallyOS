@@ -41,6 +41,5 @@ alias vicos-which='GET_GIT_ROOT; ${GIT_PROJ_ROOT}/project/victor/scripts/vicos_w
 #
 # Log management
 #
-alias victor_log_upload='GET_GIT_ROOT; ${GIT_PROJ_ROOT}/project/victor/scripts/victor_log_upload.sh'
 alias victor_log_download='GET_GIT_ROOT; ${GIT_PROJ_ROOT}/project/victor/scripts/victor_log_download.sh'
 

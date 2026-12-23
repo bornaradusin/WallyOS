@@ -27,12 +27,6 @@ namespace webots {
   class Supervisor;
 }
 namespace Anki {
-  namespace Vector {
-    class DASManager;
-  }
-}
-
-namespace Anki {
 namespace Vector {
 
 enum class DesiredCPUFrequency : uint32_t {
@@ -217,9 +211,7 @@ public:
   
 protected:
    // Return true if robot has a valid EMR.
-   // This function is "off limits" to normal robot services
-   // but allows vic-dasmgr to check for ESN without crashing.
-  friend class DASManager;
+   // This function is "off limits" to normal robot services.
   bool HasValidEMR() const;
 
 private:

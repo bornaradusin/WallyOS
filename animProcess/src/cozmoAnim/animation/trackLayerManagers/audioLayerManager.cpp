@@ -42,7 +42,7 @@ AudioLayerManager::AudioLayerManager(const Util::RandomGenerator& rng)
                                                     const BlinkEventList& eventList,
                                                     const TimeStamp_t timeSinceAnimStart_ms)
 {
-  if (!_enabled || !kEnableKeepAliveEyeBlinkAudioEvents) {
+  if (!kEnableKeepAliveEyeBlinkAudioEvents) {
     return RESULT_OK;
   }
   
@@ -76,7 +76,7 @@ Result AudioLayerManager::AddEyeDartToAudioTrack(const std::string& layerName,
                                                  const TimeStamp_t interpolationTime_ms,
                                                  const TimeStamp_t timeSinceAnimStart_ms)
 {
-  if (!_enabled || !kEnableKeepAliveEyeDartAudioEvents) {
+  if (!kEnableKeepAliveEyeDartAudioEvents) {
     return RESULT_OK;
   }
   
@@ -106,7 +106,7 @@ Result AudioLayerManager::AddEyeDartToAudioTrack(const std::string& layerName,
 Result AudioLayerManager::AddEyeSquintToAudioTrack(const std::string& layerName,
                                                    const TimeStamp_t timeSinceAnimStart_ms)
 {
-  if (!_enabled || !kEnableKeepAliveEyeSquintAudioEvents) {
+  if (!kEnableKeepAliveEyeSquintAudioEvents) {
     return RESULT_OK;
   }
   
@@ -129,10 +129,6 @@ Result AudioLayerManager::AddEyeSquintToAudioTrack(const std::string& layerName,
 void AudioLayerManager::GenerateGlitchAudio(u32 numFramesToGen,
                                             Animations::Track<RobotAudioKeyFrame>& outTrack) const
 {
-  if (!_enabled) {
-    return;
-  }
-  
   // TODO: VIC-447: Restore glitching
   /*
   float prevGlitchAudioSampleVal = 0.f;

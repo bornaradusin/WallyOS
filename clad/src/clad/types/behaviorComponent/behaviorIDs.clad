@@ -16,7 +16,6 @@ enum uint_16 BehaviorID {
   Wait_TestInjectable,
 
   // devBehaviors
-  AcousticTestMode,
   DevBaseBehavior,
   DevBatteryLogging,
   DevCubeSpinner,
@@ -65,10 +64,6 @@ enum uint_16 BehaviorID {
   // devBehaviors
   SnakeGame,
   TestStackMonitors,
-
-  // victorBehaviorTree/alexa
-  Alexa,
-  AlexaSignInOut,
 
   // victorBehaviorTree/appBehaviors
   ChangeEyeColor,

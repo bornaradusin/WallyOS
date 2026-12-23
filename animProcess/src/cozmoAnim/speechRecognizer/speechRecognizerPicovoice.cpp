@@ -22,12 +22,6 @@
 
 const char* model_path   = "/anki/data/assets/cozmo_resources/assets/picovoice/porcupine_params.pv";
 
-// alexa
-const char* alexa_ppn    = "/anki/data/assets/cozmo_resources/assets/picovoice/alexa.ppn";
-const char* custom_alexa_ppn   = "/data/data/com.anki.victor/persistent/picovoice/custom_alexa.ppn";
-const char* sensitivity_path_alexa = "/data/data/com.anki.victor/persistent/picovoice/sensitivity_alexa";
-float default_sensitivity_alexa = 0.50f;
-
 // victor
 const char* custom_ppn   = "/data/data/com.anki.victor/persistent/picovoice/custom_1-5-0.ppn";
 const char* default_ppn  = "/anki/data/assets/cozmo_resources/assets/picovoice/wally.ppn";  // WallyOS: wake word Hey Wally by default (own model in persistent/ still wins)
@@ -80,11 +74,10 @@ SpeechRecognizerPicovoice& SpeechRecognizerPicovoice::operator=(SpeechRecognizer
   return *this;
 }
 
-bool SpeechRecognizerPicovoice::Init(bool useHeyVector, bool useAlexa)
+bool SpeechRecognizerPicovoice::Init()
 {
   std::lock_guard<std::recursive_mutex> lock(_impl->recogMutex);
 
-  const char* ppn_to_use_alexa = alexa_ppn;
   const char* ppn_to_use_victor = default_ppn;
   struct stat st{};
 
@@ -96,28 +89,11 @@ bool SpeechRecognizerPicovoice::Init(bool useHeyVector, bool useAlexa)
     _impl->pvObj = nullptr;
   }
 
-  if (stat(custom_alexa_ppn, &st) == 0) {
-      ppn_to_use_alexa = custom_alexa_ppn;
-  }
-
   if (stat(custom_ppn, &st) == 0) {
       ppn_to_use_victor = custom_ppn;
   }
 
-  float sensitivity_alexa = default_sensitivity_alexa;
   float sensitivity_victor = default_sensitivity_victor;
-
-  std::ifstream sensFileAlexa(sensitivity_path_alexa);
-  if (sensFileAlexa.is_open()) {
-    std::string line;
-    if (std::getline(sensFileAlexa, line)) {
-      std::istringstream iss(line);
-      float val = 0.0f;
-      if ((iss >> val) && val >= 0.0f && val <= 1.0f) {
-        sensitivity_alexa = val;
-      }
-    }
-  }
 
   std::ifstream sensFile(sensitivity_path_victor);
   if (sensFile.is_open()) {
@@ -131,53 +107,23 @@ bool SpeechRecognizerPicovoice::Init(bool useHeyVector, bool useAlexa)
     }
   }
 
-  std::vector<const char*> ppns;
-  std::vector<float> sensitivities;
+  std::vector<const char*> ppns{ ppn_to_use_victor };
+  std::vector<float> sensitivities{ sensitivity_victor };
   _impl->keywords.clear();
-
-  if (useAlexa) {
-    ppns.push_back(ppn_to_use_alexa);
-    sensitivities.push_back(sensitivity_alexa);
-    _impl->keywords.push_back(kAlexaKeyword);
-  }
-
-  if (useHeyVector) {
-    ppns.push_back(ppn_to_use_victor);
-    sensitivities.push_back(sensitivity_victor);
-    _impl->keywords.push_back(kHeyVectorKeyword);
-  }
+  _impl->keywords.push_back(kHeyVectorKeyword);
 
   const auto init = [&]() {
     return pv_porcupine_multiple_keywords_init(model_path, (int) ppns.size(), ppns.data(), sensitivities.data(),
                                                &_impl->pvObj);
   };
 
-  LOG_INFO("SpeechRecognizerPicovoice.Init", "Using sensitivity: %.4f, alexa sensitivity: %.4f",
-           sensitivity_victor, sensitivity_alexa);
+  LOG_INFO("SpeechRecognizerPicovoice.Init", "Using sensitivity: %.4f", sensitivity_victor);
   pv_status_t status = init();
 
   if (status != PV_STATUS_SUCCESS) {
-      if (useHeyVector && ppn_to_use_victor == custom_ppn) {
+      if (ppn_to_use_victor == custom_ppn) {
           LOG_INFO("SpeechRecognizerPicovoice.Init", "loading default pv model");
           ppns.front() = default_ppn;
-          status = init();
-      }
-  }
-
-  if (status != PV_STATUS_SUCCESS) {
-      if (useHeyVector && ppn_to_use_alexa == custom_alexa_ppn) {
-          LOG_INFO("SpeechRecognizerPicovoice.Init", "loading default pv model");
-          ppns.front() = default_ppn;
-          status = init();
-      }
-  }
-
-  if (status != PV_STATUS_SUCCESS) {
-      if (useHeyVector && useAlexa) {
-          LOG_WARNING("SpeechRecognizerPicovoice.Init", "loading without alexa keyword");
-          ppns.pop_back();
-          sensitivities.pop_back();
-          _impl->keywords.pop_back();
           status = init();
       }
   }
@@ -236,18 +182,6 @@ void SpeechRecognizerPicovoice::Reset()
 {
   std::lock_guard<std::recursive_mutex> lock(_impl->recogMutex);
   _impl->reset = true;
-}
-
-bool SpeechRecognizerPicovoice::HasKeyword(const std::string& keyword) const
-{
-  std::lock_guard<std::recursive_mutex> lock(_impl->recogMutex);
-  return std::find(_impl->keywords.begin(), _impl->keywords.end(), keyword) != _impl->keywords.end();
-}
-
-uint64_t SpeechRecognizerPicovoice::GetSampleCount() const
-{
-  std::lock_guard<std::recursive_mutex> lock(_impl->recogMutex);
-  return _impl->sampleCount;
 }
 
 void SpeechRecognizerPicovoice::StartInternal()

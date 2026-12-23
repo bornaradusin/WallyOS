@@ -108,7 +108,7 @@ void RobotManager::Shutdown(ShutdownReason reason)
       DASMSG_SEND();
   
       // Send fault code
-      // Fault code handler will kill vic-dasMgr and do other stuff as necessary
+      // The fault code handler does what is necessary
 
       // For simplicity, make sure that the ShutdownReason and corresponding
       // FaultCode are named the same.

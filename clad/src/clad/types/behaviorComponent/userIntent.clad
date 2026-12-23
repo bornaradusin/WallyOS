@@ -136,8 +136,6 @@ union dupes_allowed UserIntent
   // PLEASE KEEP ALPHABETIZED 
   // thank you in advance for caring
 
-  UserIntent_Void             amazon_signin,
-  UserIntent_Void             amazon_signout,
   UserIntent_Void             blackjack_hit,
   UserIntent_Void             blackjack_stand,
   UserIntent_Void             blackjack_playagain,

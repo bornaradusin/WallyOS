@@ -189,10 +189,7 @@ namespace Anim {
     // for display on a debug screen
     void RedirectFaceImagesToDebugScreen(bool redirect) { _redirectFaceImagesToDebugScreen = redirect; }
     
-    void SetOnCharger(bool onCharger);
-    
-    // When on the charger, the robot won't play any motion or audio frames, irrespective of locked tracks
-    void SetFrozenOnCharger(bool enabled);
+    void SetOnCharger(bool onCharger) { _onCharger = onCharger; }
 
     // Procedural Eye
     void ProcessAddOrUpdateEyeShift(const RobotInterface::AddOrUpdateEyeShift& msg);
@@ -315,8 +312,6 @@ namespace Anim {
     std::vector<NewAnimationCallback> _newAnimationCallbacks;
     
     bool _onCharger = false;
-    
-    bool _frozenOnCharger = false;
     
     static uint16_t _numLayersRendered;
 

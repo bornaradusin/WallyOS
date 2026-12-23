@@ -68,18 +68,6 @@
     "enabled": false
   },
   {
-    "feature": "Alexa",
-    "enabled": false
-  },
-  {
-    "feature": "Alexa_UK",
-    "enabled": false // this must match kAlexaEnabledInUK
-  },
-  {
-    "feature": "Alexa_AU",
-    "enabled": false // this must match kAlexaEnabledInAU
-  },
-  {
     "feature": "HeldInPalm",
     "enabled": true
   },

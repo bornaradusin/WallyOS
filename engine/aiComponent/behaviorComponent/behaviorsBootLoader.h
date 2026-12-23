@@ -109,7 +109,6 @@ private:
     BehaviorID devBaseBehavior; // for people who want it to turn on, eyes too, but not go anywhere
     BehaviorID prDemoBehavior; // for the pr demo
     BehaviorID selfTestBehavior; // for self test
-    BehaviorID acousticTestBehavior; // for acoustic testing
   };
   
   Behaviors _behaviors;
@@ -117,7 +116,6 @@ private:
   OnboardingStages _stage;
   
   int _countUntilResetOnboarding = 0;
-  bool _wasAcousticTestMode = false;
   std::list<Anki::Util::IConsoleFunction> _consoleFuncs;
 };
 

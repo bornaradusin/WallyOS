@@ -451,14 +451,6 @@ void TrackLayerComponent::ApplyFaceLayersToAnim(Animation* anim,
   }
 }
  
-// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-void TrackLayerComponent::EnableProceduralAudio(bool enabled)
-{
-  if (_audioLayerManager)
-  {
-    _audioLayerManager->EnableProceduralAudio(enabled);
-  }
-}
 
 }
 }

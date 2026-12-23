@@ -97,9 +97,8 @@ enum : uint16_t {
 
 
   // --------- Shutdown codes ----------
-  // These codes result in only vic-dasmgr being stopped so that
-  // a DAS message for the shutdown can be backed up to file 
-  // (and in some cases a graphic displayed) as quickly as possible.
+  // These codes are for a shutdown
+  // (in some cases a graphic is displayed as quickly as possible).
   
   // An appropriate graphic is displayed by faultCodeDisplay.cpp
   // when it receives these codes.

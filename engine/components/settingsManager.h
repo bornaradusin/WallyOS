@@ -117,12 +117,10 @@ private:
   bool ApplySettingEyeColor();
   bool ApplySettingLocale();
   bool ApplySettingTimeZone();
-  bool ApplySettingButtonWakeWord();
   bool ValidateSettingMasterVolume();
   bool ValidateSettingEyeColor();
   bool ValidateSettingLocale();
   bool ValidateSettingDefaultLocation();
-  bool ValidateSettingButtonWakeWord();
   bool ExecCommand(const std::vector<std::string>& args);
 
   // request that the specified RobotSetting is not immediately applied, but some other source will apply it

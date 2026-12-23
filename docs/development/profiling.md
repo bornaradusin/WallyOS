@@ -102,7 +102,6 @@ Current Victor processes are:
 
 * vic-anim
 * vic-cloud
-* vic-dasmgr
 * vic-engine
 * vic-gateway
 * vic-neuralnets

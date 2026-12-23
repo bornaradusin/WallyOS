@@ -60,8 +60,7 @@ Note: these can be persisted through the `LOAD console vars` and `SAVE console v
 ### liblog
 
 Anki processes (and many system processes) log messages using the Android log interface `liblog`.
-On VicOS robots, the `liblog` library is modified to forward all messages to `syslog`. DAS messages
-(anything with a leading '@') are also sent to `logd` to be read and processed by the `vic-dasmgr` application.
+On VicOS robots, the `liblog` library is modified to forward all messages to `syslog`.
 
 Log messages are sent over a domain socket to the userspace service where they are stored in memory much like `syslog`.
 

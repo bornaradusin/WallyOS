@@ -10,11 +10,11 @@
   var tableDirty = true;
   var entryCount = 0;
 
-  var dataColumns = ['result', 'score', 'startTime_ms', 'endTime_ms', 'startSampleIndex', 'endSampleIndex', 'notch', 'playback'];
+  var dataColumns = ['result', 'score', 'startTime_ms', 'endTime_ms', 'startSampleIndex', 'endSampleIndex'];
   // pretty versions of that
-  var prettyColumns = ["TriggerCount", 'Result', 'Score', 'StartTime ms', 'EndTime ms', 'StartSampleIdx', 'EndSampleIdx', 'Notch', 'PlaybackRecog'];
+  var prettyColumns = ["TriggerCount", 'Result', 'Score', 'StartTime ms', 'EndTime ms', 'StartSampleIdx', 'EndSampleIdx'];
   // should it be displayed by default
-  var enabledColumns = [true, true, true, true, true, true, true, true, true];
+  var enabledColumns = [true, true, true, true, true, true, true];
 
   function CreateTable( elem ) {
     // create the DataTable with prettyColumns as headers

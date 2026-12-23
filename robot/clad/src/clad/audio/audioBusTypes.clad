@@ -6,18 +6,12 @@ namespace Bus {
 
 enum uint_32 BusType
 {
-  Alexa_Robot = 3848958671,
   Dev_Bus = 2403041217,
   Dev_General_Bus = 948416556,
   Dev_Squawk_Bus = 3005198374,
   Invalid = 0,
   Master_Audio_Bus = 3803692087,
   Master_Secondary_Bus = 805203703,
-  Victor_Alexa_External_Alerts = 3090461196,
-  Victor_Alexa_External_Media = 2178320975,
-  Victor_Alexa_External_Notifications = 1729380023,
-  Victor_Alexa_External_Voice = 2885659541,
-  Victor_Alexa_Sfx = 2919936160,
   Victor_Robot = 3435543205,
   Victor_Robot_External = 1731724381,
   Victor_Robot_Sfx_Character_Buses = 2278572386,

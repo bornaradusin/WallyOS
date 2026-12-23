@@ -645,10 +645,6 @@ func (service *rpcService) ListAnimations(ctx context.Context, in *extint.ListAn
 				if animName == endOfAnimationList {
 					done = true
 				} else {
-					if strings.Contains(animName, "_avs_") {
-						// VIC-11583 All Alexa animation names contain "_avs_". Prevent these animations from reaching the SDK.
-						continue
-					}
 					var newAnim = extint.Animation{
 						Name: animName,
 					}
@@ -699,8 +695,8 @@ func (service *rpcService) ListAnimationTriggers(ctx context.Context, in *extint
 					done = true
 				} else {
 					animTriggerNameLower := strings.ToLower(animTriggerName)
-					if strings.Contains(animTriggerNameLower, "deprecated") || strings.Contains(animTriggerNameLower, "alexa") {
-						// Prevent animation triggers that are deprecated or are for alexa from reaching the SDK
+					if strings.Contains(animTriggerNameLower, "deprecated") {
+						// Prevent animation triggers that are deprecated from reaching the SDK
 						continue
 					}
 					newAnimTrigger := extint.AnimationTrigger{
@@ -3377,45 +3373,19 @@ func (service *rpcService) GetFeatureFlagList(ctx context.Context, in *extint.Fe
 	return response, nil
 }
 
-// AlexaAuthState is used to check the alexa authorization state
+// WallyOS has no Alexa. These two calls stay in the app/SDK protocol and are answered here:
+// never signed in, and opting in is not supported.
 func (service *rpcService) GetAlexaAuthState(ctx context.Context, in *extint.AlexaAuthStateRequest) (*extint.AlexaAuthStateResponse, error) {
-	f, responseChan := engineProtoManager.CreateChannel(&extint.GatewayWrapper_AlexaAuthStateResponse{}, 1)
-	defer f()
-
-	_, _, err := engineProtoManager.Write(&extint.GatewayWrapper{
-		OneofMessageType: &extint.GatewayWrapper_AlexaAuthStateRequest{
-			AlexaAuthStateRequest: in,
+	return &extint.AlexaAuthStateResponse{
+		Status: &extint.ResponseStatus{
+			Code: extint.ResponseStatus_RESPONSE_RECEIVED,
 		},
-	})
-	if err != nil {
-		return nil, err
-	}
-	payload, ok := <-responseChan
-	if !ok {
-		return nil, grpc.Errorf(codes.Internal, "Failed to retrieve message")
-	}
-	response := payload.GetAlexaAuthStateResponse()
-	response.Status = &extint.ResponseStatus{
-		Code: extint.ResponseStatus_RESPONSE_RECEIVED,
-	}
-	return response, nil
+		AuthState: extint.AlexaAuthState_ALEXA_AUTH_UNINITIALIZED,
+	}, nil
 }
 
-// AlexaOptIn is used to check the alexa authorization state
 func (service *rpcService) AlexaOptIn(ctx context.Context, in *extint.AlexaOptInRequest) (*extint.AlexaOptInResponse, error) {
-	_, _, err := engineProtoManager.Write(&extint.GatewayWrapper{
-		OneofMessageType: &extint.GatewayWrapper_AlexaOptInRequest{
-			AlexaOptInRequest: in,
-		},
-	})
-	if err != nil {
-		return nil, err
-	}
-	return &extint.AlexaOptInResponse{
-		Status: &extint.ResponseStatus{
-			Code: extint.ResponseStatus_REQUEST_PROCESSING,
-		},
-	}, nil
+	return nil, grpc.Errorf(codes.Unimplemented, "Alexa is not part of WallyOS")
 }
 
 func SetNavMapBroadcastFrequency(frequency float32) error {

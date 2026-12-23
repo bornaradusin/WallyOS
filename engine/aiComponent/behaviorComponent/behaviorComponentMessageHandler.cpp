@@ -172,7 +172,7 @@ void BehaviorComponentMessageHandler::InitDependent(Robot* robot, const BCCompMa
         const bool clearTrigger = !msg.fromMute;
         OnExitInfoFace(bsm, behaviorsBootLoader, uic, clearTrigger);
       } else if (msg.needsWait) {
-        // If the face is an Alexa face, enter the Wait behavior
+        // The face screen needs the robot to wait (the mute screen): enter the Wait behavior
         OnEnterInfoFace( bContainer, bsm );
       }
     };

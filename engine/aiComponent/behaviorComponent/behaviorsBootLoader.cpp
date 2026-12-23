@@ -41,21 +41,12 @@
 namespace Anki {
 namespace Vector {
   
-namespace {
- 
-# if !ALEXA_ACOUSTIC_TEST
-  CONSOLE_VAR(bool, kAcousticTestMode, "Alexa", false);
-# endif
-
-}
-
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 BehaviorsBootLoader::BehaviorsBootLoader(const Json::Value& config)
   : IDependencyManagedComponent( this, BCComponentID::BehaviorsBootLoader )
 {
   _behaviors.prDemoBehavior = BEHAVIOR_ID(InitPRDemo);
   _behaviors.selfTestBehavior = BEHAVIOR_ID(SelfTest);
-  _behaviors.acousticTestBehavior = BEHAVIOR_ID(AcousticTestMode);
   
   if( ANKI_VERIFY(!config.empty(), "BehaviorsBootLoader.Ctor.InvalidConfig", "Empty config") ) {
     
@@ -73,13 +64,6 @@ BehaviorsBootLoader::BehaviorsBootLoader(const Json::Value& config)
     _behaviors.postOnboardingBehavior = BEHAVIOR_ID(Wait);
     _behaviors.devBaseBehavior = BEHAVIOR_ID(Wait);
   }
-  
-# if ALEXA_ACOUSTIC_TEST
-  {
-    _behaviors.postOnboardingBehavior = _behaviors.acousticTestBehavior;
-    _behaviors.normalBaseBehavior = _behaviors.acousticTestBehavior;
-  }
-# endif
 }
   
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -249,24 +233,6 @@ void BehaviorsBootLoader::UpdateDependent(const BCCompMap& dependentComps)
       
     _prevBootBehavior = nullptr;
     _prevBottomOfStackBehavior = nullptr;
-  }
-  
-  // wait until we know we can communicate with anim to send anything
-  if( _robot->GetSyncRobotAcked() ) {
-#   if ALEXA_ACOUSTIC_TEST
-    const bool enterAcousticTestMode = (_bootBehaviorID != _behaviors.onboardingBehavior);
-#   else
-    const bool enterAcousticTestMode = kAcousticTestMode;
-    if( kAcousticTestMode && (_bootBehaviorID != _behaviors.acousticTestBehavior) ) {
-      SetNewBehavior( _behaviors.acousticTestBehavior );
-    }
-#   endif
-    if( enterAcousticTestMode != _wasAcousticTestMode ) {
-      _wasAcousticTestMode = enterAcousticTestMode;
-      
-      RobotInterface::AcousticTestEnabled msg{ enterAcousticTestMode };
-      _robot->SendMessage( RobotInterface::EngineToRobot( std::move(msg) ) );
-    }
   }
 }
   

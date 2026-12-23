@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  actions: write    # to delete old caches
 
 concurrency:
   group: release
@@ -137,6 +138,19 @@ jobs:
             wire-os-victor/build/cache/go
             wire-os-victor/build/cache/user
           key: build-cache-${{ github.sha }}-${{ github.run_id }}
+
+      # GitHub keeps 10 GB of caches per repo: drop older copies so the build image and toolchain aren't pushed out
+      - name: Keep only the newest cache of each kind
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for kind in build-cache- builder-image- anki-deps- asset-inputs-; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/caches?key=$kind&sort=created_at&direction=desc&per_page=100" \
+              --jq '.actions_caches[1:][].id' | while read -r id; do
+                gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches/$id" > /dev/null && echo "deleted old $kind cache $id"
+              done
+          done
 
       - name: Restore asset inputs
         id: inputs

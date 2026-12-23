@@ -1,0 +1,41 @@
+name: Keep build caches
+
+# GitHub deletes caches nobody has used for 7 days. Restoring them once a week keeps the first
+# release after a quiet week as fast as the others. Paths must match release.yml exactly.
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  touch:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: wire-os-victor/anki-deps
+          key: keepalive
+          restore-keys: anki-deps-
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/builder-image.tar.zst
+          key: keepalive
+          restore-keys: builder-image-
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            wire-os-victor/build/cache/ccache
+            wire-os-victor/build/cache/go
+            wire-os-victor/build/cache/user
+          key: keepalive
+          restore-keys: build-cache-
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            viccyware-assets
+            tools
+          key: keepalive
+          restore-keys: asset-inputs-

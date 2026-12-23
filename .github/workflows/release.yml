@@ -27,11 +27,11 @@ jobs:
     timeout-minutes: 300
     env:
       WALLYOS_ROOT: ${{ github.workspace }}
-      # WallyOS System 1.0.4, robot software 3.0.2.119d (WireOS's system with WallyOS's changes: zram, per-robot SSH host keys,
+      # WallyOS System 1.0.5, robot software 3.0.2.121d (WireOS's system with WallyOS's changes: zram, per-robot SSH host keys,
       # no dev tools, auto-update allowed), built from bornaradusin/wallyos-system; its stock /anki is replaced.
-      BASE_OTA_URL: https://github.com/bornaradusin/wallyos-system/releases/download/system-v1.0.4/vicos-3.0.2.119d.ota
-      BASE_OTA_SHA256: 41737802b7bec8d2147d666f630f1510e1840a0c670bc81cb9e90a8010cfba28
-      BASE_OS_CODE: 119          # robot software number of the base; releases always go above it
+      BASE_OTA_URL: https://github.com/bornaradusin/wallyos-system/releases/download/system-v1.0.5/vicos-3.0.2.121d.ota
+      BASE_OTA_SHA256: 2af49214c6fe4831be71745b11f043db2944c50a477753fe3fb1365ecb2e03ad
+      BASE_OS_CODE: 121          # robot software number of the base; releases always go above it
       WIREOS_COMMIT: a6e4c3a88da42a08085b084791444f736164b62d                              # for ota/ota_test.pass
     steps:
       - name: Make room

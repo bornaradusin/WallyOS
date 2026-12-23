@@ -9,7 +9,7 @@
 #   - crash note: a line in his log when a new crash dump is written (the dump itself stays on the robot)
 #   - robot count: once a day, an anonymous "I'm running WallyOS" ping (always on)
 #   - settings report: the settings saved here, sent to the wire-pod on the local network for its robot page
-#   - state report: asleep and battery temperature for wire-pod's Home Assistant sensors (docs/wirepod-interface.md)
+#   - state report: asleep, battery and CPU temperature for wire-pod's Home Assistant sensors (docs/wirepod-interface.md)
 # Settings are files in persistent/wally/, written by the engine when wire-pod's robot page changes them
 # (remote log, vitals and stuck-recovery ideas from gdh / 1.6-claude).
 #
@@ -171,27 +171,45 @@ features=notify,button_press,light_packs,events"
 }
 
 # ---------------------------------------------------------------------------------------------------------------
-# state for Home Assistant: asleep (the engine also sends it the moment it changes) and battery temperature, sent to
-# wire-pod when the temperature moves by 2 C or more, and every 5 minutes so wire-pod has them after a restart
+# state for Home Assistant: asleep (the engine also sends it the moment it changes), battery temperature and CPU
+# temperature, sent to wire-pod when either temperature moves by 2 C or more, and every 5 minutes so wire-pod has
+# them after a restart
 STATE_SENT=""
 STATE_TEMP=""
+STATE_CPU=""
+# CPU temperature in C: the hottest of the cpu*-lowf thermal zones (cpu0-2-lowf, cpu1-3-lowf)
+cpu_temp() {
+  best=""
+  for z in /sys/class/thermal/thermal_zone*; do
+    case "$(cat "$z/type" 2> /dev/null)" in cpu*-lowf) ;; *) continue ;; esac
+    t=$(cat "$z/temp" 2> /dev/null) || continue
+    case "$t" in ''|*[!0-9-]*) continue ;; esac
+    [ "$t" -gt 1000 ] && t=$(( t / 1000 ))     # millidegrees on this kernel
+    { [ -z "$best" ] || [ "$t" -gt "$best" ]; } && best=$t
+  done
+  echo "$best"
+}
+moved() {   # moved <new> <last>: true if both are set and differ by 2 or more
+  [ -n "$1" ] && [ -n "$2" ] || return 1
+  d=$(( $1 - $2 )); [ $d -lt 0 ] && d=$(( -d ))
+  [ $d -ge 2 ]
+}
 state_report() {
   asleep=$(cat /tmp/wally_asleep 2> /dev/null); [ -n "$asleep" ] || asleep=off
   temp=$(sed -n 's/.* \(-\{0,1\}[0-9]*\)C.*/\1/p' /tmp/wally_battery 2> /dev/null)
+  cputemp=$(cpu_temp)
   now=$(date +%s)
   due=0
   [ $(( now - ${STATE_SENT:-0} )) -ge 300 ] && due=1
-  if [ -n "$temp" ] && [ -n "$STATE_TEMP" ]; then
-    d=$(( temp - STATE_TEMP )); [ $d -lt 0 ] && d=$(( -d ))
-    [ $d -ge 2 ] && due=1
-  fi
+  moved "$temp" "$STATE_TEMP" && due=1
+  moved "$cputemp" "$STATE_CPU" && due=1
   [ "$due" = 1 ] || return
-  if [ -n "$temp" ]; then
-    sh /anki/bin/wally-event.sh "asleep=$asleep" "temp_c=$temp"
-    STATE_TEMP=$temp
-  else
-    sh /anki/bin/wally-event.sh "asleep=$asleep"
-  fi
+  set -- "asleep=$asleep"
+  [ -n "$temp" ] && set -- "$@" "temp_c=$temp"
+  [ -n "$cputemp" ] && set -- "$@" "cpu_temp_c=$cputemp"
+  sh /anki/bin/wally-event.sh "$@"
+  STATE_TEMP=$temp
+  STATE_CPU=$cputemp
   STATE_SENT=$now
 }
 

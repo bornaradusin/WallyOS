@@ -2206,6 +2206,20 @@ namespace Vector {
     return idsWithName;
   }
 
+  bool VisionComponent::HasNamedFace(Vision::FaceID_t faceID)
+  {
+    Lock();
+    auto namePairList = _visionSystem->GetEnrolledNames();
+    Unlock();
+
+    for( const auto& nameEntry : namePairList ) {
+      if( nameEntry.faceID == faceID && !nameEntry.name.empty() ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   void VisionComponent::BroadcastLoadedNamesAndIDs(const std::list<Vision::LoadedKnownFace>& loadedFaces) const
   {
     // Notify about the newly-available names and IDs, and create wave files

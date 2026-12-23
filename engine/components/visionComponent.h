@@ -262,6 +262,9 @@ struct DockingErrorSignal;
     // with the same name.
     std::set<Vision::FaceID_t> GetFaceIDsWithName(const std::string& name);
 
+    // WallyOS: true if this ID is an enrolled face that already has a name
+    bool HasNamedFace(Vision::FaceID_t faceID);
+
     // Load/Save face album data to/from file.
     Result SaveFaceAlbumToFile(const std::string& path);
     Result LoadFaceAlbumFromFile(const std::string& path); // Broadcasts any loaded names and IDs

@@ -219,6 +219,7 @@ struct BehaviorEnrollFace::DynamicVariables
   bool             saveSucceeded;
   bool             enrollingSpecificID;
   bool             forceNewID;
+  FaceID_t         forcedFromNamedID; // WallyOS: the named face this enrolment was forced from (never erased)
   FaceID_t         faceID;
   FaceID_t         saveID;
   FaceID_t         observedUnusableID;
@@ -277,6 +278,7 @@ BehaviorEnrollFace::DynamicVariables::DynamicVariables()
   faceID = Vision::UnknownFaceID;
   saveID = Vision::UnknownFaceID;
   forceNewID = false;
+  forcedFromNamedID = Vision::UnknownFaceID;
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -726,6 +728,7 @@ void BehaviorEnrollFace::BehaviorUpdate()
           _dVars->faceID = wrongID;
           _dVars->lastFaceSeenTime_ms = face->GetTimeStamp(); // prevent immediate "lost enrollee"
           _dVars->forceNewID = true;
+          _dVars->forcedFromNamedID = wrongID;
           CancelDelegates(false);
           TransitionToStartEnrollment();
         }
@@ -1061,8 +1064,18 @@ void BehaviorEnrollFace::OnBehaviorDeactivated()
     // want to erase any *new* face (not a face that was being re-enrolled) since it will not be communicated out in the
     // enrollment result as successfully enrolled, and thus would mean the engine's known faces would be out of sync
     // with the external world. This is largely precautionary.
+    // WallyOS: never erase someone already known: not the named face this enrolment was forced from, and not any
+    // ID that already has a name (a new enrolment never owns a named ID; re-enrolments have saveID set)
     const bool isNewEnrollment = (Vision::UnknownFaceID != _dVars->faceID) && (Vision::UnknownFaceID == _dVars->saveID);
-    if(info.result() != external_interface::FaceEnrollmentResult::SUCCESS && isNewEnrollment)
+    const bool isKnownFace = isNewEnrollment && ((_dVars->faceID == _dVars->forcedFromNamedID) ||
+                                                 GetBEI().GetVisionComponent().HasNamedFace(_dVars->faceID));
+    if(isKnownFace)
+    {
+      PRINT_NAMED_WARNING("BehaviorEnrollFace.StopInternal.KeepingKnownFace",
+                          "Not erasing face %d after result %s: it already has a name",
+                          _dVars->faceID, external_interface::FaceEnrollmentResult_Name(info.result()).c_str());
+    }
+    else if(info.result() != external_interface::FaceEnrollmentResult::SUCCESS && isNewEnrollment)
     {
       PRINT_CH_INFO(kLogChannelName, "BehaviorEnrollFace.StopInternal.ErasingNewlyEnrolledFace",
                     "Erasing new face %d as a precaution because we are about to report failure result: %s",

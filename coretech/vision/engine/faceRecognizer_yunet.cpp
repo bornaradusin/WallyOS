@@ -915,6 +915,17 @@ void FaceRecognizer::SetAllowedEnrollments(s32 N, FaceID_t forFaceID, bool force
     {
       _forceNewEnrollment = true;
     }
+    else
+    {
+      // WallyOS: without a tracking ID the forced new ID can't be made, and going on would add this person's
+      // pictures to the named face. End this attempt instead; the enrolment behavior times out and keeps that face.
+      LOG_WARNING("FaceRecognizer.SetAllowedEnrollments.ForceAborted",
+                  "Not enrolling into named face %d", _enrollmentID);
+      _enrollmentCount = 0;
+      _origEnrollmentCount = 0;
+      _enrollmentID = UnknownFaceID;
+      _enrollmentTrackID = UnknownFaceID;
+    }
   }
 }
 

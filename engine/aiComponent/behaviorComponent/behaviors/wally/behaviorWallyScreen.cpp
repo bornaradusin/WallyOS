@@ -7,7 +7,8 @@
  *              "large"): saved in
  *              persistent/wally/eye_size; vic-anim picks it up within a second and draws every face that size.
  *              App intent intent_wally_setting ("key=value", from wire-pod's robot page): the WallyOS settings
- *              kept in persistent/wally/<key> (remote_log, count, net_name, speech_glow, question_len).
+ *              kept in persistent/wally/<key> (remote_log, count, net_name, speech_glow, question_len, button_press,
+ *              light_pack; light_custom is merged into light_custom.json). See docs/wirepod-interface.md.
  **/
 
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyScreen.h"
@@ -17,11 +18,15 @@
 #include "engine/aiComponent/behaviorComponent/userIntentData.h"
 #include "engine/components/powerStateManager.h"
 #include "util/logging/logging.h"
+#include "json/json.h"
 
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
+#include <fstream>
+#include <set>
+#include <sys/stat.h>
 
 #define LOG_CHANNEL "Behaviors"
 
@@ -33,6 +38,8 @@ namespace {
     std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c){ return std::tolower(c); });
     return s;
   }
+  const char* kLightPacksDir = "/anki/data/assets/cozmo_resources/config/engine/lights/lightPacks/";
+  bool FileExists(const std::string& path) { struct stat st; return stat(path.c_str(), &st) == 0; }
 }
 
 BehaviorWallyScreen::BehaviorWallyScreen(const Json::Value& config)
@@ -93,6 +100,72 @@ void BehaviorWallyScreen::OnBehaviorActivated()
   }
 }
 
+void BehaviorWallyScreen::ApplyLightCustom(const std::string& value)
+{
+  // light_custom: a JSON object of states, each {"color":"RRGGBB","pattern":"pNNN"[,"color2":"RRGGBB"]}, merged
+  // into persistent/wally/light_custom.json; "reset" clears it. Anything invalid: the whole request is ignored.
+  const char* kFile = "/data/data/com.anki.victor/persistent/wally/light_custom.json";
+  static const std::set<std::string> kStates = { "off", "streaming", "workingOnIt", "charging", "badCharger", "muted",
+                                                 "offline", "petting", "sleeping", "danceToTheBeat", "meetVictor" };
+  if( Lower(value) == "reset" ) {
+    remove(kFile);
+    LOG_WARNING("BehaviorWallyScreen.Setting", "light_custom reset");
+    return;
+  }
+  Json::Value in;
+  Json::Reader reader;
+  if( !reader.parse(value, in) || !in.isObject() || in.empty() ) {
+    LOG_WARNING("BehaviorWallyScreen.BadSetting", "light_custom: not a JSON object");
+    return;
+  }
+  auto isColor = [](const Json::Value& v) {
+    if( !v.isString() ) { return false; }
+    std::string c = v.asString();
+    if( !c.empty() && c[0] == '#' ) { c = c.substr(1); }
+    return c.size() == 6 && c.find_first_not_of("0123456789abcdefABCDEF") == std::string::npos;
+  };
+  auto bare = [](const Json::Value& v) {
+    std::string c = v.asString();
+    if( !c.empty() && c[0] == '#' ) { c = c.substr(1); }
+    return Lower(c);
+  };
+  Json::Value stored;
+  {
+    std::ifstream f(kFile);
+    if( !f || !reader.parse(f, stored) || !stored.isObject() ) { stored = Json::Value(Json::objectValue); }
+  }
+  for( const auto& state : in.getMemberNames() ) {
+    const Json::Value& v = in[state];
+    const bool patternOk = v.isObject() && v["pattern"].isString() && v["pattern"].asString().size() == 4 &&
+                           v["pattern"].asString()[0] == 'p' &&
+                           v["pattern"].asString().find_first_not_of("0123456789", 1) == std::string::npos &&
+                           FileExists(std::string(kLightPacksDir) + "patterns/" + v["pattern"].asString() + ".json");
+    bool keysOk = v.isObject();
+    if( keysOk ) {
+      for( const auto& k : v.getMemberNames() ) { keysOk = keysOk && (k == "color" || k == "pattern" || k == "color2"); }
+    }
+    if( kStates.count(state) == 0 || !keysOk || !patternOk || !isColor(v["color"]) ||
+        (v.isMember("color2") && !isColor(v["color2"])) ) {
+      LOG_WARNING("BehaviorWallyScreen.BadSetting", "light_custom: bad state '%s'", state.c_str());
+      return;
+    }
+    Json::Value s(Json::objectValue);
+    s["color"] = bare(v["color"]);
+    s["pattern"] = v["pattern"].asString();
+    if( v.isMember("color2") ) { s["color2"] = bare(v["color2"]); }
+    stored[state] = s;
+  }
+  Json::FastWriter writer;
+  const std::string out = writer.write(stored);
+  const std::string tmp = std::string(kFile) + ".tmp";
+  if( FILE* f = fopen(tmp.c_str(), "w") ) {
+    fputs(out.c_str(), f);
+    fclose(f);
+    rename(tmp.c_str(), kFile);
+    LOG_WARNING("BehaviorWallyScreen.Setting", "light_custom: %zu states set (%zu in all)", in.size(), stored.size());
+  }
+}
+
 void BehaviorWallyScreen::ApplySetting(const std::string& keyValue)
 {
   const auto eq = keyValue.find('=');
@@ -122,6 +195,19 @@ void BehaviorWallyScreen::ApplySetting(const std::string& keyValue)
   } else if( key == "question_len" ) {
     const int s = std::atoi(value.c_str());
     ok = allOf("0123456789") && s >= 3 && s <= 15;
+  } else if( key == "button_press" ) {
+    // what a single press on his back does (double press and long hold stay stock)
+    value = Lower(value);
+    ok = (value == "listen" || value == "home_assistant" || value == "mute" || value == "time_weather");
+  } else if( key == "light_pack" ) {
+    // back lights: one of the packs shipped in lightPacks/, or custom; vic-anim switches within ~2 s
+    value = Lower(value);
+    ok = (value == "wallyos" || value == "custom") ||
+         (allOf("abcdefghijklmnopqrstuvwxyz0123456789") &&
+          FileExists(std::string(kLightPacksDir) + value + "/pack.json"));
+  } else if( key == "light_custom" ) {
+    ApplyLightCustom(value);
+    return;
   }
   if( !ok ) {
     LOG_WARNING("BehaviorWallyScreen.BadSetting", "ignoring '%s'", keyValue.c_str());

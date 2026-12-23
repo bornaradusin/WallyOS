@@ -15,6 +15,8 @@
 #include "engine/aiComponent/behaviorComponent/sleepTracker.h"
 
 #include "coretech/common/engine/utils/timer.h"
+#include "coretech/common/engine/utils/wallyEvent.h"
+#include <cstdio>
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/beiRobotInfo.h"
 #include "engine/cozmoContext.h"
 #include "osState/wallTime.h"
@@ -76,6 +78,11 @@ void SleepTracker::SetIsSleeping(bool sleeping)
   if( _asleep && !sleeping ) {
     // WallyOS: remember when he woke up
     _awakeSince_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+  }
+  if( sleeping != _asleep ) {
+    // WallyOS: tell wire-pod (Home Assistant "asleep" sensor), and leave it for wally-services' refresh
+    WallyEvent::Post(sleeping ? "asleep=on" : "asleep=off");
+    if( FILE* f = fopen("/tmp/wally_asleep", "w") ) { fputs(sleeping ? "on\n" : "off\n", f); fclose(f); }
   }
   _asleep = sleeping;
 }

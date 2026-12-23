@@ -1,0 +1,81 @@
+{
+ "id": "p007",
+ "label": "Beat flash",
+ "credit": "Anki",
+ "onLevels": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "offLevels": [
+  0.7,
+  0.7,
+  0.7
+ ],
+ "onPeriod_ms": [
+  60,
+  60,
+  60
+ ],
+ "offPeriod_ms": [
+  1000,
+  1000,
+  1000
+ ],
+ "transitionOnPeriod_ms": [
+  0,
+  0,
+  0
+ ],
+ "transitionOffPeriod_ms": [
+  200,
+  200,
+  200
+ ],
+ "offset": [
+  0,
+  0,
+  0
+ ],
+ "originallyMulticolour": true,
+ "originalOnColors": [
+  [
+   1.0,
+   0.61,
+   0.381,
+   1
+  ],
+  [
+   1.0,
+   0.61,
+   0.381,
+   1
+  ],
+  [
+   1.0,
+   0.61,
+   0.381,
+   1
+  ]
+ ],
+ "originalOffColors": [
+  [
+   0.718,
+   0.423,
+   0.271,
+   1
+  ],
+  [
+   0.718,
+   0.423,
+   0.271,
+   1
+  ],
+  [
+   0.718,
+   0.423,
+   0.271,
+   1
+  ]
+ ]
+}

@@ -1,0 +1,6 @@
+{
+  // WallyOS: messages and announcements from wire-pod / Home Assistant (app intent intent_wally_notify),
+  // right below the voice commands in GlobalInterruptions so they wait for a command to finish
+  "behaviorID": "WallyNotify",
+  "behaviorClass": "WallyNotify"
+}

@@ -1,0 +1,41 @@
+{
+ "id": "p027",
+ "label": "Snappy sweep",
+ "credit": "redOS",
+ "onLevels": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "offLevels": [
+  0.25,
+  0.25,
+  0.25
+ ],
+ "onPeriod_ms": [
+  99,
+  99,
+  99
+ ],
+ "offPeriod_ms": [
+  198,
+  198,
+  198
+ ],
+ "transitionOnPeriod_ms": [
+  100,
+  100,
+  100
+ ],
+ "transitionOffPeriod_ms": [
+  100,
+  100,
+  100
+ ],
+ "offset": [
+  0,
+  99,
+  198
+ ],
+ "originallyMulticolour": false
+}

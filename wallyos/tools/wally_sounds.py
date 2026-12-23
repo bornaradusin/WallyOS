@@ -430,6 +430,22 @@ SOUNDS.update({
                                                    gap=.05),
 })
 
+# --- messages and announcements from wire-pod: the approved sounds (own synthesised WAVs in wallyos/sounds) ---
+SND_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sounds")
+def wavfile(name):
+    """a mono 16-bit WAV from wallyos/sounds, resampled to the bank rate"""
+    w = wave.open(os.path.join(SND_DIR, name), "rb")
+    sr, ch, n = w.getframerate(), w.getnchannels(), w.getnframes()
+    d = w.readframes(n); w.close()
+    x = [v / 32768.0 for v in struct.unpack("<%dh" % (len(d) // 2), d)][::ch]
+    r = sr / SR; out = []
+    for i in range(int(len(x) / r)):
+        p = i * r; k = int(p); u = p - k
+        out.append(x[k] * (1 - u) + (x[k + 1] if k + 1 < len(x) else 0.0) * u)
+    return out
+SOUNDS["Play__Wally_Sfx__Notify_HmHm"] = lambda: wavfile("notify_hmhm.wav")     # message: "hm-hm"
+SOUNDS["Play__Wally_Sfx__Notify_Chime"] = lambda: wavfile("notify_chime.wav")   # announcement: three rising chirps
+
 def pcm16(samples, peak=0.7):
     m = max(1e-9, max(abs(s) for s in samples))
     return b"".join(struct.pack("<h", int(32767 * peak * s / m)) for s in samples)

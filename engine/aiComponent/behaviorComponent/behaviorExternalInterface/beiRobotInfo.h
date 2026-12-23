@@ -166,6 +166,7 @@ private:
   friend class BehaviorDockingTestSimple;
   friend class BehaviorLiftLoadTest;
   friend class BehaviorDevSquawkBoxTest;
+  friend class BehaviorWallyNotify;     // WallyOS: sends the message text to vic-anim
 
   friend class IBehaviorPlaypen;
   friend class BehaviorPlaypenInitChecks;

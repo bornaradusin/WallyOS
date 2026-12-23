@@ -17,6 +17,9 @@
   {"anim_wally_fx_glitch_sound_02", {{Type::Glitch, 90, 300, 0}, {Type::Tremble, 390, 600, 2}}}, \
   {"anim_wally_fx_glitch_sound_03", {{Type::Glitch, 66, 300, 0}, {Type::Tremble, 366, 600, 2}}}, \
   {"anim_wally_fx_glitch_stop_01", {{Type::Glitch, 100, 300, 0}, {Type::Tremble, 400, 700, 2}}}, \
+  {"anim_wally_fx_letter_in_01", {{Type::LetterIn, 900, 1500, 0}}}, \
+  {"anim_wally_fx_letter_out_01", {{Type::LetterOut, 0, 800, 0}}}, \
+  {"anim_wally_fx_letter_read_01", {{Type::LetterRead, 0, 1000, 0}}}, \
   {"anim_wally_fx_morning_01", {{Type::Black, 0, 120, 0}, {Type::PowerOn, 120, 1300, 0}}}, \
   {"anim_wally_fx_polaroid_01", {{Type::Polaroid, 0, 4900, 0}}}, \
   {"anim_wally_fx_reminder_01", {{Type::Bell, 0, 2400, 0}}}, \

@@ -17,6 +17,7 @@
 
 #include "cozmoAnim/animation/animationStreamer.h"
 #include "cozmoAnim/animation/streamingAnimationModifier.h"
+#include "cozmoAnim/animation/wallyFaceFx.h"
 #include "cozmoAnim/audio/engineRobotAudioInput.h"
 #include "cozmoAnim/audio/audioPlaybackSystem.h"
 #include "cozmoAnim/audio/proceduralAudioClient.h"
@@ -54,6 +55,7 @@
 #include "util/logging/logging.h"
 #include "util/messageProfiler/messageProfiler.h"
 
+#include <cstring>
 #include <unistd.h>
 
 // Log options
@@ -452,6 +454,13 @@ void Process_setTriggerWordResponse(const Anki::Vector::RobotInterface::SetTrigg
   }
 
   showStreamStateManager->SetTriggerWordResponse(msg);
+}
+
+void Process_wallyFaceText(const Anki::Vector::RobotInterface::WallyFaceText& msg)
+{
+  // WallyOS: a message from wire-pod, drawn inside the letter on his face (memory only)
+  const char* text = reinterpret_cast<const char*>(msg.text);
+  WallyFaceFx::SetLetterText(std::string(text, strnlen(text, sizeof(msg.text))));
 }
 
 void Process_resetBeatDetector(const Anki::Vector::RobotInterface::ResetBeatDetector& msg)

@@ -1,0 +1,254 @@
+[
+ {
+  "id": "p001",
+  "label": "Off",
+  "credit": "Anki",
+  "twoColours": false
+ },
+ {
+  "id": "p002",
+  "label": "Steady",
+  "credit": "Anki",
+  "twoColours": false
+ },
+ {
+  "id": "p003",
+  "label": "Shimmer",
+  "credit": "Anki",
+  "twoColours": false
+ },
+ {
+  "id": "p004",
+  "label": "Fill up",
+  "credit": "Anki",
+  "twoColours": false
+ },
+ {
+  "id": "p005",
+  "label": "Top light pulse",
+  "credit": "Anki",
+  "twoColours": false
+ },
+ {
+  "id": "p006",
+  "label": "Slow blink",
+  "credit": "Anki",
+  "twoColours": false
+ },
+ {
+  "id": "p007",
+  "label": "Beat flash",
+  "credit": "Anki",
+  "twoColours": false
+ },
+ {
+  "id": "p008",
+  "label": "Ripple",
+  "credit": "Anki",
+  "twoColours": false
+ },
+ {
+  "id": "p009",
+  "label": "Steady, no fade",
+  "credit": "Anki",
+  "twoColours": false
+ },
+ {
+  "id": "p010",
+  "label": "Dim with a flash",
+  "credit": "Anki",
+  "twoColours": false
+ },
+ {
+  "id": "p011",
+  "label": "Middle flicker",
+  "credit": "WireOS",
+  "twoColours": false
+ },
+ {
+  "id": "p012",
+  "label": "Slow alternate",
+  "credit": "WireOS",
+  "twoColours": false
+ },
+ {
+  "id": "p013",
+  "label": "Rare wink",
+  "credit": "WireOS",
+  "twoColours": false
+ },
+ {
+  "id": "p014",
+  "label": "Outer sweep",
+  "credit": "Viccyware",
+  "twoColours": false
+ },
+ {
+  "id": "p015",
+  "label": "Soft alternate",
+  "credit": "Viccyware",
+  "twoColours": false
+ },
+ {
+  "id": "p016",
+  "label": "Chase",
+  "credit": "Viccyware",
+  "twoColours": false
+ },
+ {
+  "id": "p017",
+  "label": "Slow sweep",
+  "credit": "Viccyware",
+  "twoColours": false
+ },
+ {
+  "id": "p018",
+  "label": "Fast sweep",
+  "credit": "Viccyware",
+  "twoColours": false
+ },
+ {
+  "id": "p019",
+  "label": "Soft steady",
+  "credit": "Viccyware",
+  "twoColours": false
+ },
+ {
+  "id": "p020",
+  "label": "Gentle wave",
+  "credit": "Viccyware",
+  "twoColours": false
+ },
+ {
+  "id": "p021",
+  "label": "Slow pulse",
+  "credit": "Viccyware",
+  "twoColours": false
+ },
+ {
+  "id": "p022",
+  "label": "Soft middle flicker",
+  "credit": "purplOS",
+  "twoColours": false
+ },
+ {
+  "id": "p023",
+  "label": "Reverse chase",
+  "credit": "purplOS",
+  "twoColours": false
+ },
+ {
+  "id": "p024",
+  "label": "Ends blink",
+  "credit": "purplOS",
+  "twoColours": false
+ },
+ {
+  "id": "p025",
+  "label": "Quick chase",
+  "credit": "purplOS",
+  "twoColours": false
+ },
+ {
+  "id": "p026",
+  "label": "Long sweep",
+  "credit": "redOS",
+  "twoColours": false
+ },
+ {
+  "id": "p027",
+  "label": "Snappy sweep",
+  "credit": "redOS",
+  "twoColours": false
+ },
+ {
+  "id": "p028",
+  "label": "Gentle sweep",
+  "credit": "redOS",
+  "twoColours": false
+ },
+ {
+  "id": "p029",
+  "label": "Breathe",
+  "credit": "redOS",
+  "twoColours": false
+ },
+ {
+  "id": "p030",
+  "label": "Colour wave",
+  "credit": "RainbOS",
+  "twoColours": true
+ },
+ {
+  "id": "p031",
+  "label": "Strong middle flicker",
+  "credit": "RainbOS",
+  "twoColours": false
+ },
+ {
+  "id": "p032",
+  "label": "Fill up, dimmed",
+  "credit": "RainbOS",
+  "twoColours": false
+ },
+ {
+  "id": "p033",
+  "label": "Colour chase",
+  "credit": "RainbOS",
+  "twoColours": true
+ },
+ {
+  "id": "p034",
+  "label": "Very slow breathe",
+  "credit": "RainbOS",
+  "twoColours": false
+ },
+ {
+  "id": "p035",
+  "label": "Fade pulse",
+  "credit": "RainbOS",
+  "twoColours": false
+ },
+ {
+  "id": "p036",
+  "label": "Half pulse",
+  "credit": "RainbOS",
+  "twoColours": false
+ },
+ {
+  "id": "p037",
+  "label": "Slow bounce",
+  "credit": "ClaudOS",
+  "twoColours": false
+ },
+ {
+  "id": "p038",
+  "label": "Seesaw",
+  "credit": "ClaudOS",
+  "twoColours": false
+ },
+ {
+  "id": "p039",
+  "label": "Slow alternate glow",
+  "credit": "ClaudOS",
+  "twoColours": false
+ },
+ {
+  "id": "p040",
+  "label": "Running lights",
+  "credit": "WallyOS",
+  "twoColours": false
+ },
+ {
+  "id": "p041",
+  "label": "Colour flicker",
+  "credit": "WallyOS",
+  "twoColours": true
+ },
+ {
+  "id": "p042",
+  "label": "Sleepy pulse",
+  "credit": "WallyOS",
+  "twoColours": false
+ }
+]

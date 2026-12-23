@@ -4,7 +4,8 @@
  * Description: WallyOS screen effects. While one of Wally's effect clips plays (table: wallyFaceFxTable.h, made by
  *              wallyos/tools/gen_fx.py), the effect is drawn onto his real rendered face picture: glitch, static,
  *              pixel scatter, old-TV power off/on, explosion flash, warning, countdown, charge meter, viewfinder,
- *              shutter, sparkle, stars, effort meter, treasure counter, polaroid, bell and music bars.
+ *              shutter, sparkle, stars, effort meter, treasure counter, polaroid, bell, music bars and the letter
+ *              of a message from wire-pod.
  *              Overlays in his eye colour go through the same scanline / noise / hue conversion as his eyes.
  *              Nothing runs when no effect clip is playing.
  **/
@@ -28,6 +29,10 @@ namespace WallyFaceFx {
 f32 EyeSize();
 
 void Apply(const std::string& animName, u32 t_ms, f32 scanlineOpacity, Vision::ImageRGB565& face);
+
+// The text of a message from wire-pod (plain ASCII), drawn by the Letter effects; memory only, forgotten when the
+// letter closes.
+void SetLetterText(const std::string& text);
 
 } // namespace WallyFaceFx
 } // namespace Vector

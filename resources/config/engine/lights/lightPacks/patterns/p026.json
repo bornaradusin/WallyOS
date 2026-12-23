@@ -1,0 +1,41 @@
+{
+ "id": "p026",
+ "label": "Long sweep",
+ "credit": "redOS",
+ "onLevels": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "offLevels": [
+  0.25,
+  0.25,
+  0.25
+ ],
+ "onPeriod_ms": [
+  160,
+  160,
+  160
+ ],
+ "offPeriod_ms": [
+  160,
+  160,
+  160
+ ],
+ "transitionOnPeriod_ms": [
+  600,
+  600,
+  600
+ ],
+ "transitionOffPeriod_ms": [
+  600,
+  600,
+  600
+ ],
+ "offset": [
+  200,
+  100,
+  0
+ ],
+ "originallyMulticolour": false
+}

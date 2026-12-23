@@ -165,6 +165,13 @@ private:
   // the loudness of each syllable (see textToSpeech/speechLevel.h). "off" in persistent/wally/speech_glow
   // switches it off.
   bool UpdateSpeechGlow();
+  // WallyOS light packs: persistent/wally/light_pack (a pack in config/engine/lights/lightPacks/, "custom" =
+  // persistent/wally/light_custom.json built from the pattern library, none = WallyOS's own lights). Checked every
+  // 2 s; a change reloads the lights at once, no restart.
+  void UpdateLightPack();
+  float _lightPackCheckedAt_s = -100.f;
+  std::string _lightPackKey;            // pack id plus, for custom, the custom definition
+
   bool _speechGlowOn = true;
   float _speechGlowCheckedAt_s = -100.f;
   float _speechGlow = 0.f;

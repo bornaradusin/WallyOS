@@ -19,6 +19,7 @@
 #include <cmath>
 #include <cstdio>
 #include <dirent.h>
+#include <mutex>
 #include <sys/stat.h>
 #include <unordered_map>
 #include <vector>
@@ -31,7 +32,7 @@ namespace {
 
 enum class Type : uint8_t {
   Glitch, Tremble, Static, Scatter, PowerOff, Black, Flash, Warning, Countdown, Meter, Viewfinder, Shutter, Sparkle,
-  PowerOn, Stars, Effort, Treasure, Polaroid, Bell, Bars
+  PowerOn, Stars, Effort, Treasure, Polaroid, Bell, Bars, LetterIn, LetterRead, LetterOut
 };
 
 struct Item { Type type; int start; int dur; int param; };
@@ -764,6 +765,244 @@ void Bars(Frame& f, int t, u32 instance)
   Composite(f, layer, f.hue, f.sat, g_barsAlpha);
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// Letter: a message from wire-pod. His two eyes slide together into one shape, black envelope lines are drawn on it,
+// the flap opens and it fills the screen; the text types out in black (30 characters a second, blinking cursor)
+// and scrolls up line by line; then the letter shrinks and splits back into his eyes. Matches the approved design
+// (wallyos-previews/ha-message, option C), in his eye colour. The text is in memory only.
+
+std::mutex  g_letterMutex;
+std::string g_letterText;            // set by the engine (WallyFaceText) just before the clips play
+std::vector<std::string> g_letterLines;
+size_t      g_letterChars = 0;
+u64         g_readStart_ms = 0;      // first frame of the reading part
+bool        g_reading = false;
+
+const float kTextScale = .45f;
+const int   kTextThick = 1;
+const int   kLineH = 17;
+const float kCharsPerMs = 30.f / 1000.f;
+const float kPanel[4]  = { 4.f, 4.f, 176.f, 88.f };
+const float kMerged[4] = { 32.f, 16.f, 120.f, 64.f };
+
+inline float Seg(float t, float a, float b) { return Clamp01((t - a) / (b - a)); }
+inline float Lerp(float a, float b, float p) { return a + (b - a) * p; }
+
+void WrapLetter(const std::string& text)
+{
+  // word wrap to the panel's inner width; a word longer than a line is cut
+  const float maxW = kPanel[2] - 18.f;
+  g_letterLines.clear();
+  std::string line, word;
+  auto width = [](const std::string& s) { return s.empty() ? 0.f : Vision::Image::GetTextSize(s, kTextScale, kTextThick).x(); };
+  auto flushWord = [&]() {
+    if(word.empty()) { return; }
+    const std::string cand = line.empty() ? word : line + " " + word;
+    if(width(cand) <= maxW) { line = cand; word.clear(); return; }
+    if(!line.empty()) { g_letterLines.push_back(line); line.clear(); }
+    while(width(word) > maxW && word.size() > 1) {
+      size_t n = word.size() - 1;
+      while(n > 1 && width(word.substr(0, n)) > maxW) { --n; }
+      g_letterLines.push_back(word.substr(0, n));
+      word = word.substr(n);
+    }
+    line = word; word.clear();
+  };
+  for(char c : text) {
+    if(c == ' ') { flushWord(); } else { word.push_back(c); }
+  }
+  flushWord();
+  if(!line.empty()) { g_letterLines.push_back(line); }
+  g_letterChars = 0;
+  for(const auto& l : g_letterLines) { g_letterChars += l.size() + 1; }
+}
+
+struct Box { float x, y, w, h; };
+
+// his eyes as they are on this frame (lit pixels in each half), so the letter starts and ends on his real eyes,
+// whatever their size or position
+void FindEyes(const Frame& f, Box& l, Box& r)
+{
+  int x0[2] = { f.W, f.W }, x1[2] = { -1, -1 }, y0[2] = { f.H, f.H }, y1[2] = { -1, -1 };
+  for(int y = 0; y < f.H; ++y) {
+    const Vision::PixelRGB565* row = f.img.GetRow(y);
+    for(int x = 0; x < f.W; ++x) {
+      int rr, gg, bb; GetRGB(row[x], rr, gg, bb);
+      if(std::max(rr, std::max(gg, bb)) < 48) { continue; }
+      const int k = (x < f.W / 2) ? 0 : 1;
+      x0[k] = std::min(x0[k], x); x1[k] = std::max(x1[k], x); y0[k] = std::min(y0[k], y); y1[k] = std::max(y1[k], y);
+    }
+  }
+  const float s = EyeSize();
+  const Box def[2] = { { 92.f - 30.f * s - 22.f * s, 48.f - 26.f * s, 44.f * s, 52.f * s },
+                       { 92.f + 30.f * s - 22.f * s, 48.f - 26.f * s, 44.f * s, 52.f * s } };
+  Box out[2];
+  for(int k = 0; k < 2; ++k) {
+    const bool ok = x1[k] - x0[k] >= 4 && y1[k] - y0[k] >= 4;
+    out[k] = ok ? Box{ (float)x0[k], (float)y0[k], (float)(x1[k] - x0[k] + 1), (float)(y1[k] - y0[k] + 1) } : def[k];
+  }
+  l = out[0]; r = out[1];
+}
+
+Box LerpBox(const Box& a, const float* b, float p)
+{
+  return { Lerp(a.x, b[0], p), Lerp(a.y, b[1], p), Lerp(a.w, b[2], p), Lerp(a.h, b[3], p) };
+}
+
+// rounded rectangle, anti-aliased, painted over what is there
+void FillRound(Vision::Image& L, const Box& b, float rad, int v)
+{
+  rad = std::max(0.f, std::min(rad, std::min(b.w, b.h) * .5f));
+  const float cx = b.x + b.w * .5f, cy = b.y + b.h * .5f, hx = b.w * .5f - rad, hy = b.h * .5f - rad;
+  for(int y = std::max(0, (int)b.y - 1); y <= std::min(L.GetNumRows() - 1, (int)(b.y + b.h) + 1); ++y) {
+    u8* row = L.GetRow(y);
+    for(int x = std::max(0, (int)b.x - 1); x <= std::min(L.GetNumCols() - 1, (int)(b.x + b.w) + 1); ++x) {
+      const float qx = std::fabs(x + .5f - cx) - hx, qy = std::fabs(y + .5f - cy) - hy;
+      const float ox = std::max(qx, 0.f), oy = std::max(qy, 0.f);
+      const float sd = std::sqrt(ox * ox + oy * oy) + std::min(std::max(qx, qy), 0.f) - rad;
+      const float cov = Clamp01(.5f - sd);
+      if(cov > 0.f) { row[x] = (u8)std::lround(row[x] * (1.f - cov) + v * cov); }
+    }
+  }
+}
+
+
+Vision::Image& TextLayer(int H, int W)
+{
+  static Vision::Image s; if(s.GetNumRows() != H || s.GetNumCols() != W) { s.Allocate(H, W); }
+  return s;
+}
+
+// the text (first `chars` characters, scrolled up by `scroll` px) in black inside box b, faded in by ta
+void DrawLetterText(Frame& f, Vision::Image& L, const Box& b, size_t chars, float scroll, float ta, bool cursor)
+{
+  if(ta <= 0.f || g_letterLines.empty()) { return; }
+  auto& T = TextLayer(f.H, f.W);
+  T.FillWith(255);
+  size_t left = chars;
+  float curX = b.x + 9.f, curY = b.y + 8.f;
+  for(size_t i = 0; i < g_letterLines.size(); ++i) {
+    const std::string& ln = g_letterLines[i];
+    const std::string shown = ln.substr(0, std::min(ln.size(), left));
+    left = (left > ln.size() + 1) ? left - (ln.size() + 1) : 0;
+    const float top = b.y + 8.f + i * kLineH - scroll;
+    if(!shown.empty()) {
+      T.DrawText(Point2f(b.x + 9.f, top + 12.f), shown, V(0), kTextScale, false, kTextThick);
+      curX = b.x + 9.f + Vision::Image::GetTextSize(shown, kTextScale, kTextThick).x() + 2.f;
+      curY = top;
+    }
+  }
+  if(cursor) {
+    T.DrawFilledRect(Rectangle<s32>((s32)curX, (s32)curY + 1, 6, 13), V(0));
+  }
+  // only inside the letter, a little in from its edge
+  const int x0 = std::max(0, (int)(b.x + 2)), x1 = std::min(f.W, (int)(b.x + b.w - 2));
+  const int y0 = std::max(0, (int)(b.y + 4)), y1 = std::min(f.H, (int)(b.y + b.h - 4));
+  for(int y = y0; y < y1; ++y) {
+    u8* row = L.GetRow(y);
+    const u8* trow = T.GetRow(y);
+    for(int x = x0; x < x1; ++x) {
+      row[x] = (u8)std::lround(row[x] * (1.f - ta * (1.f - trow[x] / 255.f)));
+    }
+  }
+}
+
+// how far the text has scrolled after `chars` characters, at time t (ms since typing started): from the 5th line on,
+// each new line scrolls the text up one line in 250 ms as it starts typing
+float LetterScroll(float t)
+{
+  float scroll = 0.f; size_t start = 0;
+  for(size_t i = 0; i < g_letterLines.size(); ++i) {
+    if(i >= 4) {
+      const float ts = start / kCharsPerMs;
+      scroll += kLineH * EaseInOut(Seg(t, ts, ts + 250.f));
+    }
+    start += g_letterLines[i].size() + 1;
+  }
+  return scroll;
+}
+
+void DrawTwoEyes(Vision::Image& L, const Box& a, const Box& b, const float* to, float m)
+{
+  for(const Box* e : { &a, &b }) {
+    const float cx = Lerp(e->x + e->w * .5f, to[0] + to[2] * .5f, m), cy = Lerp(e->y + e->h * .5f, to[1] + to[3] * .5f, m);
+    const float w = Lerp(e->w, to[2], m), h = Lerp(e->h, to[3], m);
+    FillRound(L, Box{ cx - w * .5f, cy - h * .5f, w, h }, std::min(12.f, w * .28f), 255);
+  }
+}
+
+// t: ms since 900 ms into the clip (the glance up is over)
+void LetterIn(Frame& f, int t)
+{
+  Box le, re; FindEyes(f, le, re);
+  g_reading = false;
+  FillBlack(f);
+  auto& L = Layer(f.H, f.W); ClearLayer(L);
+  const float T = 900.f + t;
+  if(T < 2100.f) {
+    DrawTwoEyes(L, le, re, kMerged, EaseInOut(Seg(T, 900.f, 1400.f)));
+    if(T >= 1400.f) {
+      const float l = Seg(T, 1400.f, 1750.f), o = EaseInOut(Seg(T, 1750.f, 2100.f)), ay = Lerp(52.f, -10.f, o);
+      L.DrawLine(Point2f(32.f, 80.f), Point2f(Lerp(32.f, 92.f, l * .6f), Lerp(80.f, 58.f, l * .6f)), V(0), 3);
+      L.DrawLine(Point2f(152.f, 80.f), Point2f(Lerp(152.f, 92.f, l * .6f), Lerp(80.f, 58.f, l * .6f)), V(0), 3);
+      const Point2f tip(Lerp(32.f, 92.f, l), Lerp(16.f, ay, l)), tip2(Lerp(152.f, 92.f, l), Lerp(16.f, ay, l));
+      if(o > 0.f) {
+        L.DrawFilledConvexPolygon({ Point2i(32, 16), Point2i(152, 16), Point2i(92, (int)std::lround(ay)) }, V((int)(255 * (1.f - .3f * o))));
+        L.DrawLine(Point2f(32.f, 16.f), Point2f(152.f, 16.f), V(0), 3);
+      }
+      L.DrawLine(Point2f(32.f, 16.f), tip, V(0), 3);
+      L.DrawLine(Point2f(152.f, 16.f), tip2, V(0), 3);
+    }
+  } else {
+    const float g = EaseInOut(Seg(T, 2100.f, 2400.f));
+    const Box b = LerpBox(Box{ kMerged[0], kMerged[1], kMerged[2], kMerged[3] }, kPanel, g);
+    FillRound(L, b, std::min(12.f, b.h * .2f), 255);
+  }
+  Composite(f, L, f.hue, f.sat, 1.f);
+}
+
+void LetterRead(Frame& f)
+{
+  const u64 now = NowMs();
+  if(!g_reading) { g_reading = true; g_readStart_ms = now; }
+  const float e = (float)(now - g_readStart_ms);
+  FillBlack(f);
+  auto& L = Layer(f.H, f.W); ClearLayer(L);
+  const Box b{ kPanel[0], kPanel[1], kPanel[2], kPanel[3] };
+  FillRound(L, b, 12.f, 255);
+  {
+    std::lock_guard<std::mutex> lock(g_letterMutex);
+    const size_t chars = std::min(g_letterChars, (size_t)std::max(0.f, e * kCharsPerMs));
+    const bool cursor = ((int)(e / 350.f) % 2) == 0;
+    DrawLetterText(f, L, b, chars, LetterScroll(e), Seg(e, 0.f, 200.f), cursor);
+  }
+  Composite(f, L, f.hue, f.sat, 1.f);
+}
+
+// t: ms since the clip started; ends on his real eyes at 800 ms
+void LetterOut(Frame& f, int t)
+{
+  Box le, re; FindEyes(f, le, re);
+  g_reading = false;
+  FillBlack(f);
+  auto& L = Layer(f.H, f.W); ClearLayer(L);
+  if(t < 400) {
+    const float g = 1.f - EaseInOut(Seg((float)t, 0.f, 400.f));
+    const Box b = LerpBox(Box{ kMerged[0], kMerged[1], kMerged[2], kMerged[3] }, kPanel, g);
+    FillRound(L, b, std::min(12.f, b.h * .2f), 255);
+    std::lock_guard<std::mutex> lock(g_letterMutex);
+    DrawLetterText(f, L, b, g_letterChars, LetterScroll(1e9f), g, false);
+  } else {
+    DrawTwoEyes(L, le, re, kMerged, 1.f - EaseInOut(Seg((float)t, 400.f, 800.f)));
+  }
+  Composite(f, L, f.hue, f.sat, 1.f);
+  if(t >= 760) {
+    // the letter is gone: forget the text
+    std::lock_guard<std::mutex> lock(g_letterMutex);
+    g_letterText.clear(); g_letterLines.clear(); g_letterChars = 0;
+  }
+}
+
 bool IsDanceMove(const std::string& name, bool& fadeOut)
 {
   fadeOut = false;
@@ -800,6 +1039,14 @@ f32 EyeSize()
     s_size = size;
   }
   return s_size;
+}
+
+void SetLetterText(const std::string& text)
+{
+  std::lock_guard<std::mutex> lock(g_letterMutex);
+  g_letterText = text;
+  WrapLetter(g_letterText);
+  g_reading = false;
 }
 
 void Apply(const std::string& animName, u32 t_ms, f32 scanlineOpacity, Vision::ImageRGB565& face)
@@ -873,6 +1120,9 @@ void Apply(const std::string& animName, u32 t_ms, f32 scanlineOpacity, Vision::I
       case Type::Polaroid:   Polaroid(f, t, item.dur); break;
       case Type::Bell:       Bell(f, t, item.dur); break;
       case Type::Bars:       Bars(f, t, s_instance); break;
+      case Type::LetterIn:   LetterIn(f, t); break;
+      case Type::LetterRead: LetterRead(f); break;
+      case Type::LetterOut:  LetterOut(f, t); break;
     }
   }
 }

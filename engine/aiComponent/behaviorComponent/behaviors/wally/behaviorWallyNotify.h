@@ -1,0 +1,60 @@
+/**
+ * File: behaviorWallyNotify.h
+ *
+ * Description: WallyOS. Plays messages and announcements from wire-pod (see wallyNotify.h), one at a time:
+ *              - message: a "hm-hm" and a glance up, his eyes become a letter that opens and fills the screen, the
+ *                text types out (vic-anim draws it, WallyFaceFx Letter*), then the letter turns back into his eyes
+ *              - announce: chime and a little hop, then "Announcement from Home Assistant: <text>" with his voice
+ *              - say: just says the text
+ *              Sits in GlobalInterruptions right below the voice commands, so it never cuts one off. Waits during
+ *              quiet hours (23-07) and while he is asleep, unless urgent (then he wakes up gently first).
+ *              Eyes, screen, sound and speech only: no motors.
+ **/
+
+#ifndef __Engine_Behaviors_BehaviorWallyNotify_H__
+#define __Engine_Behaviors_BehaviorWallyNotify_H__
+
+#include "engine/aiComponent/behaviorComponent/behaviors/iCozmoBehavior.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/wally/wallyNotify.h"
+
+namespace Anki {
+namespace Vector {
+
+class BehaviorWallyNotify : public ICozmoBehavior
+{
+protected:
+  friend class BehaviorFactory;
+  explicit BehaviorWallyNotify(const Json::Value& config);
+
+public:
+  virtual ~BehaviorWallyNotify() override {}
+  virtual bool WantsToBeActivatedBehavior() const override;
+
+protected:
+  virtual void GetBehaviorOperationModifiers(BehaviorOperationModifiers& modifiers) const override {
+    modifiers.wantsToBeActivatedWhenOnCharger = true;
+    modifiers.wantsToBeActivatedWhenOffTreads = true;   // eyes and voice only, fine in a hand too
+    modifiers.wantsToBeActivatedWhenCarryingObject = true;
+  }
+  virtual void GetBehaviorJsonKeys(std::set<const char*>& expectedKeys) const override {}
+  virtual void OnBehaviorActivated() override;
+  virtual void OnBehaviorDeactivated() override;
+
+private:
+  bool IsQuietTime() const;
+  void Start();
+  void PlayMessage();
+  void PlayAnnouncement();
+  void Done();
+
+  struct DynamicVariables {
+    WallyNotify::Item item;
+    bool done = false;
+  };
+  DynamicVariables _dVars;
+};
+
+} // namespace Vector
+} // namespace Anki
+
+#endif

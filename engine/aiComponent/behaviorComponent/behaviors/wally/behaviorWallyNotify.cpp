@@ -1,0 +1,155 @@
+/**
+ * File: behaviorWallyNotify.cpp
+ *
+ * Description: WallyOS. Messages and announcements from wire-pod (see behaviorWallyNotify.h).
+ **/
+
+#include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyNotify.h"
+
+#include "engine/actions/animActions.h"
+#include "engine/actions/compoundActions.h"
+#include "engine/actions/sayTextAction.h"
+#include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/behaviorExternalInterface.h"
+#include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/beiRobotInfo.h"
+#include "engine/aiComponent/behaviorComponent/sleepTracker.h"
+#include "engine/robot.h"
+#include "clad/robotInterface/messageEngineToRobot.h"
+#include "clad/types/animationTrigger.h"
+#include "osState/wallTime.h"
+#include "util/logging/logging.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstring>
+
+namespace Anki {
+namespace Vector {
+
+namespace {
+  // eye-only clips (gen_notify.py); the motors never move: head, lift and treads are locked out
+  const char* kLetterIn   = "anim_wally_fx_letter_in_01";    // hm-hm, glance up, eyes become the letter, it opens
+  const char* kLetterRead = "anim_wally_fx_letter_read_01";  // 1 s, looped while the text types and is read
+  const char* kLetterOut  = "anim_wally_fx_letter_out_01";   // letter back to eyes, blink, smile
+  const char* kHop        = "anim_wally_announce_hop_01";    // chime, hop, glance left and right, smile
+  const char* kTalk       = "anim_wally_announce_talk_01";   // gentle eye bob, looped while he talks
+  const u8 kNoMotors = (u8)AnimTrackFlag::HEAD_TRACK | (u8)AnimTrackFlag::LIFT_TRACK | (u8)AnimTrackFlag::BODY_TRACK;
+  const float kAnimTimeout_s = 120.f;
+
+  // same reading speed as WallyFaceFx: 30 characters a second, then 1.8 s to finish reading
+  const float kTypeChars_s = 30.f;
+  const float kHoldAfter_s = 1.8f;
+}
+
+BehaviorWallyNotify::BehaviorWallyNotify(const Json::Value& config)
+: ICozmoBehavior(config)
+{
+}
+
+bool BehaviorWallyNotify::IsQuietTime() const
+{
+  // his quiet hours, 23:00-07:00 local time (if the clock is not set yet: not quiet)
+  struct tm t;
+  if( !WallTime::getInstance()->GetApproximateLocalTime(t) ) {
+    return false;
+  }
+  return (t.tm_hour >= 23) || (t.tm_hour < 7);
+}
+
+bool BehaviorWallyNotify::WantsToBeActivatedBehavior() const
+{
+  const WallyNotify::Item* item = WallyNotify::Front();
+  if( item == nullptr ) {
+    return false;
+  }
+  if( item->urgent ) {
+    return true;
+  }
+  const bool asleep = GetBEI().GetSleepTracker().IsAsleep();
+  return !asleep && !IsQuietTime();
+}
+
+void BehaviorWallyNotify::OnBehaviorActivated()
+{
+  _dVars = DynamicVariables();
+  const WallyNotify::Item* item = WallyNotify::Front();
+  if( item == nullptr ) {
+    return;
+  }
+  _dVars.item = *item;
+  WallyNotify::Pop();
+  LOG_WARNING("BehaviorWallyNotify.Start", "%s%s", WallyNotify::KindName(_dVars.item.kind),
+              _dVars.item.urgent ? " (urgent)" : "");
+
+  if( GetBEI().GetSleepTracker().IsAsleep() ) {
+    // urgent while asleep: wake up gently first (eyes only)
+    DelegateIfInControl(new TriggerAnimationAction(AnimationTrigger::WakeupGetout, 1, true, kNoMotors),
+                        [this]() { Start(); });
+    return;
+  }
+  Start();
+}
+
+void BehaviorWallyNotify::Start()
+{
+  switch( _dVars.item.kind ) {
+    case WallyNotify::Kind::Message:
+      PlayMessage();
+      break;
+    case WallyNotify::Kind::Announce:
+      PlayAnnouncement();
+      break;
+    case WallyNotify::Kind::Say:
+      DelegateIfInControl(new SayTextAction(_dVars.item.text), [this]() { Done(); });
+      break;
+  }
+}
+
+void BehaviorWallyNotify::PlayMessage()
+{
+  // hand the text to vic-anim, which draws it inside the letter (kept in memory there too, never on disk)
+  const std::string text = WallyNotify::ToScreenText(_dVars.item.text);
+  RobotInterface::WallyFaceText msg;
+  const size_t n = std::min(text.size(), msg.text.size() - 1);
+  msg.text.fill(0);
+  std::copy_n(text.data(), n, msg.text.begin());
+  GetBEI().GetRobotInfo()._robot.SendMessage(RobotInterface::EngineToRobot(std::move(msg)));
+
+  const float read_s = (float)n / kTypeChars_s + kHoldAfter_s;
+  const u32 loops = (u32)std::max(1.f, std::ceil(read_s));
+  auto* seq = new CompoundActionSequential({
+    new PlayAnimationAction(kLetterIn, 1, true, kNoMotors, kAnimTimeout_s),
+    new PlayAnimationAction(kLetterRead, loops, true, kNoMotors, kAnimTimeout_s),
+    new PlayAnimationAction(kLetterOut, 1, true, kNoMotors, kAnimTimeout_s),
+  });
+  DelegateIfInControl(seq, [this]() { Done(); });
+}
+
+void BehaviorWallyNotify::PlayAnnouncement()
+{
+  DelegateIfInControl(new PlayAnimationAction(kHop, 1, true, kNoMotors, kAnimTimeout_s), [this]() {
+    auto* say = new SayTextAction("Announcement from Home Assistant: " + _dVars.item.text);
+    auto* bob = new PlayAnimationAction(kTalk, 0, true, kNoMotors, kAnimTimeout_s);
+    auto* both = new CompoundActionParallel({ say, bob });
+    both->SetShouldEndWhenFirstActionCompletes(true);   // the bob loops until he has finished talking
+    DelegateIfInControl(both, [this]() { Done(); });
+  });
+}
+
+void BehaviorWallyNotify::Done()
+{
+  _dVars.done = true;
+  WallyNotify::Report(_dVars.item, "done");
+  LOG_WARNING("BehaviorWallyNotify.Done", "%s", WallyNotify::KindName(_dVars.item.kind));
+}
+
+void BehaviorWallyNotify::OnBehaviorDeactivated()
+{
+  if( !_dVars.done && !_dVars.item.text.empty() ) {
+    WallyNotify::Report(_dVars.item, "interrupted");
+    LOG_WARNING("BehaviorWallyNotify.Interrupted", "%s", WallyNotify::KindName(_dVars.item.kind));
+  }
+  _dVars = DynamicVariables();   // the text goes with it
+}
+
+} // namespace Vector
+} // namespace Anki

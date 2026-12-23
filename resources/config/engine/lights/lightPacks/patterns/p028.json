@@ -1,0 +1,41 @@
+{
+ "id": "p028",
+ "label": "Gentle sweep",
+ "credit": "redOS",
+ "onLevels": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "offLevels": [
+  0.25,
+  0.25,
+  0.25
+ ],
+ "onPeriod_ms": [
+  200,
+  200,
+  200
+ ],
+ "offPeriod_ms": [
+  700,
+  700,
+  700
+ ],
+ "transitionOnPeriod_ms": [
+  200,
+  200,
+  200
+ ],
+ "transitionOffPeriod_ms": [
+  400,
+  400,
+  400
+ ],
+ "offset": [
+  1000,
+  500,
+  0
+ ],
+ "originallyMulticolour": false
+}

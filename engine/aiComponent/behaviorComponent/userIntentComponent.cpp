@@ -43,6 +43,7 @@
 #include "util/console/consoleInterface.h"
 #include "util/console/consoleFunction.h"
 #include "util/logging/DAS.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/wally/wallyNotify.h"
 #include "webServerProcess/src/webVizSender.h"
 
 
@@ -1281,6 +1282,13 @@ void UserIntentComponent::OnCloudData(CloudMic::Message&& data)
 
 void UserIntentComponent::OnAppIntent(const ExternalInterface::AppIntent& appIntent )
 {
+  // WallyOS: messages and announcements from wire-pod go to their own queue (they wait for voice commands
+  // and quiet hours, so they must not become a pending intent that expires); BehaviorWallyNotify plays them
+  if( appIntent.intent == "intent_wally_notify" ) {
+    WallyNotify::Push( appIntent.param );
+    return;
+  }
+
   UserIntentTag userIntentTag = _intentMap->GetUserIntentFromAppIntent( appIntent.intent );
 
   Json::Value json;

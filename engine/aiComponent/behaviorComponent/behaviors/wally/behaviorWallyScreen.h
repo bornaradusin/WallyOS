@@ -34,6 +34,7 @@ protected:
 
 private:
   void ApplySetting(const std::string& keyValue);
+  void ApplyLightCustom(const std::string& value);
 };
 
 } // namespace Vector

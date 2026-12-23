@@ -31,6 +31,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <unordered_map>
 
 #define DEBUG_LIGHTS 0
 
@@ -184,6 +185,131 @@ void BackpackLightComponent::UpdateCriticalBackpackLightConfig(bool isCloudStrea
 
 
 namespace {
+  const char* kWallyDir = "/data/data/com.anki.victor/persistent/wally/";
+
+  std::string Trimmed(std::string s)
+  {
+    s.erase(s.find_last_not_of(" \t\r\n") + 1);
+    s.erase(0, s.find_first_not_of(" \t\r\n"));
+    return s;
+  }
+
+  bool ParseHexColor(const std::string& hex, float rgb[3])
+  {
+    if( hex.size() != 6 || hex.find_first_not_of("0123456789abcdefABCDEF") != std::string::npos ) { return false; }
+    for( int i = 0; i < 3; ++i ) { rgb[i] = std::stoi(hex.substr(i * 2, 2), nullptr, 16) / 255.f; }
+    return true;
+  }
+
+  // a light file from a pattern of the library and the user's colours (see lightPacks/README in the source):
+  // on = colour x onLevels, off = (colour2 or colour) x offLevels, timings copied
+  bool LightFromPattern(const Json::Value& pat, const float c1[3], const float c2[3], Json::Value& out)
+  {
+    const char* kTimes[] = { "onPeriod_ms", "offPeriod_ms", "transitionOnPeriod_ms", "transitionOffPeriod_ms", "offset" };
+    if( !pat["onLevels"].isArray() || pat["onLevels"].size() != 3 || !pat["offLevels"].isArray() ||
+        pat["offLevels"].size() != 3 ) {
+      return false;
+    }
+    out = Json::Value(Json::objectValue);
+    for( int i = 0; i < 3; ++i ) {
+      Json::Value on(Json::arrayValue), off(Json::arrayValue);
+      const float a = pat["onLevels"][i].asFloat(), b = pat["offLevels"][i].asFloat();
+      for( int k = 0; k < 3; ++k ) { on.append(c1[k] * a); off.append(c2[k] * b); }
+      on.append(1); off.append(1);
+      out["onColors"].append(on);
+      out["offColors"].append(off);
+    }
+    for( const char* t : kTimes ) {
+      if( !pat[t].isArray() || pat[t].size() != 3 ) { return false; }
+      out[t] = pat[t];
+    }
+    return true;
+  }
+}
+
+void BackpackLightComponent::UpdateLightPack()
+{
+  const float now_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+  if( now_s - _lightPackCheckedAt_s < 2.f ) {
+    return;
+  }
+  _lightPackCheckedAt_s = now_s;
+
+  std::string id = Trimmed(Util::FileUtils::ReadFile(std::string(kWallyDir) + "light_pack"));
+  if( id.empty() || id.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789") != std::string::npos ) {
+    id = "wallyos";
+  }
+  const std::string custom = (id == "custom") ? Util::FileUtils::ReadFile(std::string(kWallyDir) + "light_custom.json") : "";
+  const std::string key = id + "|" + custom;
+  if( key == _lightPackKey ) {
+    return;
+  }
+  const bool first = _lightPackKey.empty();
+  _lightPackKey = key;
+  if( first && id == "wallyos" ) {
+    return;                                         // his own lights are what the data loader loaded
+  }
+
+  // the lights to swap in, by name (file name without .json)
+  std::unordered_map<std::string, Json::Value> swap;
+  const std::string root = _context->GetDataPlatform()->pathToResource(Util::Data::Scope::Resources,
+                                                                       "config/engine/lights/lightPacks/");
+  if( id == "custom" ) {
+    Json::Value def;
+    Json::Reader reader;
+    if( !custom.empty() && reader.parse(custom, def) && def.isObject() ) {
+      for( const auto& state : def.getMemberNames() ) {
+        const Json::Value& v = def[state];
+        float c1[3], c2[3];
+        Json::Value pat, light;
+        const std::string pid = v["pattern"].asString();
+        if( !v.isObject() || pid.find_first_not_of("p0123456789") != std::string::npos ||
+            !ParseHexColor(v["color"].asString(), c1) ||
+            !_context->GetDataPlatform()->readAsJson(root + "patterns/" + pid + ".json", pat) ) {
+          LOG_WARNING("BackpackLightComponent.LightPack.BadCustom", "skipping %s", state.c_str());
+          continue;
+        }
+        if( !v.isMember("color2") || !ParseHexColor(v["color2"].asString(), c2) ) {
+          std::copy(c1, c1 + 3, c2);
+        }
+        if( LightFromPattern(pat, c1, c2, light) ) {
+          swap[state] = light;
+        }
+      }
+    }
+  } else if( id != "wallyos" ) {
+    const std::string dir = root + id;
+    if( !Util::FileUtils::DirectoryExists(dir) ) {
+      LOG_WARNING("BackpackLightComponent.LightPack.Unknown", "no pack '%s', keeping the current lights", id.c_str());
+      return;
+    }
+    for( const auto& path : Util::FileUtils::FilesInDirectory(dir + "/backpackLights", true, "json", true) ) {
+      Json::Value light;
+      if( _context->GetDataPlatform()->readAsJson(path, light) ) {
+        swap[Util::FileUtils::GetFileName(path, true, true)] = light;
+      }
+    }
+  }
+
+  // his own lights, with the pack's in their place
+  BackpackLightAnimationContainer::InitMap lights;
+  for( const auto& entry : _context->GetDataLoader()->GetBackpackLightAnimations() ) {
+    const auto it = swap.find(Util::FileUtils::GetFileName(entry.first, true, true));
+    lights.emplace(entry.first, (it != swap.end()) ? it->second : entry.second);
+  }
+  _backpackLightContainer = std::make_unique<BackpackLightAnimationContainer>(lights);
+  LOG_WARNING("BackpackLightComponent.LightPack", "%s (%zu lights from the pack)", id.c_str(), swap.size());
+
+  // show the new lights now: the status light is picked again, the engine's light restarted, everything resent
+  _internalCriticalLightsTrigger = BackpackAnimationTrigger::Count;
+  if( _engineLightConfig.IsValid() && _mostRecentTrigger != BackpackAnimationTrigger::Off ) {
+    SetBackpackAnimation(_mostRecentTrigger);
+  }
+  _curBackpackLightConfig.reset();
+  SendBackpackLights(BackpackAnimationTrigger::Off);
+}
+
+namespace {
   // the eye colour (hue and saturation, 0-1) at full brightness, as 0xRRGGBB
   uint32_t WallyEyeColorRGB()
   {
@@ -250,6 +376,7 @@ bool BackpackLightComponent::UpdateSpeechGlow()
 void BackpackLightComponent::Update()
 {
   UpdateOfflineCheck();
+  UpdateLightPack();
 
   if( UpdateSpeechGlow() ) {
     return;

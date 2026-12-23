@@ -605,6 +605,14 @@ message TextToSpeechPrepare {
 }
 
 //
+// WallyOS: the text of a message from wire-pod, drawn by vic-anim inside the letter on his face
+// (WallyFaceFx Letter*). Plain ASCII, zero-terminated; kept in memory only.
+//
+message WallyFaceText {
+  uint_8 text[256]
+}
+
+//
 // Sent from engine to robot (anim process) to play a prepared TTS
 //
 message TextToSpeechPlay {
@@ -858,7 +866,7 @@ union EngineToRobot
   SetDebugConsoleVarMessage     setDebugConsoleVarMessage   = 0x90,
   RunDebugConsoleFuncMessage    runDebugConsoleFuncMessage  = 0x91,
   TextToSpeechPrepare           textToSpeechPrepare         = 0x92,
-  // Available                                              = 0x93,
+  WallyFaceText                 wallyFaceText               = 0x93,
   TextToSpeechPlay              textToSpeechPlay            = 0x94,
   TextToSpeechCancel            textToSpeechCancel          = 0x95,
 

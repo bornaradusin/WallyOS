@@ -9,6 +9,7 @@
 #   - crash note: a line in his log when a new crash dump is written (the dump itself stays on the robot)
 #   - robot count: once a day, an anonymous "I'm running WallyOS" ping (always on)
 #   - settings report: the settings saved here, sent to the wire-pod on the local network for its robot page
+#   - state report: asleep and battery temperature for wire-pod's Home Assistant sensors (docs/wirepod-interface.md)
 # Settings are files in persistent/wally/, written by the engine when wire-pod's robot page changes them
 # (remote log, vitals and stuck-recovery ideas from gdh / 1.6-claude).
 #
@@ -151,7 +152,12 @@ speech_glow=$(get speech_glow)
 question_len=$(get question_len)
 net_name=$(get net_name)
 remote_log=$(get remote_log)
-speech_level=$(get speech_level)"
+speech_level=$(get speech_level)
+button_press=$(get button_press)
+light_pack=$(get light_pack)
+light_custom=$([ -f "$P/light_custom.json" ] && tr -d '\r\n' < "$P/light_custom.json" || echo '{}')
+version=$(cat /etc/wallyos-version 2> /dev/null)
+features=notify,button_press,light_packs,events"
   host=$(wirepod_host); [ -n "$host" ] || return
   sum=$(printf '%s' "$b" | sha256sum | cut -c1-12)
   now=$(date +%s)
@@ -164,12 +170,38 @@ speech_level=$(get speech_level)"
 }
 
 # ---------------------------------------------------------------------------------------------------------------
+# state for Home Assistant: asleep (the engine also sends it the moment it changes) and battery temperature, sent to
+# wire-pod when the temperature moves by 2 C or more, and every 5 minutes so wire-pod has them after a restart
+STATE_SENT=""
+STATE_TEMP=""
+state_report() {
+  asleep=$(cat /tmp/wally_asleep 2> /dev/null); [ -n "$asleep" ] || asleep=off
+  temp=$(sed -n 's/.* \(-\{0,1\}[0-9]*\)C.*/\1/p' /tmp/wally_battery 2> /dev/null)
+  now=$(date +%s)
+  due=0
+  [ $(( now - ${STATE_SENT:-0} )) -ge 300 ] && due=1
+  if [ -n "$temp" ] && [ -n "$STATE_TEMP" ]; then
+    d=$(( temp - STATE_TEMP )); [ $d -lt 0 ] && d=$(( -d ))
+    [ $d -ge 2 ] && due=1
+  fi
+  [ "$due" = 1 ] || return
+  if [ -n "$temp" ]; then
+    sh /anki/bin/wally-event.sh "asleep=$asleep" "temp_c=$temp"
+    STATE_TEMP=$temp
+  else
+    sh /anki/bin/wally-event.sh "asleep=$asleep"
+  fi
+  STATE_SENT=$now
+}
+
+# ---------------------------------------------------------------------------------------------------------------
 say "started"
 tick=0
 while :; do
   apply_name
   remote_log
   report_settings
+  state_report
   if [ $(( tick % 4 )) = 0 ]; then
     vitals
     crash_note

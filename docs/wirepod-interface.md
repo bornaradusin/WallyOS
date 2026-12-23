@@ -79,11 +79,12 @@ Setting `button_press` (double press and long hold stay stock):
 | value | single press does |
 |---|---|
 | `listen` (default) | stock: listens, like the wake word |
-| `home_assistant` | robot sends `wally_event` `button=home_assistant`; wire-pod runs the HA script/scene/switch chosen on its page. The robot shows a short backpack-light blink as feedback. |
-| `mute` | toggles microphone mute (same as stock double press off the charger) |
+| `home_assistant` | robot sends `wally_event` `button=home_assistant`; wire-pod runs the HA script/scene/switch chosen on its page. No feedback on the robot itself (the HA action is the feedback; wire-pod may answer with a `say`). |
+| `mute` | toggles microphone mute (same as stock double press off the charger); pressing again unmutes |
 | `time_weather` | robot sends `wally_event` `button=time_weather`; wire-pod answers with `intent_wally_notify` `say||<time and weather>` using its own weather setup (time only if no weather is set up). |
 
-When the microphones are muted, a single press always unmutes (stock), whatever the setting.
+While the microphones are muted, `listen`, `home_assistant` and `time_weather` do the stock thing (unmute and
+listen); `mute` just unmutes.
 
 ---
 
@@ -167,7 +168,10 @@ The whole intent is rejected (nothing merged, logged) if any state, key or value
 | p020 | Gentle wave — Viccyware | | p041 | Colour flicker ⇄ — WallyOS |
 | p021 | Slow pulse — Viccyware | | p042 | Sleepy pulse — WallyOS |
 
-The same list ships on the robot as `.../lights/lightPacks/patterns/index.json` (`id`, `label`, `credit`).
+The same list ships on the robot as `.../lights/lightPacks/patterns/index.json` (`id`, `label`, `credit`,
+`twoColours` = true for the ⇄ patterns, where `color2` matters). Each pack ships its `pack.json` (`id`, `name`,
+`credit`) in `.../lightPacks/<id>/`. A `light_pack` value is accepted when it is `wallyos`, `custom` or a shipped
+pack folder.
 
 ---
 
@@ -211,7 +215,7 @@ New, sent by the robot as `wally_event` lines:
 | line | when |
 |---|---|
 | `asleep=on` / `asleep=off` | the moment he falls asleep / wakes up |
-| `temp_c=<int>` | battery temperature in °C, when it changes by 2 °C or more |
+| `temp_c=<int>` | battery temperature in °C (the same reading as his vitals log line), when it changes by 2 °C or more (checked every 15 s) |
 | both lines together | at start-up and every 5 min with the settings report, so wire-pod has values after its own restart |
 | `button=home_assistant` / `button=time_weather` | single press, when that option is set |
 | `notify=<kind>:<result>` | see section 1 |

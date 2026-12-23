@@ -1,0 +1,41 @@
+{
+ "id": "p016",
+ "label": "Chase",
+ "credit": "Viccyware",
+ "onLevels": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "offLevels": [
+  0.2,
+  0.2,
+  0.2
+ ],
+ "onPeriod_ms": [
+  99,
+  99,
+  99
+ ],
+ "offPeriod_ms": [
+  198,
+  198,
+  198
+ ],
+ "transitionOnPeriod_ms": [
+  50,
+  50,
+  50
+ ],
+ "transitionOffPeriod_ms": [
+  50,
+  50,
+  50
+ ],
+ "offset": [
+  0,
+  99,
+  198
+ ],
+ "originallyMulticolour": false
+}

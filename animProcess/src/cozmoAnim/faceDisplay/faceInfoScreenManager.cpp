@@ -31,6 +31,7 @@
 #include "coretech/common/shared/array2d.h"
 #include "coretech/common/engine/utils/data/dataPlatform.h"
 #include "coretech/common/engine/utils/timer.h"
+#include "coretech/common/engine/utils/wallyEvent.h"
 #include "coretech/vision/engine/image.h"
 #include "util/console/consoleInterface.h"
 #include "util/console/consoleSystem.h"
@@ -106,6 +107,23 @@ bool isDeployed() {
 
 
 namespace {
+  // WallyOS: what a single press on his back does (persistent/wally/button_press, set from wire-pod's page):
+  // listen (stock), home_assistant / time_weather (tells wire-pod, see docs/wirepod-interface.md) or mute.
+  // Checked at most every 2 s.
+  std::string WallyButtonPress()
+  {
+    static std::string s_value = "listen";
+    static auto s_checked = std::chrono::steady_clock::time_point();
+    const auto now = std::chrono::steady_clock::now();
+    if( s_checked == std::chrono::steady_clock::time_point() || now - s_checked > std::chrono::seconds(2) ) {
+      s_checked = now;
+      std::string v = Util::FileUtils::ReadFile("/data/data/com.anki.victor/persistent/wally/button_press");
+      v.erase(v.find_last_not_of(" \t\r\n") + 1);
+      s_value = v.empty() ? "listen" : v;
+    }
+    return s_value;
+  }
+
   // Number of tics that a wheel needs to be moving for before it registers
   // as a signal to move the menu cursor
   const u32 kMenuCursorMoveCountThresh = 10;
@@ -1002,9 +1020,20 @@ void FaceInfoScreenManager::ProcessMenuNavigation(const RobotState& state)
 
   if (singlePressDetected && _engineLoaded) {
     if (currScreenName == ScreenName::None) {
-      // Fake trigger word on single press
-      LOG_INFO("FaceInfoScreenManager.ProcessMenuNavigation.GotSinglePress", "Triggering wake word");
-      _context->GetMicDataSystem()->FakeTriggerWordDetection();
+      const std::string press = WallyButtonPress();
+      const bool muted = _context->GetMicDataSystem()->IsMicMuted();
+      if( press == "mute" ) {
+        LOG_WARNING("FaceInfoScreenManager.WallyButton", "single press: %s", muted ? "unmute" : "mute");
+        ToggleMute("SINGLE_PRESS");
+      } else if( !muted && (press == "home_assistant" || press == "time_weather") ) {
+        // wire-pod runs the Home Assistant action, or answers with the time and weather (intent_wally_notify)
+        LOG_WARNING("FaceInfoScreenManager.WallyButton", "single press: %s", press.c_str());
+        WallyEvent::Post("button=" + press);
+      } else {
+        // Fake trigger word on single press (stock; when muted this also unmutes)
+        LOG_INFO("FaceInfoScreenManager.ProcessMenuNavigation.GotSinglePress", "Triggering wake word");
+        _context->GetMicDataSystem()->FakeTriggerWordDetection();
+      }
     }
   }
 

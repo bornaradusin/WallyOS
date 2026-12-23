@@ -1,0 +1,81 @@
+{
+ "id": "p033",
+ "label": "Colour chase",
+ "credit": "RainbOS",
+ "onLevels": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "offLevels": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "onPeriod_ms": [
+  99,
+  99,
+  99
+ ],
+ "offPeriod_ms": [
+  198,
+  198,
+  198
+ ],
+ "transitionOnPeriod_ms": [
+  200,
+  200,
+  200
+ ],
+ "transitionOffPeriod_ms": [
+  200,
+  200,
+  200
+ ],
+ "offset": [
+  0,
+  99,
+  198
+ ],
+ "originallyMulticolour": true,
+ "originalOnColors": [
+  [
+   1,
+   0,
+   0,
+   1
+  ],
+  [
+   1,
+   0,
+   0,
+   1
+  ],
+  [
+   1,
+   0,
+   0,
+   1
+  ]
+ ],
+ "originalOffColors": [
+  [
+   1,
+   1,
+   1,
+   1
+  ],
+  [
+   1,
+   1,
+   1,
+   1
+  ],
+  [
+   1,
+   1,
+   1,
+   1
+  ]
+ ]
+}

@@ -1,0 +1,81 @@
+{
+ "id": "p030",
+ "label": "Colour wave",
+ "credit": "RainbOS",
+ "onLevels": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "offLevels": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "onPeriod_ms": [
+  600,
+  600,
+  0
+ ],
+ "offPeriod_ms": [
+  600,
+  600,
+  0
+ ],
+ "transitionOnPeriod_ms": [
+  300,
+  50,
+  300
+ ],
+ "transitionOffPeriod_ms": [
+  300,
+  50,
+  300
+ ],
+ "offset": [
+  1200,
+  300,
+  0
+ ],
+ "originallyMulticolour": true,
+ "originalOnColors": [
+  [
+   1,
+   0,
+   0,
+   1
+  ],
+  [
+   1,
+   0.3,
+   0,
+   1
+  ],
+  [
+   1,
+   0.64,
+   0,
+   1
+  ]
+ ],
+ "originalOffColors": [
+  [
+   0,
+   1,
+   0,
+   1
+  ],
+  [
+   0,
+   0,
+   1,
+   1
+  ],
+  [
+   1,
+   0,
+   1,
+   1
+  ]
+ ]
+}

@@ -1,0 +1,81 @@
+{
+ "id": "p013",
+ "label": "Rare wink",
+ "credit": "WireOS",
+ "onLevels": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "offLevels": [
+  0.7,
+  0.7,
+  0.7
+ ],
+ "onPeriod_ms": [
+  100,
+  100,
+  100
+ ],
+ "offPeriod_ms": [
+  10000,
+  10000,
+  10000
+ ],
+ "transitionOnPeriod_ms": [
+  100,
+  100,
+  100
+ ],
+ "transitionOffPeriod_ms": [
+  100,
+  100,
+  100
+ ],
+ "offset": [
+  0,
+  0,
+  0
+ ],
+ "originallyMulticolour": true,
+ "originalOnColors": [
+  [
+   1,
+   0,
+   0,
+   1
+  ],
+  [
+   0,
+   1,
+   0,
+   1
+  ],
+  [
+   0,
+   0,
+   1,
+   1
+  ]
+ ],
+ "originalOffColors": [
+  [
+   0.7,
+   0.3,
+   0,
+   1
+  ],
+  [
+   0.7,
+   0.3,
+   0,
+   1
+  ],
+  [
+   0.7,
+   0.3,
+   0,
+   1
+  ]
+ ]
+}

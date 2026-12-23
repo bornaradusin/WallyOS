@@ -35,7 +35,8 @@ SHY = dict(uLid=.28, lLid=.2, lBend=.3, sy=.86)
 
 # effect types (same order as WallyFaceFx::Type in the C++ table)
 TYPES = ["Glitch", "Tremble", "Static", "Scatter", "PowerOff", "Black", "Flash", "Warning", "Countdown", "Meter",
-         "Viewfinder", "Shutter", "Sparkle", "PowerOn", "Stars", "Effort", "Treasure", "Polaroid", "Bell", "Bars"]
+         "Viewfinder", "Shutter", "Sparkle", "PowerOn", "Stars", "Effort", "Treasure", "Polaroid", "Bell", "Bars",
+         "LetterIn", "LetterRead", "LetterOut"]
 FX = {}        # clip -> [(type, start_ms, dur_ms, param)]
 N = {}
 
@@ -316,6 +317,41 @@ VARIANTS = [
 ]
 for v in VARIANTS:
     FX[v[0]] = v[6]
+
+# ======================= messages and announcements from wire-pod (BehaviorWallyNotify) =======================
+# Eyes only (no head, lift or treads), timings from the approved design (wallyos-previews/ha-message):
+# message = option C "eyes become the letter" with the "hm-hm" sound, announcement = "hop" with the chime.
+def eyes_only(name, WK, extra, fx=()):
+    dur = WK[-1][0]
+    N[name] = face_keyframes(WK, dur, blink=False) + extra
+    if fx: FX[name] = list(fx)
+
+UP = [0, 0, -11, 1, 46 / 52]                       # glance up: 11 px up, eyes a little flatter
+def up_blink(f, k): return [f[0], f[1], f[2], f[3], f[4] * k]
+# letter in: glance up and blink (0-900 ms), then vic-anim turns the eyes into the letter and opens it (900-2400)
+WK = [(0, L(), Rr(), F0, 0, 0), (150, L(), Rr(), F0, 0, 0), (500, L(), Rr(), UP, 0, 0), (620, L(), Rr(), UP, 0, 0),
+      (720, L(), Rr(), up_blink(UP, .1), 0, 0), (820, L(), Rr(), UP, 0, 0), (2400, L(), Rr(), UP, 0, 0)]
+eyes_only("anim_wally_fx_letter_in_01", WK, [ws(150, "Notify_HmHm")], [("LetterIn", 900, 1500, 0)])
+# reading: 1 s, looped by the behaviour for as long as the text needs (the face underneath is covered)
+WK = [(0, L(), Rr(), UP, 0, 0), (1000, L(), Rr(), UP, 0, 0)]
+eyes_only("anim_wally_fx_letter_read_01", WK, [], [("LetterRead", 0, 1000, 0)])
+# letter out: back to two eyes (0-800 ms, vic-anim), blink, happy squint, neutral
+WK = [(0, L(), Rr(), F0, 0, 0), (800, L(), Rr(), F0, 0, 0), (900, L(), Rr(), up_blink(F0, .1), 0, 0),
+      (1000, L(), Rr(), F0, 0, 0), (1300, L(**HAPPY), Rr(**HAPPY), F0, 0, 0), (1600, L(), Rr(), F0, 0, 0),
+      (2000, L(), Rr(), F0, 0, 0)]
+eyes_only("anim_wally_fx_letter_out_01", WK, [], [("LetterOut", 0, 800, 0)])
+# announcement: chime, squash, hop, land, glance left and right, smile (1.4 s), then he talks
+WK = [(0, L(), Rr(), F0, 0, 0), (200, L(), Rr(), [0, 0, 6, 48 / 44, 40 / 52], 0, 0),
+      (450, L(), Rr(), [0, 0, -14, 42 / 44, 56 / 52], 0, 0), (650, L(), Rr(), F0, 0, 0),
+      (750, L(), Rr(), [0, -14, 0, 1, 1], 0, 0), (850, L(), Rr(), F0, 0, 0), (950, L(), Rr(), [0, 14, 0, 1, 1], 0, 0),
+      (1050, L(), Rr(), F0, 0, 0), (1225, L(**HAPPY), Rr(**HAPPY), F0, 0, 0), (1400, L(), Rr(), F0, 0, 0)]
+eyes_only("anim_wally_announce_hop_01", WK, [ws(0, "Notify_Chime")])
+# while he talks: a gentle eye bob, looped until he has finished
+BOB = [0, 0, -2.5, 1, 49 / 52]
+WK = [(0, L(), Rr(), F0, 0, 0), (125, L(), Rr(), BOB, 0, 0), (250, L(), Rr(), F0, 0, 0), (375, L(), Rr(), BOB, 0, 0),
+      (500, L(), Rr(), F0, 0, 0)]
+eyes_only("anim_wally_announce_talk_01", WK, [])
+
 # Wally's own clips that join a stock animation group: (clip, group, weight, cooldown s)
 GROUP_ADDS = [
     ("anim_wally_fx_effort_01", "ag_pickupcube_success", 1.0, 300),
@@ -355,6 +391,6 @@ def write_header():
 
 if __name__ == "__main__":
     for a, kf in N.items():
-        write(a, kf)
+        write(a, kf, sounds=not a.startswith(("anim_wally_fx_letter_", "anim_wally_announce_")))
     write_header()
     print(len(N), "animations")

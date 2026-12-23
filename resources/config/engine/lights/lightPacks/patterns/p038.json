@@ -1,0 +1,41 @@
+{
+ "id": "p038",
+ "label": "Seesaw",
+ "credit": "ClaudOS",
+ "onLevels": [
+  1.0,
+  0.0,
+  1.0
+ ],
+ "offLevels": [
+  0.0,
+  1.0,
+  0.0
+ ],
+ "onPeriod_ms": [
+  1000,
+  1000,
+  1000
+ ],
+ "offPeriod_ms": [
+  1000,
+  1000,
+  1000
+ ],
+ "transitionOnPeriod_ms": [
+  1000,
+  1000,
+  1000
+ ],
+ "transitionOffPeriod_ms": [
+  1000,
+  1000,
+  1000
+ ],
+ "offset": [
+  1500,
+  0,
+  1500
+ ],
+ "originallyMulticolour": false
+}

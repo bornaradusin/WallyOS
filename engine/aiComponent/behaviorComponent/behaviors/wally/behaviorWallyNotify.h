@@ -52,12 +52,14 @@ private:
   void AskToRead();
   void OnReadAnswer();
   void Done(const char* result = "done");
+  IActionRunner* LookUpAction();
 
   std::shared_ptr<BehaviorPromptUserForVoiceCommand> _readPrompt;
 
   struct DynamicVariables {
     WallyNotify::Item item;
     bool done = false;
+    bool lookedUp = false;
   };
   DynamicVariables _dVars;
 };

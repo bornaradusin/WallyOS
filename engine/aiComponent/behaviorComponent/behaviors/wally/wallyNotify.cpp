@@ -10,6 +10,7 @@
 #include "coretech/common/engine/utils/wallyEvent.h"
 #include "util/logging/logging.h"
 
+#include <atomic>
 #include <deque>
 
 namespace Anki {
@@ -158,6 +159,14 @@ std::string ToScreenText(const std::string& in)
   return out;
 }
 
+namespace {
+  std::atomic<bool> g_readPromptOpen{false};
+}
+
+void SetReadPromptOpen(bool open) { g_readPromptOpen = open; }
+bool ReadPromptOpen() { return g_readPromptOpen; }
+
 } // namespace WallyNotify
 } // namespace Vector
 } // namespace Anki
+

@@ -474,6 +474,18 @@
       "cloud_intent": "intent_wally_restart",
       "app_intent": "intent_wally_restart",
       "user_intent": "wally_restart"
+    },
+    {
+      "cloud_intent": "intent_wally_read_yes",
+      "user_intent": "wally_read_yes"
+    },
+    {
+      "cloud_intent": "intent_wally_read_no",
+      "user_intent": "wally_read_no"
+    },
+    {
+      "cloud_intent": "intent_wally_read_none",
+      "user_intent": "wally_read_none"
     }
   ],
 

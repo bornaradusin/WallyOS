@@ -7,6 +7,7 @@
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyNotify.h"
 
 #include "engine/actions/animActions.h"
+#include "engine/actions/basicActions.h"
 #include "engine/actions/compoundActions.h"
 #include "engine/actions/sayTextAction.h"
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/behaviorExternalInterface.h"
@@ -16,6 +17,7 @@
 #include "engine/aiComponent/behaviorComponent/userIntentComponent.h"
 #include "engine/aiComponent/behaviorComponent/userIntentData.h"
 #include "engine/aiComponent/behaviorComponent/sleepTracker.h"
+#include "engine/faceWorld.h"
 #include "engine/robot.h"
 #include "clad/robotInterface/messageEngineToRobot.h"
 #include "clad/types/animationTrigger.h"
@@ -46,6 +48,7 @@ namespace {
   // after it: he offers to read it out, listening without the wake word (yes: reads it, no: "Okay.", else nothing)
   const char* kReadQuestion = "Want me to read it for you?";
   const char* kReadNo = "Okay.";
+  const float kHeadUp_deg = 35.f;     // screen towards a person while he shows or says it
 
   bool MicMuted()
   {
@@ -81,6 +84,20 @@ void BehaviorWallyNotify::GetAllDelegates(std::set<IBehavior*>& delegates) const
   if( _readPrompt != nullptr ) {
     delegates.insert(_readPrompt.get());
   }
+}
+
+IActionRunner* BehaviorWallyNotify::LookUpAction()
+{
+  // screen towards the person: turn to a face he saw in the last 30 s (head and turn in place, never on the
+  // charger or in a hand), otherwise just raise his head
+  const auto& robot = GetBEI().GetRobotInfo();
+  Pose3d facePose;
+  const RobotTimeStamp_t seen = GetBEI().GetFaceWorld().GetLastObservedFace(facePose);
+  const bool recentFace = (seen > 0) && (robot.GetLastImageTimeStamp() < seen + 30000);
+  if( recentFace && !robot.IsOnChargerPlatform() && !robot.IsPickedUp() ) {
+    return new TurnTowardsLastFacePoseAction(DEG_TO_RAD(120.f));
+  }
+  return new MoveHeadToAngleAction(DEG_TO_RAD(kHeadUp_deg));
 }
 
 bool BehaviorWallyNotify::IsQuietTime() const
@@ -131,10 +148,12 @@ void BehaviorWallyNotify::Start()
 {
   switch( _dVars.item.kind ) {
     case WallyNotify::Kind::Message:
-      PlayMessage();
+      _dVars.lookedUp = true;
+      DelegateIfInControl(LookUpAction(), [this]() { PlayMessage(); });
       break;
     case WallyNotify::Kind::Announce:
-      PlayAnnouncement();
+      _dVars.lookedUp = true;
+      DelegateIfInControl(LookUpAction(), [this]() { PlayAnnouncement(); });
       break;
     case WallyNotify::Kind::Say:
       DelegateIfInControl(new SayTextAction(_dVars.item.text), [this]() { Done(); });
@@ -187,19 +206,24 @@ void BehaviorWallyNotify::AskToRead()
     Done();
     return;
   }
+  WallyNotify::SetReadPromptOpen(true);
   DelegateIfInControl(_readPrompt.get(), &BehaviorWallyNotify::OnReadAnswer);
 }
 
 void BehaviorWallyNotify::OnReadAnswer()
 {
   // yes or no from wire-pod's intents; silence, anything unmatched or a timeout: carry on (the prompt clears those)
+  WallyNotify::SetReadPromptOpen(false);
   UserIntentComponent& uic = GetBehaviorComp<UserIntentComponent>();
-  if( uic.IsUserIntentPending(USER_INTENT(imperative_affirmative)) ) {
-    uic.DropUserIntent(USER_INTENT(imperative_affirmative));
+  if( uic.IsUserIntentPending(USER_INTENT(wally_read_none)) ) {
+    uic.DropUserIntent(USER_INTENT(wally_read_none));
+  }
+  if( uic.IsUserIntentPending(USER_INTENT(wally_read_yes)) ) {
+    uic.DropUserIntent(USER_INTENT(wally_read_yes));
     LOG_WARNING("BehaviorWallyNotify.ReadAnswer", "yes");
     DelegateIfInControl(new SayTextAction(_dVars.item.text), [this]() { Done("read_aloud"); });
-  } else if( uic.IsUserIntentPending(USER_INTENT(imperative_negative)) ) {
-    uic.DropUserIntent(USER_INTENT(imperative_negative));
+  } else if( uic.IsUserIntentPending(USER_INTENT(wally_read_no)) ) {
+    uic.DropUserIntent(USER_INTENT(wally_read_no));
     LOG_WARNING("BehaviorWallyNotify.ReadAnswer", "no");
     DelegateIfInControl(new SayTextAction(kReadNo), [this]() { Done(); });
   } else {
@@ -212,11 +236,16 @@ void BehaviorWallyNotify::Done(const char* result)
 {
   _dVars.done = true;
   WallyNotify::Report(_dVars.item, result);
-  LOG_WARNING("BehaviorWallyNotify.Done", "%s", WallyNotify::KindName(_dVars.item.kind));
+  LOG_WARNING("BehaviorWallyNotify.Done", "%s %s", WallyNotify::KindName(_dVars.item.kind), result);
+  if( _dVars.lookedUp ) {
+    // head back to level
+    DelegateIfInControl(new MoveHeadToAngleAction(0.f));
+  }
 }
 
 void BehaviorWallyNotify::OnBehaviorDeactivated()
 {
+  WallyNotify::SetReadPromptOpen(false);
   if( !_dVars.done && !_dVars.item.text.empty() ) {
     WallyNotify::Report(_dVars.item, "interrupted");
     LOG_WARNING("BehaviorWallyNotify.Interrupted", "%s", WallyNotify::KindName(_dVars.item.kind));

@@ -226,6 +226,9 @@ union dupes_allowed UserIntent
   UserIntent_Level            wally_look_at_person,
   UserIntent_Void             wally_power_off,
   UserIntent_Void             wally_restart,
+  UserIntent_Void             wally_read_yes,     // answers to "Want me to read it for you?" (BehaviorWallyNotify):
+  UserIntent_Void             wally_read_no,      // only while that question is open, so no other behavior
+  UserIntent_Void             wally_read_none,    // reacts to the yes or no
 
   // used for validation to know when the above "normal intents" end
   UserIntent_Void               test_SEPARATOR,

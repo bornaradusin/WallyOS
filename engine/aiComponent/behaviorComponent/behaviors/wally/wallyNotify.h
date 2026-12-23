@@ -38,6 +38,11 @@ void Pop();
 // tell wire-pod (POST /api-sdk/wally_event, see wallyEvent.h)
 void Report(const Item& item, const char* result);
 
+// while "Want me to read it for you?" is open, UserIntentComponent turns yes / no / unmatched / silence into
+// wally_read_yes / wally_read_no / wally_read_none, so stock reactions (ReactToAffirmative...) don't take them
+void SetReadPromptOpen(bool open);
+bool ReadPromptOpen();
+
 // plain ASCII for his screen font: accents dropped (e -> e), other characters '?'
 std::string ToScreenText(const std::string& utf8);
 

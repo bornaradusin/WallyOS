@@ -7,6 +7,6 @@
   "earConAudioEventNeutral"        : "Play__Robot_Vic_Sfx__Wake_Word_Off",
   "maxNumberOfReprompts"           : 0,
   "stopListeningOnIntents"         : true,
-  "playListeningGetIn"             : true,
-  "playListeningGetOut"            : true
+  "playListeningGetIn"             : false,
+  "playListeningGetOut"            : false
 }

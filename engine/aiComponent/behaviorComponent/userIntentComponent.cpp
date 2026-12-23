@@ -528,8 +528,24 @@ void UserIntentComponent::SetUserIntentPending(UserIntentTag userIntent, const U
 
 void UserIntentComponent::SetUserIntentPending(UserIntent&& userIntent, const UserIntentSource& source)
 {
-  // WallyOS: a new command replaces any cut-off one
-  if( !_wallyResume.reissuing ) {
+  // WallyOS: the answer to "Want me to read it for you?" goes to BehaviorWallyNotify only
+  const UserIntentTag tag = userIntent.GetTag();
+  if( WallyNotify::ReadPromptOpen() ) {
+    UserIntentTag answer = UserIntentTag::test_SEPARATOR;
+    if( tag == USER_INTENT(imperative_affirmative) ) { answer = USER_INTENT(wally_read_yes); }
+    else if( tag == USER_INTENT(imperative_negative) ) { answer = USER_INTENT(wally_read_no); }
+    else if( tag == USER_INTENT(unmatched_intent) || tag == USER_INTENT(silence) ) { answer = USER_INTENT(wally_read_none); }
+    if( answer != UserIntentTag::test_SEPARATOR ) {
+      LOG_WARNING("UserIntentComponent.WallyReadAnswer", "%s -> %s", UserIntentTagToString(tag), UserIntentTagToString(answer));
+      SetUserIntentPending( answer, source );
+      return;
+    }
+  }
+  const bool isReadAnswer = (tag == USER_INTENT(wally_read_yes) || tag == USER_INTENT(wally_read_no) ||
+                             tag == USER_INTENT(wally_read_none));
+
+  // WallyOS: a new command replaces any cut-off one (an answer to his own question is not a command)
+  if( !_wallyResume.reissuing && !isReadAnswer ) {
     WallyForgetVoiceResume( (std::string("new command ") + UserIntentTagToString(userIntent.GetTag())).c_str() );
   }
 

@@ -10,7 +10,7 @@ Two directions:
 | Direction | How | Used for |
 |---|---|---|
 | wire-pod → robot | gateway `AppIntent` RPC (`/Anki.Vector.external_interface.ExternalInterface/AppIntent`, the SDK's `AppIntentRequest{intent, param}`), with wire-pod's normal SDK token | messages, announcements, spoken replies, settings |
-| robot → wire-pod | HTTP `POST http://<wire-pod>:8080/api-sdk/wally_report?serial=<ESN>` (exists) and `POST http://<wire-pod>:8080/api-sdk/wally_event?serial=<ESN>` (new) | settings report, button presses, asleep, battery and CPU temperature, notify results |
+| robot → wire-pod | HTTP `POST http://<wire-pod>:8080/api-sdk/wally_report?serial=<ESN>` (exists) and `POST http://<wire-pod>:8080/api-sdk/wally_event?serial=<ESN>` (new) | settings report, button presses, asleep, battery, CPU and head temperature, notify results |
 
 `<wire-pod>` is the host in the robot's `/data/data/server_config.json` ("chipper"), only when it is a
 `.local` name or an IP address. Both POSTs are `Content-Type: text/plain`, body = `key=value` lines (`\n`),
@@ -227,13 +227,14 @@ New, sent by the robot as `wally_event` lines:
 | line | when |
 |---|---|
 | `asleep=on` / `asleep=off` | the moment he falls asleep / wakes up |
-| `temp_c=<int>` | **battery temperature** in °C (the same reading as his vitals log line), when it changes by 2 °C or more (checked every 15 s) |
-| `cpu_temp_c=<int>` | **CPU temperature** in °C, the hottest of the `cpu0-2-lowf` / `cpu1-3-lowf` thermal zones, when it changes by 2 °C or more (checked every 15 s) |
-| all three lines together | at start-up, whenever either temperature moves by 2 °C or more, and every 5 min, so wire-pod has values after its own restart |
+| `temp_c=<int>` | **battery temperature** in °C: the body board's temperature reading (the same as `battTemp_C` and his vitals log line). On Vector 2.0 it is a thermistor at the battery; on the original Vector it is the body-board chip's own sensor, next to the battery. The body board has no other temperature |
+| `cpu_temp_c=<int>` | **CPU temperature** in °C, the hottest of the `cpu0-2-lowf` / `cpu1-3-lowf` thermal zones |
+| `head_temp_c=<int>` | **head temperature** in °C, from the motion sensor (IMU) chip in his head, updated every 10 s |
+| all lines together | at start-up, whenever any temperature moves by 2 °C or more (checked every 15 s), and every 5 min, so wire-pod has values after its own restart. A temperature that can't be read is left out |
 | `button=home_assistant` / `button=time_weather` | single press, when that option is set |
 | `notify=<kind>:<result>` | see section 1 |
 
-Example body: `asleep=off\ntemp_c=31\ncpu_temp_c=61`. Name them in Home Assistant as Battery temperature and CPU temperature.
+Example body: `asleep=off\ntemp_c=31\ncpu_temp_c=61\nhead_temp_c=40`. Name them in Home Assistant as Battery temperature, CPU temperature and Head temperature.
 
 ---
 

@@ -61,6 +61,8 @@
 #include "anki/cozmo/shared/factory/emrHelper.h"
 
 #include <functional>
+#include <cmath>
+#include <cstdio>
 
 #define LOG_CHANNEL "RobotState"
 
@@ -157,6 +159,11 @@ void RobotToEngineImplMessaging::InitRobotMessageComponent(RobotInterface::Messa
                                                                 "IMU temperature: %.3f degC",
                                                                 temp_degC);
                                                        robot->SetImuTemperature(temp_degC);
+                                                       // WallyOS: head temperature for Home Assistant (wally-services.sh), arrives every 10 s
+                                                       if (FILE* f = fopen("/tmp/wally_head_temp", "w")) {
+                                                         fprintf(f, "%d\n", (int)lroundf(temp_degC));
+                                                         fclose(f);
+                                                       }
                                                      }));
 
   GetSignalHandles().push_back(messageHandler->Subscribe(RobotInterface::RobotToEngineTag::enterPairing,

@@ -9,7 +9,7 @@
 #   - crash note: a line in his log when a new crash dump is written (the dump itself stays on the robot)
 #   - robot count: once a day, an anonymous "I'm running WallyOS" ping (always on)
 #   - settings report: the settings saved here, sent to the wire-pod on the local network for its robot page
-#   - state report: asleep, battery and CPU temperature for wire-pod's Home Assistant sensors (docs/wirepod-interface.md)
+#   - state report: asleep, battery, CPU and head temperature for wire-pod's Home Assistant sensors (docs/wirepod-interface.md)
 # Settings are files in persistent/wally/, written by the engine when wire-pod's robot page changes them
 # (remote log, vitals and stuck-recovery ideas from gdh / 1.6-claude).
 #
@@ -171,12 +171,13 @@ features=notify,button_press,light_packs,events"
 }
 
 # ---------------------------------------------------------------------------------------------------------------
-# state for Home Assistant: asleep (the engine also sends it the moment it changes), battery temperature and CPU
-# temperature, sent to wire-pod when either temperature moves by 2 C or more, and every 5 minutes so wire-pod has
+# state for Home Assistant: asleep (the engine also sends it the moment it changes), battery, CPU and head
+# temperatures, sent to wire-pod when any temperature moves by 2 C or more, and every 5 minutes so wire-pod has
 # them after a restart
 STATE_SENT=""
 STATE_TEMP=""
 STATE_CPU=""
+STATE_HEAD=""
 # CPU temperature in C: the hottest of the cpu*-lowf thermal zones (cpu0-2-lowf, cpu1-3-lowf)
 cpu_temp() {
   best=""
@@ -198,18 +199,22 @@ state_report() {
   asleep=$(cat /tmp/wally_asleep 2> /dev/null); [ -n "$asleep" ] || asleep=off
   temp=$(sed -n 's/.* \(-\{0,1\}[0-9]*\)C.*/\1/p' /tmp/wally_battery 2> /dev/null)
   cputemp=$(cpu_temp)
+  headtemp=$(sed -n 's/^\(-\{0,1\}[0-9][0-9]*\)$/\1/p' /tmp/wally_head_temp 2> /dev/null)   # IMU chip in the head
   now=$(date +%s)
   due=0
   [ $(( now - ${STATE_SENT:-0} )) -ge 300 ] && due=1
   moved "$temp" "$STATE_TEMP" && due=1
   moved "$cputemp" "$STATE_CPU" && due=1
+  moved "$headtemp" "$STATE_HEAD" && due=1
   [ "$due" = 1 ] || return
   set -- "asleep=$asleep"
   [ -n "$temp" ] && set -- "$@" "temp_c=$temp"
   [ -n "$cputemp" ] && set -- "$@" "cpu_temp_c=$cputemp"
+  [ -n "$headtemp" ] && set -- "$@" "head_temp_c=$headtemp"
   sh /anki/bin/wally-event.sh "$@"
   STATE_TEMP=$temp
   STATE_CPU=$cputemp
+  STATE_HEAD=$headtemp
   STATE_SENT=$now
 }
 

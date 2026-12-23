@@ -36,6 +36,7 @@
 #include "engine/aiComponent/beiConditions/conditions/conditionHighTemperature.h"
 #include "engine/aiComponent/beiConditions/conditions/conditionIlluminationDetected.h"
 #include "engine/aiComponent/beiConditions/conditions/conditionIsMaintenanceReboot.h"
+#include "engine/aiComponent/beiConditions/conditions/conditionDateRange.h"
 #include "engine/aiComponent/beiConditions/conditions/conditionIsNightTime.h"
 #include "engine/aiComponent/beiConditions/conditions/conditionMotionDetected.h"
 #include "engine/aiComponent/beiConditions/conditions/conditionMotionDetectedWithProx.h"
@@ -322,6 +323,11 @@ IBEIConditionPtr BEIConditionFactory::CreateBEICondition(const Json::Value& conf
     case BEIConditionType::MotionDetectedWithProx:
     {
       condition = std::make_shared<ConditionMotionDetectedWithProx>(config);
+      break;
+    }
+    case BEIConditionType::DateRange:
+    {
+      condition = std::make_shared<ConditionDateRange>(config);
       break;
     }
     case BEIConditionType::NoFaceWhileAwake:

@@ -27,6 +27,8 @@ namespace
   CONSOLE_VAR(bool, kEnableKeepAliveEyeBlinkAudioEvents, CONSOLE_PATH, true);
   CONSOLE_VAR(bool, kEnableKeepAliveEyeDartAudioEvents, CONSOLE_PATH, true);
   CONSOLE_VAR(bool, kEnableKeepAliveEyeSquintAudioEvents, CONSOLE_PATH, true);
+  // WallyOS: now and then Anki's own "procedural" eye sounds (which nothing played) instead of the usual ones
+  CONSOLE_VAR_RANGED(f32, kWallyProceduralEyeSoundChance, CONSOLE_PATH, 0.1f, 0.0f, 1.0f);
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -54,7 +56,8 @@ AudioLayerManager::AudioLayerManager(const Util::RandomGenerator& rng)
     // Add Event Group
     RobotAudioKeyFrame frame;
     AudioEventGroupRef eventGroup(kProceduralGameObject);
-    eventGroup.AddEvent(GameEvent::GenericEvent::Play__Robot_Vic_Sfx__Blink, 1.0f, 1.0f);
+    eventGroup.AddEvent(GameEvent::GenericEvent::Play__Robot_Vic_Sfx__Blink, 1.0f, 1.0f - kWallyProceduralEyeSoundChance);
+    eventGroup.AddEvent(GameEvent::GenericEvent::Play__Robot_Vic_Sfx__Scrn_Procedural_Blink, 1.0f, kWallyProceduralEyeSoundChance);
     frame.AddAudioRef(std::move(eventGroup));
     frame.SetTriggerTime_ms(eventIt->time_ms);
     audioTrack.AddKeyFrameToBack(frame);
@@ -90,7 +93,8 @@ Result AudioLayerManager::AddEyeDartToAudioTrack(const std::string& layerName,
   frame.AddAudioRef(std::move(paramRef));
   // Add Event Group
   AudioEventGroupRef eventGroup(kProceduralGameObject);
-  eventGroup.AddEvent(GameEvent::GenericEvent::Play__Robot_Sfx__Scrn_Look, 1.0f, 1.0f);
+  eventGroup.AddEvent(GameEvent::GenericEvent::Play__Robot_Sfx__Scrn_Look, 1.0f, 1.0f - kWallyProceduralEyeSoundChance);
+  eventGroup.AddEvent(GameEvent::GenericEvent::Play__Robot_Vic_Sfx__Scrn_Procedural_Shift, 1.0f, kWallyProceduralEyeSoundChance);
   frame.AddAudioRef(std::move(eventGroup));
   frame.SetTriggerTime_ms(interpolationTime_ms);   // Always start with begining of movement
   audioTrack.AddKeyFrameToBack(frame);
@@ -112,7 +116,8 @@ Result AudioLayerManager::AddEyeSquintToAudioTrack(const std::string& layerName,
   RobotAudioKeyFrame frame;
   // Add Event Group
   AudioEventGroupRef eventGroup(kProceduralGameObject);
-  eventGroup.AddEvent(GameEvent::GenericEvent::Play__Robot_Sfx__Scrn_Curious_Short, 1.0f, 1.0f);
+  eventGroup.AddEvent(GameEvent::GenericEvent::Play__Robot_Sfx__Scrn_Curious_Short, 1.0f, 1.0f - kWallyProceduralEyeSoundChance);
+  eventGroup.AddEvent(GameEvent::GenericEvent::Play__Robot_Vic_Sfx__Scrn_Procedural_Squint, 1.0f, kWallyProceduralEyeSoundChance);
   frame.AddAudioRef(std::move(eventGroup));
   frame.SetTriggerTime_ms(timeSinceAnimStart_ms);  // Always start with begining of movement
   audioTrack.AddKeyFrameToBack(frame);

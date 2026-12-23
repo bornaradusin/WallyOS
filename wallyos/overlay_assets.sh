@@ -55,6 +55,8 @@ if [ -d "$STAGE" ]; then
   python3 "$T/gen_faces.py" "$STAGE/config/sprites/spriteSequences"
   # screen-effect copies of stock clips (glitch, sparkle), added to the stock groups next to the originals
   python3 "$T/fx_variants.py" "$STAGE"
+  # more of Anki's own sounds: silent head/arm moves get a sound, unused sounds become extra variants
+  python3 "$T/sound_variety.py" "$STAGE"
   # engine JSON animations -> binary (faster boot); a clip is converted only if it reads back identical
   python3 "$T/anims_to_bin.py" "$STAGE/config/engine/animations"
   echo "WallyOS assets staged in $STAGE"

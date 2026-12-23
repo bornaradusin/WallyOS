@@ -561,7 +561,7 @@ static int GetMainRobotInfo(struct mg_connection *conn, void *cbdata)
   const std::string serialNo       = osState->GetSerialNumberAsString();
   const std::string ip             = osState->GetIPAddress();
   const std::string robotName      = osState->GetRobotName();
-  const std::string osBuildVersion = osState->GetOSBuildVersion();
+  const std::string osBuildVersion = osState->GetWallyVersionName();   // WallyOS 1.3.4
   const std::string sha            = osState->GetBuildSha();
   const std::string MACAddress     = osState->GetMACAddress();
   const std::string SSID           = osState->GetSSID();

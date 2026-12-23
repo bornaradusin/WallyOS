@@ -324,6 +324,16 @@ const std::string& OSState::GetSerialNumberAsString()
   return _serialNumString;
 }
 
+std::string OSState::GetWallyOSVersion() const
+{
+  return "dev";
+}
+
+std::string OSState::GetWallyVersionName() const
+{
+  return "WallyOS " + GetWallyOSVersion();
+}
+
 const std::string& OSState::GetOSBuildVersion()
 {
   return _osBuildVersion;

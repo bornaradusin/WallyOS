@@ -323,15 +323,9 @@ TouchSensorComponent::TouchSensorComponent()
   const bool isExceptionESN = exceptionESNWithPVThardware.find(esn)!=exceptionESNWithPVThardware.end();
   _enabled = isValidESN || isExceptionESN;
   
-  // send up the OS version (useful to determine if corresponding required syscon changes are present)
-  int major, minor, incremental, build;
-  osstate->GetOSBuildVersion(major, minor, incremental, build);
-  std::stringstream osv;
-  osv << major << "." << minor << "." << incremental << "." << build;
-  
   // set once
   _toSendJson["esn"]        = osstate->GetSerialNumberAsString();
-  _toSendJson["osVersion"]  = osv.str();
+  _toSendJson["osVersion"]  = osstate->GetWallyVersionName();
   
   // set multiple times
   _toSendJson["enabled"]    = _enabled ? "true" : "false";

@@ -175,6 +175,11 @@ public:
 
   const std::string& GetBuildSha();
 
+  // WallyOS: what people see. "1.3.4" from /etc/wallyos-version ("dev" if missing) and "WallyOS 1.3.4".
+  // GetOSBuildVersion (3.0.2.Nd) stays for tools.
+  std::string GetWallyOSVersion() const;
+  std::string GetWallyVersionName() const;
+
   const std::string& GetBuildBranch();
 
   // Returns the semi-unique name of this robot, Vector_XYXY

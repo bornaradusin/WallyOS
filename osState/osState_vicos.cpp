@@ -30,6 +30,7 @@
 
 // For getting our ip address
 #include <arpa/inet.h>
+#include <fstream>
 #include <ctype.h>
 #include <ifaddrs.h>
 #include <linux/wireless.h>
@@ -563,6 +564,32 @@ const std::string& OSState::GetRobotVersion()
     Anki::Util::StringTrimWhitespaceFromEnd(_robotVersion);
   }
   return _robotVersion;
+}
+
+namespace {
+  std::string ReadVersionFile(const char* path)
+  {
+    std::ifstream f(path);
+    std::string v;
+    if (f) {
+      std::getline(f, v);
+    }
+    const auto b = v.find_first_not_of(" \t\r\n");
+    const auto e = v.find_last_not_of(" \t\r\n");
+    v = (b == std::string::npos) ? std::string() : v.substr(b, e - b + 1);
+    return (v.size() <= 16) ? v : std::string();
+  }
+}
+
+std::string OSState::GetWallyOSVersion() const
+{
+  const std::string v = ReadVersionFile("/etc/wallyos-version");
+  return v.empty() ? std::string("dev") : v;
+}
+
+std::string OSState::GetWallyVersionName() const
+{
+  return "WallyOS " + GetWallyOSVersion();
 }
 
 const std::string& OSState::GetBuildSha()

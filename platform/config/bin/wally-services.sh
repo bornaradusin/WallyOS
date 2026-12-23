@@ -157,6 +157,7 @@ button_press=$(get button_press)
 light_pack=$(get light_pack)
 light_custom=$([ -f "$P/light_custom.json" ] && tr -d '\r\n' < "$P/light_custom.json" || echo '{}')
 version=$(cat /etc/wallyos-version 2> /dev/null)
+os_version=$(cat /etc/os-version 2> /dev/null)
 features=notify,button_press,light_packs,events"
   host=$(wirepod_host); [ -n "$host" ] || return
   sum=$(printf '%s' "$b" | sha256sum | cut -c1-12)

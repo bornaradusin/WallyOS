@@ -196,10 +196,15 @@ button_press=listen
 light_pack=wallyos
 light_custom={"streaming":{"color":"1FE3C3","pattern":"p040"}}     (compact JSON on one line, {} if none)
 version=1.3.4
+os_version=3.0.2.121d
 features=notify,button_press,light_packs,events
 ```
 
 An empty value means the default (`listen`, `wallyos`).
+
+Versions: show people `WallyOS <version>`, e.g. on the robot page and as the Home Assistant device's software
+version. `os_version` is the internal `3.0.2.<N>d` (same as the SDK `os_version`, used by update-engine and the OTA
+manifest): for diagnostics only, don't show it as the version.
 
 ---
 

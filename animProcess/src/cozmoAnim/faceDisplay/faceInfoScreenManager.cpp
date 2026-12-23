@@ -67,8 +67,6 @@
 #endif
 
 const std::string OSProject = "WallyOS";
-const std::string OSVerName = "1.0";
-const std::string Creator = "WallyOS";
 const std::string CreatorWebsite = "bornaradusin/WallyOS";
 
 // Log options
@@ -97,13 +95,6 @@ const Point2f FaceInfoScreenManager::kDefaultTextStartingLoc_pix = {0,10};
 const u32 FaceInfoScreenManager::kDefaultTextSpacing_pix = 11;
 const f32 FaceInfoScreenManager::kDefaultTextScale = 0.4f;
 
-bool isDeployed() {
-    struct stat info;
-    if (stat("/anki-devtools", &info) != 0) {
-        return false;
-    }
-    return S_ISDIR(info.st_mode);
-}
 
 
 namespace {
@@ -1296,16 +1287,10 @@ void FaceInfoScreenManager::DrawMain()
 
   const std::string hwVer    = "HW: "   + std::to_string(IsXray() ? 8 : Factory::GetEMR()->fields.HW_VER);
 
-  const std::string osProject    = "OS: " + OSProject;
-
-  // osVer will be sha if deployed build
-  std::string osVer = "VER: " + osstate->GetOSBuildVersion();
+  // WallyOS 1.3.4 (the internal 3.0.2.Nd is for update tools only)
+  const std::string osProject    = "OS: " + OSProject + " " + osstate->GetWallyOSVersion();
 
   const std::string ssid     = "SSID: " + osstate->GetSSID(true);
-
-  if (isDeployed()) {
-    osVer      = "SHA: "  + osstate->GetBuildSha();
-  }
 
   std::string ip             = osstate->GetIPAddress();
   if (ip.empty()) {
@@ -1316,7 +1301,6 @@ void FaceInfoScreenManager::DrawMain()
   // HW version right aligned.
   ColoredTextLines lines = { { {serialNo}, {hwVer, NamedColors::WHITE, false} },
                              {osProject},
-                             {osVer},
                              {ssid}, 
 #if FACTORY_TEST
                              {"IP: " + ip},
@@ -1467,22 +1451,11 @@ void FaceInfoScreenManager::DrawSensorInfo(const RobotState& state)
 
 void FaceInfoScreenManager::DrawBuildInfo() {
   auto *osstate = OSState::getInstance();
-  const std::string osProject = "OS: " + OSProject;
+  const std::string osProject = "OS: " + OSProject + " " + osstate->GetWallyOSVersion();
   const std::string branch = "BRANCH: " + osstate->GetBuildBranch();
-  const std::string osVerName = "BUILD: " + OSVerName;
-  const std::string osVer = "VER: " + osstate->GetOSBuildVersion();
   const std::string sha = "SHA: " + osstate->GetBuildSha();
-  // WallyOS version (/etc/wallyos-version, written when the OTA is packed), e.g. "WallyOS 1.1.0"
-  std::string creator = Creator;
-  {
-    std::ifstream f("/etc/wallyos-version");
-    std::string v;
-    if (f && std::getline(f, v) && !v.empty() && v.size() <= 12) {
-      creator += " " + v;
-    }
-  }
   const std::string creatorWebsite = CreatorWebsite;
-  DrawTextOnScreen({osProject, branch, osVerName, osVer, sha, creator, creatorWebsite});
+  DrawTextOnScreen({osProject, branch, sha, creatorWebsite});
 }
 
 void FaceInfoScreenManager::DrawIMUInfo(const RobotState& state)

@@ -81,7 +81,8 @@ CONSOLE_VAR(f32,               kEnrollFace_UpdateFacePositionThreshold_mm,      
 CONSOLE_VAR(f32,               kEnrollFace_UpdateFaceAngleThreshold_deg,        CONSOLE_GROUP, 45.f);
 
 // Default timeout for overall enrollment (e.g. to be looking for a face or waiting for enrollment to complete)
-CONSOLE_VAR(f32,               kEnrollFace_Timeout_sec,                         CONSOLE_GROUP, 25.f);
+// WallyOS: 40 s (was 25) so the search sweep can go all the way round
+CONSOLE_VAR(f32,               kEnrollFace_Timeout_sec,                         CONSOLE_GROUP, 40.f);
 CONSOLE_VAR(f32,               kEnrollFace_TimeoutMax_sec,                      CONSOLE_GROUP, 45.f);
 
 // Amount to drive forward once face is found to signify intent
@@ -91,11 +92,6 @@ CONSOLE_VAR(f32,               kEnrollFace_DriveForwardIntentSpeed_mmps,        
 // Minimum angles to turn during tracking to keep the robot moving and looking alive
 CONSOLE_VAR(f32,               kEnrollFace_MinTrackingPanAngle_deg,             CONSOLE_GROUP, 4.0f);
 CONSOLE_VAR(f32,               kEnrollFace_MinTrackingTiltAngle_deg,            CONSOLE_GROUP, 4.0f);
-
-// Min/max distance to backup while looking for a face, up to max total amount
-CONSOLE_VAR(f32,               kEnrollFace_MinBackup_mm,                        CONSOLE_GROUP,  5.f);
-CONSOLE_VAR(f32,               kEnrollFace_MaxBackup_mm,                        CONSOLE_GROUP, 15.f);
-CONSOLE_VAR(f32,               kEnrollFace_MaxTotalBackup_mm,                   CONSOLE_GROUP, 50.f);
 
 // Max angle to turn while looking for a face
 CONSOLE_VAR(f32,               kEnrollFace_MaxTurnTowardsFaceAngle_rad,         CONSOLE_GROUP, DEG_TO_RAD(180.f));
@@ -239,7 +235,6 @@ struct BehaviorEnrollFace::DynamicVariables
   f32              startedSeeingMultipleFaces_sec;
   f32              startTime_sec;
 
-  f32              totalBackup_mm;
 
   std::string      faceName;
   std::string      observedUnusableName;
@@ -278,7 +273,6 @@ BehaviorEnrollFace::DynamicVariables::DynamicVariables()
   startedSeeingMultipleFaces_sec = 0.f;
 
   lastRelBodyAngle    = 0.f;
-  totalBackup_mm      = 0.f;
 
   faceID = Vision::UnknownFaceID;
   saveID = Vision::UnknownFaceID;
@@ -1259,11 +1253,26 @@ void BehaviorEnrollFace::TransitionToWaitInPlaceForFace()
   // a face from where the robot is and update FaceWorld with it, rather than immediately turning to some
   // previously-seen face in FaceWorld.
   CancelDelegates(false); // Make sure we stop tracking/scanning if necessary
-  IActionRunner* action = new CompoundActionSequential({
-    new MoveHeadToAngleAction(MAX_HEAD_ANGLE),
-    new WaitForImagesAction(kEnrollFace_NumImagesToWaitInPlace, VisionMode::Faces),
+  // WallyOS: right after he is put down the head move can fail while his motors are still calibrating
+  // ("giving up since we stopped moving"); then try it once more after a moment instead of skipping the wait
+  DelegateIfInControl(new MoveHeadToAngleAction(MAX_HEAD_ANGLE), [this](ActionResult res) {
+    if( res != ActionResult::SUCCESS ) {
+      PRINT_NAMED_WARNING("BehaviorEnrollFace.WaitInPlace.HeadRetry", "head move %s, trying once more",
+                          EnumToString(res));
+      IActionRunner* retry = new CompoundActionSequential({
+        new WaitAction(0.5f),
+        new MoveHeadToAngleAction(MAX_HEAD_ANGLE),
+      });
+      DelegateIfInControl(retry, [this](ActionResult) { WaitInPlaceThenLook(); });
+      return;
+    }
+    WaitInPlaceThenLook();
   });
-  DelegateIfInControl(action, [this](){
+}
+
+void BehaviorEnrollFace::WaitInPlaceThenLook()
+{
+  DelegateIfInControl(new WaitForImagesAction(kEnrollFace_NumImagesToWaitInPlace, VisionMode::Faces), [this](){
     TransitionToLookingForFace();
   });
 }
@@ -1942,32 +1951,24 @@ IActionRunner* BehaviorEnrollFace::CreateLookAroundAction()
 {
   // If we haven't seen the face since this behavior was created,
   // try looking up further: it's more likely a face is further up and
-  // we're looking too low. Add a little movement so he doesn't look dead.
+  // we're looking too low.
   // NOTE: we will just keep doing this until timeout if we never see the face!
   const Radians absHeadAngle = GetRNG().RandDblInRange(MAX_HEAD_ANGLE - DEG_TO_RAD(10), MAX_HEAD_ANGLE);
 
-  // Rotate in the opposite direction enough to undo the last rotation plus a little more
-  const double newAngle = std::copysign(GetRNG().RandDblInRange(0, DEG_TO_RAD(10)),
-                                        -_dVars->lastRelBodyAngle.ToDouble());
-  const Radians relBodyAngle = newAngle -_dVars->lastRelBodyAngle;
-  _dVars->lastRelBodyAngle = newAngle;
+  // WallyOS: really search. Each try turns 45-75 degrees, always the same way, so over the enrolment time he
+  // sweeps the whole room (Anki turned only 0-10 degrees back and forth and backed up a little each time).
+  double dir = (_dVars->lastRelBodyAngle.ToDouble() < 0.0) ? -1.0 : 1.0;
+  if( _dVars->lastRelBodyAngle.ToDouble() == 0.0 ) {
+    dir = (GetRNG().RandDbl() < 0.5) ? -1.0 : 1.0;
+  }
+  const Radians relBodyAngle = dir * GetRNG().RandDblInRange(DEG_TO_RAD(45), DEG_TO_RAD(75));
+  _dVars->lastRelBodyAngle = relBodyAngle;
 
   CompoundActionSequential* compoundAction = new CompoundActionSequential();
 
   if( CanMoveTreads() || GetBEI().GetHeldInPalmTracker().IsHeldInPalm() )
   {
     compoundAction->AddAction(new PanAndTiltAction(relBodyAngle, absHeadAngle, false, true));
-
-    // Also back up a little if we haven't gone too far back already, and the treads can move freely
-    if(CanMoveTreads() && _dVars->totalBackup_mm <= kEnrollFace_MaxTotalBackup_mm)
-    {
-      const f32 backupSpeed_mmps = 100.f;
-      const f32 backupDist_mm = GetRNG().RandDblInRange(kEnrollFace_MinBackup_mm, kEnrollFace_MaxBackup_mm);
-      _dVars->totalBackup_mm += backupDist_mm;
-      const bool shouldPlayAnimation = false; // don't want head to move down!
-      DriveStraightAction* backUpAction = new DriveStraightAction(-backupDist_mm, backupSpeed_mmps, shouldPlayAnimation);
-      compoundAction->AddAction(backUpAction);
-    }
   }
   else
   {

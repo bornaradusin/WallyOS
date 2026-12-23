@@ -121,6 +121,7 @@ private:
   void TransitionToPutDownBlock();
   void TransitionToDriveOffCharger();
   void TransitionToWaitInPlaceForFace();
+  void WaitInPlaceThenLook(); // WallyOS
   void TransitionToLookingForFace();
   void TransitionToAlreadyKnowYouPrompt();
   void TransitionToAlreadyKnowYouHandler();

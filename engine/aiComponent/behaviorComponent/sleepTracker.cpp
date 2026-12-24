@@ -14,6 +14,7 @@
 
 #include "engine/aiComponent/behaviorComponent/sleepTracker.h"
 #include "engine/moodSystem/wallyGrumpiness.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/dispatch/helpers/wallyRecall.h"
 
 #include "coretech/common/engine/utils/timer.h"
 #include "coretech/common/engine/utils/wallyEvent.h"
@@ -87,6 +88,12 @@ void SleepTracker::SetIsSleeping(bool sleeping)
   _asleep = sleeping;
 }
 
+SleepTracker::~SleepTracker()
+{
+  // WallyOS: save the anti-repeat state (cooldowns) when the engine shuts down cleanly
+  WallyRecall::Flush();
+}
+
 void SleepTracker::InitDependent( Robot* robot, const BCCompMap& dependentComps )
 {
   _robot = robot;
@@ -120,6 +127,7 @@ void SleepTracker::UpdateDependent(const BCCompMap& dependentComps)
   if( (_robot != nullptr) && (currBSTime_s >= _nextMoodTick_s) ) {
     _nextMoodTick_s = currBSTime_s + 1.0f;
     WallyGrumpiness::Tick( *_robot, IsAsleep(), IsNightTime() );
+    WallyRecall::Tick();   // WallyOS: save the anti-repeat state now and then
   }
 
   if( consoleFuncUsed || currBSTime_s > _nextUpdateTime_s ) {

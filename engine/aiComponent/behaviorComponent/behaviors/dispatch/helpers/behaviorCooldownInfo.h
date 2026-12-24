@@ -15,6 +15,8 @@
 
 #include "json/json-forwards.h"
 
+#include <string>
+
 namespace Anki {
 
 namespace Util {
@@ -33,7 +35,10 @@ public:
   bool OnCooldown() const;
   void StartCooldown(Util::RandomGenerator& rng);
   
-  void ResetCooldown() { _onCooldownUntil_s = -1.0f; }
+  void ResetCooldown();
+
+  // WallyOS: keep this cooldown across restarts under this key (see wallyRecall.h)
+  void SetPersistKey(const std::string& key) { _persistKey = key; }
 
   // if on cooldown, return the remaining seconds of cooldown, else return 0
   float GetRemainingCooldownTime_s() const;
@@ -44,7 +49,12 @@ private:
   float _randomCooldownFactor = 0.0f;
 
   // members
-  float _onCooldownUntil_s = -1.0f;
+  mutable float _onCooldownUntil_s = -1.0f;
+
+  // WallyOS: restart-proof cooldowns
+  void Recall() const;
+  std::string _persistKey;
+  mutable bool _recalled = false;
   
   // Whether or not to ignore the dev-only time-speeder-upper (kTimeMultiplier)
   bool _ignoreFastForward = false;

@@ -11,6 +11,7 @@
  **/
 
 #include "engine/aiComponent/behaviorComponent/behaviors/animationWrappers/behaviorAnimSequence.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/dispatch/helpers/wallyRecall.h"
 
 #include "engine/actions/animActions.h"
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/behaviorExternalInterface.h"
@@ -129,9 +130,18 @@ bool BehaviorAnimSequence::WantsToBeActivatedBehavior() const
   }
 
   const bool hasAnims = !_iConfig.animTriggers.empty() || !_iConfig.animationNames.empty();
-  if( (_iConfig.ownCooldown_s > 0.0f) && (_lastActivated_s >= 0.0f) &&
-      (BaseStationTimer::getInstance()->GetCurrentTimeInSeconds() - _lastActivated_s < _iConfig.ownCooldown_s) ) {
-    return false;
+  if( _iConfig.ownCooldown_s > 0.0f ) {
+    const float now_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+    if( !_ownRecalled ) {
+      const float remaining_s = WallyRecall::Remaining_s( "anim/" + GetDebugLabel() );
+      if( remaining_s >= 0.0f ) {
+        _ownRecalled = true;
+        if( now_s + remaining_s > _ownUntil_s ) { _ownUntil_s = now_s + remaining_s; }
+      }
+    }
+    if( now_s < _ownUntil_s ) {
+      return false;
+    }
   }
   return hasAnims && WantsToBeActivatedAnimSeqInternal();
 }
@@ -140,7 +150,10 @@ bool BehaviorAnimSequence::WantsToBeActivatedBehavior() const
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void BehaviorAnimSequence::OnBehaviorActivated()
 {
-  _lastActivated_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+  if( _iConfig.ownCooldown_s > 0.0f ) {
+    _ownUntil_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds() + _iConfig.ownCooldown_s;
+    WallyRecall::SetRemaining( "anim/" + GetDebugLabel(), _iConfig.ownCooldown_s );
+  }
   StartPlayingAnimations();
 }
 

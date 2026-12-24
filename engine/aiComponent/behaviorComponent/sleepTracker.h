@@ -28,6 +28,7 @@ class SleepTracker : public IDependencyManagedComponent<BCComponentID>
 {
 public:
   SleepTracker();
+  ~SleepTracker();   // WallyOS: saves the anti-repeat state on a clean shutdown
 
   virtual void InitDependent( Robot* robot, const BCCompMap& dependentComps ) override;
   virtual void GetInitDependencies( BCCompIDSet& dependencies ) const override {

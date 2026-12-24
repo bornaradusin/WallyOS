@@ -64,6 +64,8 @@ private:
   DynamicVariables _dVars;
   // WallyOS: the last picks, kept across activations (it's what "recently" means here)
   std::deque<size_t> _recentPicks;
+  bool _recentRecalled = false;   // WallyOS: history from before a restart put back
+  void RecallRecentPicks();
 
   void NoteRecentPick(size_t idx);
 

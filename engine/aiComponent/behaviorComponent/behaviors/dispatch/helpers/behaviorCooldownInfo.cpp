@@ -11,6 +11,7 @@
  **/
 
 #include "engine/aiComponent/behaviorComponent/behaviors/dispatch/helpers/behaviorCooldownInfo.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/dispatch/helpers/wallyRecall.h"
 
 #include "coretech/common/engine/jsonTools.h"
 #include "coretech/common/engine/utils/timer.h"
@@ -51,8 +52,36 @@ BehaviorCooldownInfo::BehaviorCooldownInfo(const Json::Value& config)
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void BehaviorCooldownInfo::Recall() const
+{
+  // WallyOS: once the clock is set, pick up a cooldown that was running before a restart
+  if( _recalled || _persistKey.empty() ) {
+    return;
+  }
+  const float remaining_s = WallyRecall::Remaining_s(_persistKey);
+  if( remaining_s < 0.0f ) {
+    return;   // clock not set yet, try again later
+  }
+  _recalled = true;
+  if( remaining_s > 0.0f ) {
+    const float until_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds() + remaining_s;
+    if( until_s > _onCooldownUntil_s ) {
+      _onCooldownUntil_s = until_s;
+    }
+  }
+}
+
+void BehaviorCooldownInfo::ResetCooldown()
+{
+  _onCooldownUntil_s = -1.0f;
+  if( !_persistKey.empty() ) {
+    WallyRecall::SetRemaining(_persistKey, 0.0f);
+  }
+}
+
 bool BehaviorCooldownInfo::OnCooldown() const
 {
+  Recall();
   const float currTime_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
   return _onCooldownUntil_s >= 0.0f && currTime_s < _onCooldownUntil_s;
 }
@@ -60,6 +89,7 @@ bool BehaviorCooldownInfo::OnCooldown() const
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 float BehaviorCooldownInfo::GetRemainingCooldownTime_s() const
 {
+  Recall();
   const float currTime_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
   if( _onCooldownUntil_s < 0 || currTime_s >= _onCooldownUntil_s ) {
     return 0.0f;
@@ -82,6 +112,9 @@ void BehaviorCooldownInfo::StartCooldown(Util::RandomGenerator& rng)
       cooldown_s /= kTimeMultiplier;
     }
     _onCooldownUntil_s = currTime_s + cooldown_s;
+    if( !_persistKey.empty() ) {
+      WallyRecall::SetRemaining(_persistKey, cooldown_s);
+    }
   }
 }
 

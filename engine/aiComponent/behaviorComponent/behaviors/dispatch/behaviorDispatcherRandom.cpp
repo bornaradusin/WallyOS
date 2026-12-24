@@ -16,6 +16,7 @@
 #include "coretech/common/engine/jsonTools.h"
 #include "engine/aiComponent/behaviorComponent/behaviorTypesWrapper.h"
 #include "util/random/randomVectorSampler.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/dispatch/helpers/wallyRecall.h"
 #include "json/json.h"
 
 #include <algorithm>
@@ -63,6 +64,8 @@ BehaviorDispatcherRandom::BehaviorDispatcherRandom(const Json::Value& config)
       IBehaviorDispatcher::AddPossibleDispatch(behaviorIDStr);
 
       _iConfig.cooldownInfo.emplace_back( BehaviorCooldownInfo{behaviorDefinitionGroup} );
+      // WallyOS: the cooldown survives restarts
+      _iConfig.cooldownInfo.back().SetPersistKey( "cd/" + GetDebugLabel() + "/" + behaviorIDStr );
 
       const float weight = JsonTools::ParseFloat(behaviorDefinitionGroup,
                                                  "weight",
@@ -110,7 +113,37 @@ void BehaviorDispatcherRandom::NoteRecentPick(size_t idx)
   if( _iConfig.avoidRecent <= 0 ) {
     return;
   }
+  RecallRecentPicks();
   _recentPicks.push_back(idx);
+  while( _recentPicks.size() > static_cast<size_t>(_iConfig.avoidRecent) ) {
+    _recentPicks.pop_front();
+  }
+  // WallyOS: the history survives restarts (by name, so a changed list can't point at the wrong one)
+  std::vector<std::string> names;
+  const auto& dispatches = IBehaviorDispatcher::GetAllPossibleDispatches();
+  for( const size_t i : _recentPicks ) {
+    if( i < dispatches.size() ) { names.push_back( dispatches[i]->GetDebugLabel() ); }
+  }
+  WallyRecall::SetRecent( "recent/" + GetDebugLabel(), names );
+}
+
+void BehaviorDispatcherRandom::RecallRecentPicks()
+{
+  // WallyOS: once the clock is set, put back the picks from before a restart (older than this run's own)
+  if( _recentRecalled || _iConfig.avoidRecent <= 0 ) {
+    return;
+  }
+  std::vector<std::string> names;
+  if( !WallyRecall::GetRecent( "recent/" + GetDebugLabel(), names ) ) {
+    return;
+  }
+  _recentRecalled = true;
+  const auto& dispatches = IBehaviorDispatcher::GetAllPossibleDispatches();
+  for( auto n = names.rbegin(); n != names.rend(); ++n ) {
+    for( size_t i = 0; i < dispatches.size(); ++i ) {
+      if( dispatches[i]->GetDebugLabel() == *n ) { _recentPicks.push_front(i); break; }
+    }
+  }
   while( _recentPicks.size() > static_cast<size_t>(_iConfig.avoidRecent) ) {
     _recentPicks.pop_front();
   }
@@ -136,6 +169,7 @@ void BehaviorDispatcherRandom::BehaviorDispatcher_OnDeactivated()
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 ICozmoBehaviorPtr BehaviorDispatcherRandom::GetDesiredBehavior()
 {
+  RecallRecentPicks();
   DEV_ASSERT_MSG( _iConfig.cooldownInfo.size() == IBehaviorDispatcher::GetAllPossibleDispatches().size(),
                   "BehaviorDispatcherRandom.CooldownSizeMismatch",
                   "have %zu cooldown infos, buts %zu possible dispatches",

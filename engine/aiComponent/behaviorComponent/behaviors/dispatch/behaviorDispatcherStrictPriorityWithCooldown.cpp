@@ -69,6 +69,8 @@ BehaviorDispatcherStrictPriorityWithCooldown::BehaviorDispatcherStrictPriorityWi
       IBehaviorDispatcher::AddPossibleDispatch(behaviorIDStr);
       
       _iConfig.cooldownInfo.emplace_back( BehaviorCooldownInfo{behaviorDefinitionGroup} );
+      // WallyOS: the cooldown survives restarts
+      _iConfig.cooldownInfo.back().SetPersistKey( "cd/" + GetDebugLabel() + "/" + behaviorIDStr );
       
       BehaviorTimerTypes timerType = BehaviorTimerTypes::Invalid;
       bool resetTimerOnDispatchActivation = false;

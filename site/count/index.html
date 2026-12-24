@@ -204,7 +204,7 @@ async function drawMap(counts, info) {
   table(document.getElementById("versions"), merge(today.versions, yest.versions).map(r => ({ ...r, name: r.key })), "Version");
   drawChart(data.days || []);
   const counts = {};
-  for (const r of both) counts[r.key] = r.today + r.yesterday;
+  for (const r of both) counts[r.key] = Math.max(r.today, r.yesterday);  // a robot seen on both days counts once
   drawMap(counts, info);
 })();
 </script>

@@ -87,7 +87,8 @@ private:
 
   InstanceConfig   _iConfig;
   DynamicVariables _dVars;
-  float _lastActivated_s = -1.0f;   // WallyOS: for ownCooldown_s
+  mutable float _ownUntil_s = -1.0f;   // WallyOS: ownCooldown_s ends (survives restarts, see wallyRecall.h)
+  mutable bool _ownRecalled = false;
 
   // queues actions to play all the animations specified in animTriggers
   void StartSequenceLoop();

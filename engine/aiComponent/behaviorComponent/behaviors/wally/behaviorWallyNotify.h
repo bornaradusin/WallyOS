@@ -6,8 +6,9 @@
  *                text types out (vic-anim draws it, WallyFaceFx Letter*), then the letter turns back into his eyes
  *              - announce: chime and a little hop, then "Announcement from Home Assistant: <text>" with his voice
  *              - say: just says the text
- *              Sits in GlobalInterruptions right below the voice commands, so it never cuts one off. Waits during
- *              quiet hours (23-07) and while he is asleep, unless urgent (then he wakes up gently first).
+ *              Sits in GlobalInterruptions right below the voice commands, so it never cuts one off. Plays as soon
+ *              as it arrives, day or night: an arriving notification wakes him (SleepCycle), and he wakes up
+ *              gently first. Waits only while he can't (voice command, physical reactions, low battery).
  *              Eyes, screen, sound and speech only: no motors.
  **/
 
@@ -45,7 +46,6 @@ protected:
   virtual void OnBehaviorDeactivated() override;
 
 private:
-  bool IsQuietTime() const;
   void Start();
   void PlayMessage();
   void PlayAnnouncement();

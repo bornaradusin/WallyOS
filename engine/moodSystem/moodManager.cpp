@@ -11,6 +11,7 @@
  **/
 
 #include "engine/moodSystem/moodManager.h"
+#include "engine/moodSystem/wallyGrumpiness.h"
 
 #include "clad/audio/audioParameterTypes.h"
 #include "clad/externalInterface/messageEngineToGame.h"
@@ -687,6 +688,10 @@ void MoodManager::TriggerEmotionEvent(const std::string& eventName, float curren
                       "Skipping TriggerEmotionEvent for emotion '%s' since it's fixed",
                       EmotionTypeToString(emotionAffector.GetType()));
       }
+    }
+
+    if( eventEmotionDeltas.find( EmotionType::Grumpy ) != eventEmotionDeltas.end() ) {
+      WallyGrumpiness::NoteEvent( eventName );
     }
 
     if( modified ) {

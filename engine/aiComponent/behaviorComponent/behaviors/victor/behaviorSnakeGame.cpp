@@ -21,6 +21,7 @@
 #include "engine/actions/animActions.h"
 #include "engine/actions/basicActions.h"
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/beiRobotInfo.h"
+#include "engine/moodSystem/moodManager.h"
 #include "engine/audio/engineRobotAudioClient.h"
 #include "engine/components/animationComponent.h"
 #include "engine/components/battery/batteryComponent.h"
@@ -206,6 +207,10 @@ void BehaviorSnakeGame::OnBehaviorDeactivated()
 {
   if( _iConfig.wallyIdle ) {
     PRINT_NAMED_WARNING("BehaviorSnakeGame.WallyStop", "score %d after %.0f s", _dVars.points, Now() - _dVars.start_s);
+    if( !_dVars.lost ) {
+      // interrupted mid-game: a little grumpy
+      GetBEI().GetMoodManager().TriggerEmotionEvent( "WallyInterrupted" );
+    }
   }
 }
 

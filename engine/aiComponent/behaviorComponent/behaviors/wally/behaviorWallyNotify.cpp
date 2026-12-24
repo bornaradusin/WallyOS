@@ -100,27 +100,10 @@ IActionRunner* BehaviorWallyNotify::LookUpAction()
   return new MoveHeadToAngleAction(DEG_TO_RAD(kHeadUp_deg));
 }
 
-bool BehaviorWallyNotify::IsQuietTime() const
-{
-  // his quiet hours, 23:00-07:00 local time (if the clock is not set yet: not quiet)
-  struct tm t;
-  if( !WallTime::getInstance()->GetApproximateLocalTime(t) ) {
-    return false;
-  }
-  return (t.tm_hour >= 23) || (t.tm_hour < 7);
-}
-
 bool BehaviorWallyNotify::WantsToBeActivatedBehavior() const
 {
-  const WallyNotify::Item* item = WallyNotify::Front();
-  if( item == nullptr ) {
-    return false;
-  }
-  if( item->urgent ) {
-    return true;
-  }
-  const bool asleep = GetBEI().GetSleepTracker().IsAsleep();
-  return !asleep && !IsQuietTime();
+  // as soon as one arrives, day or night (SleepCycle wakes him for it)
+  return WallyNotify::Front() != nullptr;
 }
 
 void BehaviorWallyNotify::OnBehaviorActivated()
@@ -135,8 +118,9 @@ void BehaviorWallyNotify::OnBehaviorActivated()
   LOG_WARNING("BehaviorWallyNotify.Start", "%s%s", WallyNotify::KindName(_dVars.item.kind),
               _dVars.item.urgent ? " (urgent)" : "");
 
-  if( GetBEI().GetSleepTracker().IsAsleep() ) {
-    // urgent while asleep: wake up gently first (eyes only)
+  const auto& sleepTracker = GetBEI().GetSleepTracker();
+  if( sleepTracker.IsAsleep() || (sleepTracker.GetTimeAwake_s() < 5.0f) ) {
+    // he was asleep (the notification woke him): wake up gently first (eyes only)
     DelegateIfInControl(new TriggerAnimationAction(AnimationTrigger::WakeupGetout, 1, true, kNoMotors),
                         [this]() { Start(); });
     return;
@@ -196,8 +180,8 @@ void BehaviorWallyNotify::PlayAnnouncement()
 
 void BehaviorWallyNotify::AskToRead()
 {
-  // not when he can't hear the answer (muted) or in quiet hours (an urgent message got through)
-  if( _readPrompt == nullptr || MicMuted() || IsQuietTime() ) {
+  // not when he can't hear the answer (muted)
+  if( _readPrompt == nullptr || MicMuted() ) {
     Done();
     return;
   }

@@ -58,24 +58,24 @@ The whole `param` is ≤ 255 bytes, so text is at most ~240 bytes.
 
 - Never cuts off a voice command: it waits while the wake word, listening, a voice command or its answer is
   running, and starts afterwards.
-- Quiet hours 23:00–07:00 (robot local time) and while he is asleep: non-urgent items wait, in memory only,
-  until quiet hours end and he is awake. `urgent` items play straight away; if he is asleep he wakes gently
-  first.
-- Queue: at most 5 waiting items (the oldest is dropped when a 6th arrives); an item older than 12 hours is
+- Plays as soon as it arrives, at any hour: if he is asleep, the item wakes him and he wakes gently first.
+  `urgent` is accepted but changes nothing. Items wait (in memory only) only while he can't play them: a voice
+  command, a physical reaction (cliff, picked up) or low-battery sleep.
+- Queue: at most 20 waiting items (the oldest is dropped when a 21st arrives); an item older than 12 hours is
   dropped. Items play one after the other, in order.
 - Text is never written to disk (not stored, not logged; the log shows only kind and length).
 - A `message` starts with the "hm-hm" sound and him saying "You've got a message. I'll show it on my screen.",
   then the letter. Afterwards he asks "Want me to read it for you?" and listens without the wake word (the
   answer is streamed in GAME mode, `StreamingIntentRequest.mode = RobotMode_GAME`): `intent_imperative_affirmative`
   reads the text out, `intent_imperative_negative` gets "Okay.", silence or anything else and he carries on.
-  Not asked while his mics are muted or in quiet hours. wire-pod should not send a GAME-mode request that matches
+  Not asked while his mics are muted. wire-pod should not send a GAME-mode request that matches
   nothing to its LLM.
 
 ### robot → wire-pod (optional to use)
 
 `wally_event` line `notify=<kind>:<result>` with result `done`, `read_aloud` (a message he also read out after
 a yes), `dropped` (queue full, too old, or bad request), `interrupted` (a voice command or being picked up cut it
-off). Items waiting for quiet hours or sleep are not reported until they play.
+off). Waiting items are not reported until they play.
 
 ---
 

@@ -3,6 +3,7 @@
     {
       "name" : "FistBumpSuccess",
       "emotionAffectors" : [
+        { "emotionType": "Grumpy", "value": -0.50 },
         {
           "emotionType" : "Happy",
           "value" : 0.8
@@ -19,6 +20,7 @@
     {
       "name" : "FistBumpLeftHanging",
       "emotionAffectors" : [
+        { "emotionType": "Grumpy", "value": 0.15 },
         {
           "emotionType" : "Happy",
           "value" : -0.8
@@ -35,6 +37,7 @@
     {
       "name" : "PettingStarted",
       "emotionAffectors" : [
+        { "emotionType": "Grumpy", "value": -0.50 },
         {
           "emotionType" : "Happy",
           "value" : 0.1
@@ -51,6 +54,7 @@
     {
       "name" : "PettingBlissLevelIncrease",
       "emotionAffectors" : [
+        { "emotionType": "Grumpy", "value": -0.20 },
         {
           "emotionType" : "Happy",
           "value" : 0.1
@@ -93,6 +97,7 @@
     {
       "name" : "ReactToPickedUp",
       "emotionAffectors" : [
+        { "emotionType": "Grumpy", "value": 0.05 },
         {
           "emotionType" : "Happy",
           "value" : 0.2
@@ -110,6 +115,7 @@
     {
     "name": "RobotShaken",
     "emotionAffectors" : [
+        { "emotionType": "Grumpy", "value": 0.30 },
         {
           "emotionType" : "Happy",
           "value" : -0.1
@@ -160,6 +166,7 @@
     {
       "name" : "DanceToTheBeat",
       "emotionAffectors" : [
+        { "emotionType": "Grumpy", "value": -0.20 },
         {
           "emotionType" : "Happy",
           "value" : 0.1
@@ -215,6 +222,7 @@
     {
       "name" : "PettingStartedOnPalm",
       "emotionAffectors" : [
+        { "emotionType": "Grumpy", "value": -0.50 },
         {
           "emotionType" : "Trust",
           "value" : 0.1

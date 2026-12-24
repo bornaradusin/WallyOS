@@ -18,7 +18,7 @@ namespace Vector {
 namespace WallyNotify {
 
 namespace {
-  const size_t kMaxItems   = 5;
+  const size_t kMaxItems   = 20;     // when full, the oldest goes
   const float  kMaxAge_s   = 12.f * 3600.f;
   const size_t kMaxText    = 255;
 

@@ -1,0 +1,35 @@
+{
+  // WallyOS: grumpy mood events (engine/moodSystem/wallyGrumpiness.h)
+  "emotionEvents": [
+    {
+      "name": "WallyIgnored",
+      "emotionAffectors": [
+        { "emotionType": "Grumpy", "value": 0.35 }
+      ]
+    },
+    {
+      "name": "WallyTouched",
+      "emotionAffectors": [
+        { "emotionType": "Grumpy", "value": -0.4 }
+      ]
+    },
+    {
+      "name": "WallySawFace",
+      "emotionAffectors": [
+        { "emotionType": "Grumpy", "value": -0.1 }
+      ]
+    },
+    {
+      "name": "WallyWokenAtNight",
+      "emotionAffectors": [
+        { "emotionType": "Grumpy", "value": 0.25 }
+      ]
+    },
+    {
+      "name": "WallyInterrupted",
+      "emotionAffectors": [
+        { "emotionType": "Grumpy", "value": 0.15 }
+      ]
+    }
+  ]
+}

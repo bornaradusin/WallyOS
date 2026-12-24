@@ -3,6 +3,7 @@
     {
       "name": "ReactToUnexpectedMovement",
       "emotionAffectors": [
+        { "emotionType": "Grumpy", "value": 0.10 },
          {
             "emotionType": "Confident",
             "value": -0.2

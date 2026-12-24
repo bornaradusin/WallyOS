@@ -3,6 +3,7 @@
     {
       "name" : "ReactToTriggerWord",
       "emotionAffectors" : [
+        { "emotionType": "Grumpy", "value": -0.40 },
         {
           "emotionType" : "Stimulated",
           "value" : 1.0
@@ -24,6 +25,7 @@
     {
       "name" : "RespondToShortVoiceCommand",
       "emotionAffectors" : [
+        { "emotionType": "Grumpy", "value": -0.20 },
         {
           "emotionType" : "Stimulated",
           "value" : 0.1
@@ -49,6 +51,7 @@
     {
       "name" : "RespondToAbuseVoiceCommand",
       "emotionAffectors" : [
+        { "emotionType": "Grumpy", "value": 0.30 },
         {
           "emotionType" : "Stimulated",
           "value" : -0.1

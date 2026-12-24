@@ -3,8 +3,9 @@
  *
  * Description: WallyOS. Messages and announcements from wire-pod (Home Assistant): app intent
  *              intent_wally_notify, param "<kind>|<flags>|<text>" (kind message / announce / say, flags "" or
- *              "urgent"). UserIntentComponent hands them here instead of making a user intent, so they can wait
- *              for a voice command to end or for his quiet hours; BehaviorWallyNotify plays them. Text is kept in
+ *              "urgent", which changes nothing now: every notification plays right away). UserIntentComponent hands
+ *              them here instead of making a user intent, so they can wait while he can't play them (a voice
+ *              command, a cliff or being picked up, low battery); BehaviorWallyNotify plays them. Text is kept in
  *              memory only. See docs/wirepod-interface.md.
  **/
 

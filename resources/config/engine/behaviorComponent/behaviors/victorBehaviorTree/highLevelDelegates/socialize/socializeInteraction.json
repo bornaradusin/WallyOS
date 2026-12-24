@@ -61,6 +61,12 @@
     {
       "behaviorClass": "WallySayToFace",
       "behaviorName": "WallyCompliment",
+      // WallyOS: not while grumpy
+      "wantsToBeActivatedCondition": {
+        "conditionType": "Emotion",
+        "emotion": "Grumpy",
+        "max": 0.3
+      },
       "text": "You're beautiful, aren't you?",
       "animName": "anim_eyecontact_giggle_01",
       "animLoops": 1
@@ -103,6 +109,12 @@
     {
       "behaviorClass": "WallySayToFace",
       "behaviorName": "WallySweet",
+      // WallyOS: not while grumpy
+      "wantsToBeActivatedCondition": {
+        "conditionType": "Emotion",
+        "emotion": "Grumpy",
+        "max": 0.3
+      },
       "texts": [
         "Hi friend!",
         "You make me happy!",

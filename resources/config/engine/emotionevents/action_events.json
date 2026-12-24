@@ -133,7 +133,8 @@
     },
     {
       "name": "MountChargerSuccess",
-      "emotionAffectors": [										  
+      "emotionAffectors": [
+        { "emotionType": "Grumpy", "value": -0.15 },										  
         {
           "emotionType": "Happy",
           "value": 0.4

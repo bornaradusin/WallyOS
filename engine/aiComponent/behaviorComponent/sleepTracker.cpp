@@ -13,6 +13,7 @@
 #define LOG_CHANNEL "Behaviors"
 
 #include "engine/aiComponent/behaviorComponent/sleepTracker.h"
+#include "engine/moodSystem/wallyGrumpiness.h"
 
 #include "coretech/common/engine/utils/timer.h"
 #include "coretech/common/engine/utils/wallyEvent.h"
@@ -88,6 +89,7 @@ void SleepTracker::SetIsSleeping(bool sleeping)
 
 void SleepTracker::InitDependent( Robot* robot, const BCCompMap& dependentComps )
 {
+  _robot = robot;
   const auto* context = dependentComps.GetComponent<BEIRobotInfo>().GetContext();
   if( context != nullptr ) {
     auto* webService = context->GetWebService();
@@ -113,6 +115,13 @@ void SleepTracker::UpdateDependent(const BCCompMap& dependentComps)
 #endif
 
   const float currBSTime_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+
+  // WallyOS: the grumpy mood (being ignored, a quick touch, seeing someone, the 20 min cap)
+  if( (_robot != nullptr) && (currBSTime_s >= _nextMoodTick_s) ) {
+    _nextMoodTick_s = currBSTime_s + 1.0f;
+    WallyGrumpiness::Tick( *_robot, IsAsleep(), IsNightTime() );
+  }
+
   if( consoleFuncUsed || currBSTime_s > _nextUpdateTime_s ) {
     _nextUpdateTime_s = currBSTime_s + kSleepTracker_updatePeriod_s;
 

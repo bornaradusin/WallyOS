@@ -34,6 +34,7 @@
 #include "engine/cozmoContext.h"
 #include "engine/faceWorld.h"
 #include "engine/moodSystem/moodManager.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/wally/wallyNotify.h"
 #include "engine/sayNameProbabilityTable.h"
 #include "osState/osState.h"
 #include "osState/wallTime.h"
@@ -194,7 +195,10 @@ void BehaviorSleepCycle::CreateCustomWakeReasonConditions()
                                    new ConditionLambda( [this](BehaviorExternalInterface& bei) {
       const bool isIntentPending = GetBehaviorComp<UserIntentComponent>().IsAnyUserIntentPending();
       const bool isListening = ( _dVars.reactionState == SleepReactionType::TriggerWord );
-      return isIntentPending && !isListening;
+      // WallyOS: a message or announcement wakes him too, at any hour (not in emergency sleep: low battery)
+      const bool notifyWaiting = ( WallyNotify::Front() != nullptr ) &&
+        ( (_iConfig.emergencyCondition == nullptr) || !_iConfig.emergencyCondition->AreConditionsMet( bei ) );
+      return (isIntentPending || notifyWaiting) && !isListening;
     },
     GetDebugLabel() ) );
   
@@ -821,6 +825,12 @@ bool BehaviorSleepCycle::WakeIfNeeded(const WakeReason& forReason)
     if( conditionIt->second->AreConditionsMet( GetBEI() ) ) {
       const bool defaultVal = false;
       const bool playAnim = ShouldPlayWakeUpAnimForReason( forReason, defaultVal );
+      // WallyOS: being woken at night makes him a little grumpy (not when someone talks to him)
+      if( GetBEI().GetSleepTracker().IsNightTime() &&
+          (forReason != WakeReason::VoiceCommand) && (forReason != WakeReason::TimerShouldRing) &&
+          (forReason != WakeReason::SDK) ) {
+        GetBEI().GetMoodManager().TriggerEmotionEvent( "WallyWokenAtNight" );
+      }
       WakeUp( forReason, playAnim );
       return true;
     }

@@ -64,6 +64,8 @@ private:
 
   float _nextUpdateTime_s = 0.0f;
   bool _asleep = false;
+  Robot* _robot = nullptr;          // WallyOS: for the grumpy mood ticker
+  float _nextMoodTick_s = 0.0f;
   float _awakeSince_s = 0.0f;
 
   std::vector<::Signal::SmartHandle> _eventHandles;

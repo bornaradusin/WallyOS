@@ -1,0 +1,45 @@
+{
+  // WallyOS: when he's properly grumpy (0.4 and up), now and then a grumpy face or a huff.
+  // Never at night, in the dark or asleep; voice commands always come first (this sits under them).
+  "behaviorID": "WallyGrumpyMoment",
+  "behaviorClass": "DispatcherRandom",
+  "strictCooldowns": true,
+  "avoidRecent": 1,
+  "wantsToBeActivatedCondition": {
+    "conditionType": "Compound",
+    "and": [
+      {
+      // never at night or in the dark
+      "conditionType": "Compound",
+      "and": [
+        {
+          "conditionType": "Compound",
+          "not": {
+            "conditionType": "IsNightTime"
+          }
+        },
+        {
+          "conditionType": "RoomLit"
+        }
+      ]
+    },
+      {
+        "conditionType": "Emotion",
+        "emotion": "Grumpy",
+        "min": 0.4
+      }
+    ]
+  },
+  "behaviors": [
+    {
+      "behavior": "WallyGrumpy",
+      "weight": 1.0,
+      "cooldown_s": 600.0
+    },
+    {
+      "behavior": "WallyHuff",
+      "weight": 1.0,
+      "cooldown_s": 600.0
+    }
+  ]
+}

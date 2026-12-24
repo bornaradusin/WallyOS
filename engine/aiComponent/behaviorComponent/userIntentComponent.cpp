@@ -1298,8 +1298,8 @@ void UserIntentComponent::OnCloudData(CloudMic::Message&& data)
 
 void UserIntentComponent::OnAppIntent(const ExternalInterface::AppIntent& appIntent )
 {
-  // WallyOS: messages and announcements from wire-pod go to their own queue (they wait for voice commands
-  // and quiet hours, so they must not become a pending intent that expires); BehaviorWallyNotify plays them
+  // WallyOS: messages and announcements from wire-pod go to their own queue (they wait while he's busy with a
+  // voice command, so they must not become a pending intent that expires); BehaviorWallyNotify plays them
   if( appIntent.intent == "intent_wally_notify" ) {
     WallyNotify::Push( appIntent.param );
     return;

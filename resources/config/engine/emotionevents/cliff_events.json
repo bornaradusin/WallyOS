@@ -2,7 +2,8 @@
   "emotionEvents" : [
     {
       "name" : "CliffReact",
-      "emotionAffectors" : [                      
+      "emotionAffectors" : [
+        { "emotionType": "Grumpy", "value": 0.10 },                      
          {
             "emotionType" : "Happy",
             "value" : -0.12

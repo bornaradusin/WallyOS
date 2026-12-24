@@ -19,6 +19,12 @@
       "cooldown_s": 0.0
     },
     {
+      // WallyOS: grumpy moments when he's grumpy (wallyIdles/wallyGrumpyMoment.json)
+      "behavior": "WallyGrumpyMoment",
+      "cooldown_s": 900.0,
+      "cooldown_random_factor": 0.5
+    },
+    {
       // WallyOS: happy / proud / lonely when the mood is there (shared behaviours in wallyIdles/, one cooldown
       // each wherever they run; in the daytime or while the room is lit)
       "behavior": "WallyHappyWiggle",
@@ -109,6 +115,12 @@
         },
         {
           "behavior": "WallyDaydream",
+          "weight": 1.0,
+          "cooldown_s": 2700.0
+        },
+        {
+          // only when frustrated or grumpy
+          "behavior": "WallyGrumpy",
           "weight": 1.0,
           "cooldown_s": 2700.0
         }

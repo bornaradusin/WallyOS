@@ -59,7 +59,8 @@ bool BehaviorWallyChargeMeter::WantsToBeActivatedBehavior() const
   float volts; int dock;
   if( FreshDock(volts, dock) ) { return true; }
   return (Now() - _lastProud_s) >= _cooldown_s &&
-         GetBEI().GetMoodManager().GetEmotionValue(EmotionType::Confident) >= _minConfident;
+         GetBEI().GetMoodManager().GetEmotionValue(EmotionType::Confident) >= _minConfident &&
+         GetBEI().GetMoodManager().GetEmotionValue(EmotionType::Grumpy) < 0.3f;   // WallyOS: not while grumpy
 }
 
 void BehaviorWallyChargeMeter::OnBehaviorActivated()

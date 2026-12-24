@@ -1,0 +1,39 @@
+{
+  // WallyOS: a short huff when he's grumpy (Anki's frustrated reactions)
+  "behaviorID": "WallyHuff",
+  "behaviorClass": "AnimSequence",
+  "animNames": [
+    "anim_reacttoblock_frustrated_01|anim_keepaway_getout_frustrated_01"
+  ],
+  // the body stays still on the charger only
+  "tracksToLock": [
+    "BODY_TRACK"
+  ],
+  "lockTracksOnChargerOnly": true,
+  "ownCooldown_s": 900.0,
+  "wantsToBeActivatedCondition": {
+    "conditionType": "Compound",
+    "and": [
+      {
+      // never at night or in the dark
+      "conditionType": "Compound",
+      "and": [
+        {
+          "conditionType": "Compound",
+          "not": {
+            "conditionType": "IsNightTime"
+          }
+        },
+        {
+          "conditionType": "RoomLit"
+        }
+      ]
+    },
+      {
+        "conditionType": "Emotion",
+        "emotion": "Grumpy",
+        "min": 0.3
+      }
+    ]
+  }
+}

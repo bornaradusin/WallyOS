@@ -8,7 +8,7 @@
  *              persistent/wally/eye_size; vic-anim picks it up within a second and draws every face that size.
  *              App intent intent_wally_setting ("key=value", from wire-pod's robot page): the WallyOS settings
  *              kept in persistent/wally/<key> (remote_log, count, net_name, speech_glow, question_len, button_press,
- *              light_pack; light_custom is merged into light_custom.json). See docs/wirepod-interface.md.
+ *              light_pack, habitat; light_custom is merged into light_custom.json). See docs/wirepod-interface.md.
  **/
 
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyScreen.h"
@@ -177,7 +177,7 @@ void BehaviorWallyScreen::ApplySetting(const std::string& keyValue)
     return !value.empty() && value.size() <= 64 && value.find_first_not_of(allowed) == std::string::npos;
   };
   bool ok = false;
-  if( key == "count" || key == "speech_glow" ) {
+  if( key == "count" || key == "speech_glow" || key == "habitat" ) {
     value = Lower(value);
     ok = (value == "on" || value == "off");
   } else if( key == "remote_log" ) {

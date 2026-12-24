@@ -12,6 +12,7 @@
 
 #include "engine/aiComponent/behaviorComponent/behaviors/basicWorldInteractions/behaviorGoHome.h"
 
+#include "engine/components/habitatDetectorComponent.h"
 #include "engine/actions/animActions.h"
 #include "engine/actions/basicActions.h"
 #include "engine/actions/chargerActions.h"
@@ -201,6 +202,7 @@ bool BehaviorGoHome::WantsToBeActivatedBehavior() const
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void BehaviorGoHome::OnBehaviorActivated()
 {
+  HabitatDetectorComponent::NoteHomeTrip(true);   // WallyOS: white lines don't count on the way home
   LOG_FUNCTION_NAME();
   
   const auto persistent = _dVars.persistent;
@@ -250,6 +252,7 @@ void BehaviorGoHome::OnBehaviorActivated()
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void BehaviorGoHome::OnBehaviorDeactivated()
 {
+  HabitatDetectorComponent::NoteHomeTrip(false);   // WallyOS: white lines don't count on the way home
   PopDrivingAnims();
   
   // If we had a clear success or failure, log it here

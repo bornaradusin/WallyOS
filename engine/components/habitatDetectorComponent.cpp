@@ -28,6 +28,10 @@
 #include "engine/utils/cozmoFeatureGate.h"
 
 #include "engine/robot.h"
+#include "engine/actions/actionContainers.h"
+#include "engine/actions/basicActions.h"
+#include "engine/actions/compoundActions.h"
+#include "util/random/randomGenerator.h"
 #include "engine/ankiEventUtil.h"
 
 #include "clad/externalInterface/messageEngineToGame.h"
@@ -62,12 +66,20 @@ namespace
   // highest expected value to come out of any cliff sensor
   // when it is observing the grey-matte surface of a habitat
   const int kCliffGreyMaxHabitat = 300;
+
+  // WallyOS habitat mode
+  const char* kWallyHabitatFile = "/data/data/com.anki.victor/persistent/wally/habitat";
+  const float kWallyModeReadPeriod_s = 2.0f;
+  const float kWallyHomeTripGrace_s = 3.0f;   // lines still don't count this long after a home trip ends
+  int   sWallyHomeTrips = 0;
+  float sWallyHomeTripEnded_s = -1.0f;
   
   // minimum expected value to come out of the cliff sensor
   // when observing the grey surface of the habitat
   // note: this value is arbitrarily chosen to prevent the
-  // white detection threshold from getting too low (<300)
-  const int kCliffGreyMinHabitat = 100;
+  // white detection threshold from getting too low (<260)
+  // WallyOS: 60 (was 100) so a dark desk still sets the threshold (darkest floor + 200)
+  const int kCliffGreyMinHabitat = 60;
   
   // number of consecutive readings while the front two cliff
   // sensors are positioned on the white line to average over
@@ -166,8 +178,107 @@ void HabitatDetectorComponent::InitDependent(Robot* robot, const RobotCompMap& d
 template<>
 void HabitatDetectorComponent::HandleMessage(const ExternalInterface::RobotStopped& msg)
 {
-  if(msg.reason == StopReason::CLIFF) {
-    SetBelief(HabitatBeliefState::NotInHabitat, "CliffDetected");
+  // WallyOS: in or out of a habitat is the wire-pod switch now, a cliff doesn't change it. In habitat mode a
+  // stop at the line backs off and turns away; the behaviour that was running carries on
+  if(msg.reason == StopReason::WHITE && _wallyModeOn && _robot->GetCliffSensorComponent().IsWhiteEdgeMode()) {
+    WallyBackOff(msg.whiteDetectedFlags);
+  }
+}
+
+void HabitatDetectorComponent::NoteHomeTrip(bool started)
+{
+  if(started) {
+    ++sWallyHomeTrips;
+  } else if(sWallyHomeTrips > 0) {
+    --sWallyHomeTrips;
+    if(sWallyHomeTrips == 0) {
+      sWallyHomeTripEnded_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+    }
+  }
+}
+
+void HabitatDetectorComponent::WallyBackOff(uint8_t flags)
+{
+  const bool fl = flags & (1 << Util::EnumToUnderlying(CliffSensor::CLIFF_FL));
+  const bool fr = flags & (1 << Util::EnumToUnderlying(CliffSensor::CLIFF_FR));
+  const bool bl = flags & (1 << Util::EnumToUnderlying(CliffSensor::CLIFF_BL));
+  const bool br = flags & (1 << Util::EnumToUnderlying(CliffSensor::CLIFF_BR));
+  const bool front = fl || fr;
+  const bool rear = bl || br;
+  auto& rng = _robot->GetRNG();
+  const float sign = (rng.RandInt(2) == 0) ? 1.0f : -1.0f;
+  float drive_mm = 0.0f;
+  float turn_deg = 0.0f;
+  if(front && !rear) {
+    // line ahead: back up a little, turn away from it (line on the left: turn right)
+    drive_mm = -30.0f;
+    turn_deg = (fl && fr) ? sign * 135.0f : (fl ? -90.0f : 90.0f);
+  } else if(rear && !front) {
+    // line behind: a little forward, and turn a bit more away from it
+    drive_mm = 25.0f;
+    turn_deg = (bl && br) ? 0.0f : (bl ? -30.0f : 30.0f);
+  } else {
+    turn_deg = sign * 90.0f;
+  }
+  if(turn_deg != 0.0f) {
+    turn_deg += static_cast<float>( rng.RandDblInRange(-20.0, 20.0) );
+  }
+  const auto& raw = _robot->GetCliffSensorComponent().GetCliffDataRaw();
+  LOG_WARNING("WallyHabitat.Edge", "white %c%c%c%c, cliff [%u %u %u %u]: back off %.0f mm, turn %.0f deg",
+              fl ? 'L' : '-', fr ? 'R' : '-', bl ? 'l' : '-', br ? 'r' : '-',
+              raw[0], raw[1], raw[2], raw[3], drive_mm, turn_deg);
+  // runs next to whatever the behaviour does next; it only borrows the wheels for about a second
+  auto* backOff = new CompoundActionSequential();
+  if(drive_mm != 0.0f) {
+    backOff->AddAction(new DriveStraightAction(drive_mm, 60.0f, false));
+  }
+  if(turn_deg != 0.0f) {
+    backOff->AddAction(new TurnInPlaceAction(DEG_TO_RAD(turn_deg), false));
+  }
+  _robot->GetActionList().AddConcurrentAction(backOff);
+}
+
+void HabitatDetectorComponent::UpdateWallyHabitatMode(const DependencyManagedEntity<RobotComponentID>& dependentComps)
+{
+  const float now_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+  if(now_s >= _nextWallyModeRead_s) {
+    _nextWallyModeRead_s = now_s + kWallyModeReadPeriod_s;
+    const std::string v = Util::FileUtils::ReadFile(kWallyHabitatFile);
+    const bool on = (v.compare(0, 2, "on") == 0);
+    if(!_wallyModeKnown || on != _wallyModeOn) {
+      LOG_WARNING("WallyHabitat.Mode", "%s", on ? "on: white lines are the edge" : "off");
+    }
+    _wallyModeOn = on;
+    _wallyModeKnown = true;
+  }
+  const HabitatBeliefState want = _wallyModeOn ? HabitatBeliefState::InHabitat : HabitatBeliefState::NotInHabitat;
+  if(_habitatBelief != want) {
+    SetBelief(want, _wallyModeOn ? "WallyHabitatModeOn" : "WallyHabitatModeOff");
+  }
+
+  auto& cliffSensor = dependentComps.GetComponent<CliffSensorComponent>();
+  const bool isPickedUp = _robot->GetOffTreadsState() != OffTreadsState::OnTreads;
+  const bool onCharger = _robot->GetBatteryComponent().IsOnChargerPlatform();
+  const bool homeTrip = (sWallyHomeTrips > 0) ||
+                        ((sWallyHomeTripEnded_s >= 0.0f) && (now_s - sWallyHomeTripEnded_s < kWallyHomeTripGrace_s));
+  const bool linesOn = _wallyModeOn && !isPickedUp && !onCharger && !homeTrip;
+  if(linesOn != cliffSensor.IsWhiteEdgeMode() || linesOn != cliffSensor.IsStopOnWhiteEnabled()) {
+    cliffSensor.EnableStopOnWhite(linesOn, linesOn);
+  }
+
+  if(isPickedUp) {
+    // measure the floor again after he is put down
+    if(_numGreyCliffReadingsSincePutdown > 0 || _lastSentWhiteThreshFL != 0) {
+      _numGreyCliffReadingsSincePutdown = 0;
+      _minGreyCliffFL = std::numeric_limits<u16>::max();
+      _minGreyCliffFR = std::numeric_limits<u16>::max();
+      _lastSentWhiteThreshFL = 0;
+      _lastSentWhiteThreshFR = 0;
+      _timeForWhiteThresholdUpdate_s = 0.0;
+    }
+  } else if(_wallyModeOn) {
+    // white = darkest floor seen while driving + 200
+    UpdateWhiteDetectThreshold(cliffSensor.GetCliffDataRaw());
   }
 }
 
@@ -237,6 +348,17 @@ void HabitatDetectorComponent::UpdateDependent(const DependencyManagedEntity<Rob
     return;
   }
   
+  // WallyOS: habitat mode is the wire-pod switch; the detection below never runs
+  UpdateWallyHabitatMode(dependentComps);
+  if(_wallyModeKnown) {
+    const float now_sec = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+    if (now_sec > _nextSendWebVizDataTime_sec) {
+      SendDataToWebViz();
+      _nextSendWebVizDataTime_sec = now_sec + kSendWebVizDataPeriod_sec;
+    }
+    return;
+  }
+
   auto& cliffSensor = dependentComps.GetComponent<CliffSensorComponent>();
 
   const bool isPickedUp = _robot->GetOffTreadsState() != OffTreadsState::OnTreads;
@@ -454,6 +576,10 @@ void HabitatDetectorComponent::SendWhiteDetectThresholdsIfNeeded()
     ss << "[" << (int)whiteThreshFL << "," << (int)whiteThreshFR << "]";
     ss << " " << (int)_numGreyCliffReadingsSincePutdown << " readings so far";
     _toSendJson["whiteThresholds"] = ss.str();
+    if(_wallyModeOn) {
+      LOG_WARNING("WallyHabitat.WhiteThresholds", "%s (darkest floor FL %u FR %u)", ss.str().c_str(),
+                  _minGreyCliffFL, _minGreyCliffFR);
+    }
   }
 }
   

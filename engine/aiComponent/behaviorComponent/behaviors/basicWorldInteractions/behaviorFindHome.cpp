@@ -11,6 +11,7 @@
  **/
 
 #include "engine/aiComponent/behaviorComponent/behaviors/basicWorldInteractions/behaviorFindHome.h"
+#include "engine/components/habitatDetectorComponent.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/basicWorldInteractions/wallyFindHomeState.h"
 
 #include "engine/actions/animActions.h"
@@ -233,6 +234,7 @@ void BehaviorFindHome::AlwaysHandleInScope(const EngineToGameEvent& event)
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void BehaviorFindHome::OnBehaviorActivated()
 {
+  HabitatDetectorComponent::NoteHomeTrip(true);   // WallyOS: white lines don't count on the way home
   {
     const auto persistent = std::move(_dVars.persistent);
     _dVars = DynamicVariables();
@@ -257,6 +259,7 @@ void BehaviorFindHome::OnBehaviorActivated()
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void BehaviorFindHome::OnBehaviorDeactivated()
 {
+  HabitatDetectorComponent::NoteHomeTrip(false);   // WallyOS: white lines don't count on the way home
   const auto& robotPose = GetBEI().GetRobotInfo().GetPose();
   const ObservableObject* charger = GetBEI().GetBlockWorld().FindLocatedObjectClosestTo(robotPose, *_iConfig.homeFilter);
 

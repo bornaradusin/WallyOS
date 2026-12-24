@@ -185,7 +185,8 @@ pack folder.
 ## 4. Settings: how they are set and reported
 
 **Set** (unchanged mechanism): `AppIntent{ intent: "intent_wally_setting", param: "<key>=<value>" }`.
-New keys: `button_press`, `light_pack`, `light_custom` (values above). Bad values are ignored and logged
+New keys: `button_press`, `light_pack`, `light_custom` (values above), `habitat` (`on`/`off`, default off:
+habitat mode, white lines on the floor are the edge he doesn't drive over; nothing else changes). Bad values are ignored and logged
 (`BehaviorWallyScreen.BadSetting`).
 
 **Report** (`wally_report`, existing): sent by the robot when a setting changes (within ~15 s) and every 5 min.
@@ -194,10 +195,11 @@ New lines in the body:
 ```
 button_press=listen
 light_pack=wallyos
+habitat=off
 light_custom={"streaming":{"color":"1FE3C3","pattern":"p040"}}     (compact JSON on one line, {} if none)
 version=1.3.4
 os_version=3.0.2.121d
-features=notify,button_press,light_packs,events
+features=notify,button_press,light_packs,events,habitat
 ```
 
 An empty value means the default (`listen`, `wallyos`).

@@ -36,7 +36,7 @@ namespace Anki {
       
       void EnableStopOnCliff(bool enable);
 
-      void EnableStopOnWhite(bool enable);
+      void EnableStopOnWhite(bool enable, bool edge = false);
 
       void SetWhiteDetectThreshold(u32 ind, u16 level);
 

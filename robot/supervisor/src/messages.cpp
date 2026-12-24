@@ -616,7 +616,7 @@ namespace Anki {
 
       void Process_enableStopOnWhite(const RobotInterface::EnableStopOnWhite& msg)
       {
-        ProxSensors::EnableStopOnWhite(msg.enable);
+        ProxSensors::EnableStopOnWhite(msg.enable, msg.edge);
       }
       
       void Process_setCliffDetectThresholds(const SetCliffDetectThresholds& msg)

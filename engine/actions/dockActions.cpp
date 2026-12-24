@@ -27,7 +27,6 @@
 #include "engine/components/carryingComponent.h"
 #include "engine/components/cubes/cubeLights/cubeLightComponent.h"
 #include "engine/components/dockingComponent.h"
-#include "engine/components/habitatDetectorComponent.h"
 #include "engine/components/movementComponent.h"
 #include "engine/components/pathComponent.h"
 #include "engine/components/robotStatsTracker.h"
@@ -1340,13 +1339,8 @@ namespace Anki {
         SetType(RobotActionType::PICKUP_OBJECT_HIGH);
       }
 
-      // If we are either in the habitat or unsure, we should do the version of cube pickup where instead of driving
-      // forward at the same time as raising the lift, we drive backward. This improves the cube pickup success rate
-      // in case the cube is pressed against the wall of the habitat.
-      const auto habitatBeliefState = GetRobot().GetComponent<HabitatDetectorComponent>().GetHabitatBeliefState();
-      const bool possiblyInHabitat = (habitatBeliefState == HabitatBeliefState::InHabitat) ||
-                                     (habitatBeliefState == HabitatBeliefState::Unknown);
-      SetBackUpWhileLiftingCube(possiblyInHabitat);
+      // WallyOS: same in a habitat as anywhere else (the white line is just an edge)
+      SetBackUpWhileLiftingCube(false);
 
       return ActionResult::SUCCESS;
     } // SelectDockAction()

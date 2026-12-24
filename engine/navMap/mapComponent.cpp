@@ -34,7 +34,6 @@
 #include "engine/robotStateHistory.h"
 #include "engine/cozmoContext.h"
 #include "engine/components/sensors/cliffSensorComponent.h"
-#include "engine/components/habitatDetectorComponent.h"
 #include "engine/actions/actionContainers.h"
 #include "engine/actions/basicActions.h"
 #include "engine/aiComponent/aiComponent.h"
@@ -212,54 +211,6 @@ decltype(auto) GetChargerRearKeepOutRegion(const Pose3d& poseWRTRoot)
   return FastPolygon({ nearL, nearR, farR, farL });
 }
 
-
-decltype(auto) GetHabitatRegion(const Pose3d& poseWRTRoot)
-{
-  //
-  //                   eB                       
-  //                 ╱    ╲
-  //               ╱   iB   ╲                 +x 
-  //             ╱   ╱ xx ╲   ╲                ^
-  //           ╱   ╱   xx   ╲   ╲              |
-  //         ╱   ╱            ╲   ╲            |
-  //       eL--iL              iR--eR          +-----> +y
-  //        ╲   ╲             ╱   ╱        
-  //          ╲   ╲         ╱   ╱                       
-  //            ╲   ╲     ╱   ╱                        
-  //              ╲    iF   ╱                           
-  //                ╲     ╱                        
-  //                   eF                       
-  //                                          
-  //
-  
-  // points for calculating the collision area of a habitat, relative to charger pose
-  //    (x := charger marker normal, y := charger marker horizontal)
-  const Vec3f kInteriorBack  = {  160.f,    0.f, 0.f };
-  const Vec3f kInteriorLeft  = {  -40.f, -200.f, 0.f };
-  const Vec3f kInteriorRight = {  -40.f,  200.f, 0.f };
-  const Vec3f kInteriorFront = { -260.f,    0.f, 0.f };
-  const Vec3f kExteriorBack  = {  210.f,    0.f, 0.f };
-  const Vec3f kExteriorLeft  = {  -40.f, -250.f, 0.f };
-  const Vec3f kExteriorRight = {  -40.f,  250.f, 0.f };
-  const Vec3f kExteriorFront = { -290.f,    0.f, 0.f };
-
-  const Point2f actualInteriorBack  = poseWRTRoot * kInteriorBack;
-  const Point2f actualInteriorLeft  = poseWRTRoot * kInteriorLeft;
-  const Point2f actualInteriorRight = poseWRTRoot * kInteriorRight;
-  const Point2f actualInteriorFront = poseWRTRoot * kInteriorFront;
-  const Point2f actualExteriorBack  = poseWRTRoot * kExteriorBack;
-  const Point2f actualExteriorLeft  = poseWRTRoot * kExteriorLeft;
-  const Point2f actualExteriorRight = poseWRTRoot * kExteriorRight;
-  const Point2f actualExteriorFront = poseWRTRoot * kExteriorFront;
-
-  // only want to flag the back and sides of the charger, so define each side as a separate trapezoid
-  // as seen in the diagram above
-  return MakeUnion2f( 
-    FastPolygon({ actualExteriorBack,  actualExteriorLeft,  actualInteriorLeft,  actualInteriorBack  }),  // back-left
-    FastPolygon({ actualExteriorBack,  actualExteriorRight, actualInteriorRight, actualInteriorBack  }),  // back-right
-    FastPolygon({ actualExteriorFront, actualExteriorLeft,  actualInteriorLeft,  actualInteriorFront }),  // front-left
-    FastPolygon({ actualExteriorFront, actualExteriorRight, actualInteriorRight, actualInteriorFront })); // front-right
-}
 
 // console var utility for testing out Visual extending cliffs
 static Robot* consoleRobot = nullptr;
@@ -1107,23 +1058,17 @@ void MapComponent::AddObservableObject(const ObservableObject& object, const Pos
         Pose3d newPoseWrtOrigin = newPose.GetWithRespectToRoot();
         Poly2f boundingPoly(object.GetBoundingQuadXY(newPoseWrtOrigin));
         if (IsChargerType(objectType, false)) {
-          const bool inHabitat = (_robot->GetHabitatDetectorComponent().GetHabitatBeliefState() == HabitatBeliefState::InHabitat);
+          // WallyOS: same in a habitat (no fixed-size habitat walls around the charger; the white line is the edge)
           MemoryMapData_ObservableObject data(object, boundingPoly, _robot->GetLastImageTimeStamp());
-          
-          if (inHabitat) {
-            const auto region = MakeUnion2f( GetChargerRegion(newPoseWrtOrigin), GetHabitatRegion(newPoseWrtOrigin) );
-            InsertData( region, data );
-          } else {
-            const auto region = MakeUnion2f( GetChargerRegion(newPoseWrtOrigin),
-                                             GetChargerRearKeepOutRegion(newPoseWrtOrigin) );
-            InsertData( region, data );
+          const auto region = MakeUnion2f( GetChargerRegion(newPoseWrtOrigin),
+                                           GetChargerRearKeepOutRegion(newPoseWrtOrigin) );
+          InsertData( region, data );
 
-            const bool kIsApproachRegion = true;
-            MemoryMapData_ObservableObject bayData(object, boundingPoly, _robot->GetLastImageTimeStamp(),
-                                                   kIsApproachRegion);
-            bayData.SetCollidable( _driveOntoChargerAllowanceCount == 0 );
-            InsertData( GetChargerBayRegion(newPoseWrtOrigin), bayData );
-          }
+          const bool kIsApproachRegion = true;
+          MemoryMapData_ObservableObject bayData(object, boundingPoly, _robot->GetLastImageTimeStamp(),
+                                                 kIsApproachRegion);
+          bayData.SetCollidable( _driveOntoChargerAllowanceCount == 0 );
+          InsertData( GetChargerBayRegion(newPoseWrtOrigin), bayData );
         } else if (IsBlockType(objectType, false) ||
                    IsCustomType(objectType, false)) {
           // eventually we will want to store multiple ID's to the node data in the case for multiple blocks

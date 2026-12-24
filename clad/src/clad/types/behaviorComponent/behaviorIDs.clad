@@ -180,7 +180,6 @@ enum uint_16 BehaviorID {
   GlobalInterruptions,
   GreetAfterLongTime,
   HabitatMutedDispatcher,
-  HabitatMutedVoiceCommandResponse,
   HighLevelAI,
 
   // victorBehaviorTree/highLevelDelegates

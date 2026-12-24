@@ -88,6 +88,9 @@ public:
   HabitatBeliefState GetHabitatBeliefState() const { return _habitatBelief; }
   
   void ForceSetHabitatBeliefState(HabitatBeliefState belief, const std::string& sourceStr);
+
+  // WallyOS: going home / docking / driving off the charger: white lines don't count meanwhile (and 3 s after)
+  static void NoteHomeTrip(bool started);
   
 protected:
   
@@ -108,6 +111,13 @@ protected:
   // - white thresholds changed appreciably since the last message
   // - enough time has elapsed since the last message
   void SendWhiteDetectThresholdsIfNeeded();
+
+  // WallyOS habitat mode (wire-pod switch, persistent/wally/habitat): no detection, the line is an edge
+  void UpdateWallyHabitatMode(const DependencyManagedEntity<RobotComponentID>& dependentComps);
+  void WallyBackOff(uint8_t whiteDetectedFlags);
+  bool _wallyModeOn = false;
+  bool _wallyModeKnown = false;
+  float _nextWallyModeRead_s = 0.0f;
 
 private:
   

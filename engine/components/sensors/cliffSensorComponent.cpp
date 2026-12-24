@@ -441,15 +441,17 @@ void CliffSensorComponent::UpdateNavMapWithCliffAt(const Pose3d& pose, const uin
   _robot->GetMapComponent().InsertData(Poly2f(cliffquad), cliffFromSensor);
 }
 
-void CliffSensorComponent::EnableStopOnWhite(bool stopOnWhite)
+void CliffSensorComponent::EnableStopOnWhite(bool stopOnWhite, bool edge)
 {
-  if (_stopOnWhiteEnabled != stopOnWhite) {
+  edge = edge && stopOnWhite;
+  if (_stopOnWhiteEnabled != stopOnWhite || _whiteEdge != edge) {
     if (stopOnWhite && _robot->IsPickedUp()) {
       LOG_WARNING("CliffSensorComponent.EnableStopOnWhite.IgnoredDueToPickup", "");
     } else {
-      LOG_INFO("CliffSensorComponent.EnableStopOnWhite", "%d", stopOnWhite);
+      LOG_INFO("CliffSensorComponent.EnableStopOnWhite", "%d edge %d", stopOnWhite, edge);
       _stopOnWhiteEnabled = stopOnWhite;
-      _robot->SendRobotMessage<RobotInterface::EnableStopOnWhite>(stopOnWhite);
+      _whiteEdge = edge;
+      _robot->SendRobotMessage<RobotInterface::EnableStopOnWhite>(stopOnWhite, edge);
     }
   }
 }

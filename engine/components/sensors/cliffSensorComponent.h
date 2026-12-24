@@ -108,7 +108,9 @@ public:
 
   // Enable/Disable stopping the robot when cliff sensor detects something 
   // as reflective as the white border of the habitat.
-  void EnableStopOnWhite(bool stopOnWhite);
+  // WallyOS: edge = habitat mode, the line is an edge (robot refuses to drive forward/back over it)
+  void EnableStopOnWhite(bool stopOnWhite, bool edge = false);
+  bool IsWhiteEdgeMode() const { return _stopOnWhiteEnabled && _whiteEdge; }
 
   // Returns whether or not stop-on-white is enabled
   bool IsStopOnWhiteEnabled() const { return _stopOnWhiteEnabled; }
@@ -197,6 +199,7 @@ private:
   uint32_t _nextCliffThresholdUpdateToRobot_ms = 0;
   
   bool _stopOnWhiteEnabled = false;
+  bool _whiteEdge = false;   // WallyOS habitat mode
   
   // Timestamp of latest event where robot stopped due to a cliff detection
   TimeStamp_t _lastStopDueToCliffTime_ms = 0;

@@ -299,7 +299,8 @@ message EnableStopOnCliff
 // cliff reading that is higher than MIN_CLIFF_STOP_ON_WHITE_VAL
 message EnableStopOnWhite
 {
-  bool enable
+  bool enable,
+  bool edge     // WallyOS habitat mode: the line is an edge (no driving forward/back over it), see proxSensors.cpp
 }
 
 // Message to start/stop action that aligns the cliffs sensors with a white line.

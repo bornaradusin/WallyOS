@@ -56,6 +56,7 @@ namespace Anki {
         bool _stopOnCliff         = true;
         bool _wasAnyCliffDetected = false;
         bool _stopOnWhite         = false;
+        bool _whiteIsEdge         = false;   // WallyOS habitat mode
         bool _wasAnyWhiteDetected = false;
         bool _wasPickedup         = false;
         bool _putdownOnCliff      = false;
@@ -208,7 +209,17 @@ namespace Anki {
                                               ProxSensors::IsWhiteDetected(HAL::CLIFF_FR);
 
         const bool possibleCliffStop = (IsAnyCliffDetected() && !_wasAnyCliffDetected) || sideCliffsDetected;
-        const bool possibleWhiteStop = frontCliffsDetectingWhite && !_wasAnyWhiteDetected;
+        bool possibleWhiteStop = frontCliffsDetectingWhite && !_wasAnyWhiteDetected;
+        if (_whiteIsEdge) {
+          // WallyOS habitat mode: the white line is an edge. No driving forward while a front sensor is on it and
+          // no reversing while a rear one is (every time, not just the first touch); turning in place is fine
+          const f32 kEdgeMinSpeedSum = 10.f;
+          const f32 desiredSum = desiredLeftSpeed + desiredRightSpeed;
+          const bool rearCliffsDetectingWhite = ProxSensors::IsWhiteDetected(HAL::CLIFF_BL) ||
+                                                ProxSensors::IsWhiteDetected(HAL::CLIFF_BR);
+          possibleWhiteStop = (frontCliffsDetectingWhite && desiredSum > kEdgeMinSpeedSum) ||
+                              (rearCliffsDetectingWhite && desiredSum < -kEdgeMinSpeedSum);
+        }
 
         // Don't allow stopping if it was putdown on a cliff.
         // Need to be able to drive away from it!
@@ -339,10 +350,11 @@ namespace Anki {
         _stopOnCliff = enable;
       }
 
-      void EnableStopOnWhite(bool enable)
+      void EnableStopOnWhite(bool enable, bool edge)
       {
-        AnkiInfo("ProxSensors.EnableStopOnWhite", "%d", enable);
+        AnkiInfo("ProxSensors.EnableStopOnWhite", "%d edge %d", enable, edge);
         _stopOnWhite = enable;
+        _whiteIsEdge = enable && edge;
       }
 
       void SetWhiteDetectThreshold(u32 ind, u16 level)

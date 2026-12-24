@@ -14,6 +14,7 @@
  **/
 #include "engine/aiComponent/behaviorComponent/behaviors/basicWorldInteractions/behaviorDriveOffCharger.h"
 
+#include "engine/components/habitatDetectorComponent.h"
 #include "engine/actions/animActions.h"
 #include "engine/actions/basicActions.h"
 #include "engine/aiComponent/aiComponent.h"
@@ -157,6 +158,7 @@ bool BehaviorDriveOffCharger::WantsToBeActivatedBehavior() const
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void BehaviorDriveOffCharger::OnBehaviorActivated()
 {
+  HabitatDetectorComponent::NoteHomeTrip(true);   // WallyOS: white lines don't count on the way home
   _dVars = DynamicVariables();
   
   auto& robotInfo = GetBEI().GetRobotInfo();
@@ -181,6 +183,7 @@ void BehaviorDriveOffCharger::OnBehaviorActivated()
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void BehaviorDriveOffCharger::OnBehaviorDeactivated()
 {
+  HabitatDetectorComponent::NoteHomeTrip(false);   // WallyOS: white lines don't count on the way home
   auto& robotInfo = GetBEI().GetRobotInfo();
   robotInfo.GetDrivingAnimationHandler().RemoveDrivingAnimations(GetDebugLabel());
 }

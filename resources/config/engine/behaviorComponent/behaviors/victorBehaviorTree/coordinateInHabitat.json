@@ -4,25 +4,6 @@
 
   "delegateID" : "HabitatMutedDispatcher",
 
-  "suppressedBehaviors" : [
-    "VectorPlaysCubeSpinner",
-    "PlayRollBlock",
-    "PutDownBlock",
-    "PlayWithCube",
-    "InvestigateHeldCube",
-
-    "SingletonPounceApproachWithProx",
-    "SingletonPounceDispatcher",
-    "SingletonPounceTurnLeft",
-    "SingletonPounceTurnRight",
-    "SingletonPounceWithProx",
-
-    "Exploring",
-    "ExploringBumpObject",
-    "ExploringExamineObstacle",
-    "ExploringGetIn",
-    "ExploringReferenceHuman",
-
-    "Keepaway"
-  ]
+  // WallyOS: nothing is held back in a habitat (habitat mode, the white line is just an edge)
+  "suppressedBehaviors" : []
 }

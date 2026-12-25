@@ -92,7 +92,13 @@ try:
         def edit(path, fn):
             path = os.path.join(mnt, path.lstrip("/")); s = open(path).read(); open(path, "w").write(fn(s))
         old = m["META"]["update_version"]
-        edit("/build.prop", lambda s: s.replace("=" + old + "\n", "=" + version + "\n")
+        # ro.build.id (v<victor>-<rev>_os<os>-<rev>-<time>) is the version the robot reports over Bluetooth, which the
+        # setup pages compare with the newest release; ro.build.fingerprint is the same string (vic-cloud sends it to
+        # wire-pod as the firmware version, crash dumps carry it). Both only get the old version swapped inside.
+        def ids(s):
+            return "".join(l.replace(old, version) if l.startswith(("ro.build.id=", "ro.build.fingerprint=")) else l
+                           for l in s.splitlines(True))
+        edit("/build.prop", lambda s: ids(s).replace("=" + old + "\n", "=" + version + "\n")
              .replace("ro.build.version.incremental=" + old.rstrip("d").split(".")[-1] + "\n",
                       "ro.build.version.incremental=" + code + "\n"))
         edit("/etc/os-version", lambda s: version + "\n")
@@ -114,6 +120,8 @@ try:
             open(osr, "w").write("\n".join(['NAME="WallyOS"', 'PRETTY_NAME="%s"' % pretty] + lines) + "\n")
         bp = open(os.path.join(mnt, "build.prop")).read()
         assert "ro.anki.version=" + version + "\n" in bp, "version not set in build.prop"
+        bid = [l for l in bp.splitlines() if l.startswith("ro.build.id=")]
+        assert bid and version in bid[0] and old not in bid[0], "version not set in ro.build.id: %s" % bid
         run("sync")
     finally:
         run("umount", mnt)

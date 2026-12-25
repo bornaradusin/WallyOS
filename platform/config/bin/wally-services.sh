@@ -220,6 +220,22 @@ state_report() {
 }
 
 # ---------------------------------------------------------------------------------------------------------------
+# once, on the first start of WallyOS 1.3.5 or later: drop a "don't auto-update" flag left by WireOS or Viccyware
+# (it would silently block WallyOS updates). The marker keeps a flag set again later on WallyOS.
+clear_old_no_update() {
+  [ -f "$P/no_update_flag_cleared" ] && return
+  if [ ! -d "$P" ]; then
+    mkdir -p "$P" || return
+    chown "$(stat -c %u:%g "${P%/*}")" "$P"      # the engine writes here too
+  fi
+  if [ -e /data/data/user-do-not-auto-update ]; then
+    rm -f /data/data/user-do-not-auto-update && say "removed the don't-auto-update flag left by an earlier firmware"
+  fi
+  [ -e /data/data/user-do-not-auto-update ] && return   # try again next start
+  date +%s > "$P/no_update_flag_cleared"
+}
+clear_old_no_update
+
 say "started"
 tick=0
 while :; do

@@ -31,7 +31,7 @@
   .country { stroke: var(--bg); stroke-width: 0.5px; }
   .country:hover { stroke: var(--text); stroke-width: 1px; }
   .legend { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; margin-top: 8px; }
-  .legend .ramp { width: 140px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, #4a3612, var(--gold)); }
+  .legend .swatch { width: 14px; height: 10px; border-radius: 2px; background: var(--gold); }
   .axis text { fill: var(--muted); font-size: 11px; }
   .axis path, .axis line { stroke: var(--line); }
   .grid line { stroke: var(--line); stroke-opacity: 0.6; }
@@ -60,8 +60,8 @@
 
   <section class="card">
     <h2>Where they are</h2>
-    <div id="map" role="img" aria-label="World map shaded by robots per country"></div>
-    <div class="legend"><span>fewer</span><span class="ramp"></span><span>more robots (today and yesterday)</span></div>
+    <div id="map" role="img" aria-label="World map of the countries with robots today"></div>
+    <div class="legend"><span class="swatch"></span><span>robots today</span></div>
   </section>
 
   <section class="card">
@@ -172,14 +172,12 @@ async function drawMap(counts, info) {
     const W = 1000, H = 480;
     const proj = d3.geoNaturalEarth1().fitSize([W, H], { type: "FeatureCollection", features: land });
     const path = d3.geoPath(proj);
-    const max = Math.max(1, d3.max(Object.values(counts)) || 1);
-    const color = d3.scaleSequential(d3.interpolateRgb("#4a3612", "#f2b233")).domain([1, max]);
     const svg = d3.select(el).append("svg").attr("viewBox", `0 0 ${W} ${H}`);
     svg.selectAll("path").data(land).join("path").attr("class", "country").attr("d", path)
-      .attr("fill", f => { const n = counts[numToA2[f.id]] || 0; return n ? color(n) : "var(--map-empty)"; })
+      .attr("fill", f => { const n = counts[numToA2[f.id]] || 0; return n ? "var(--gold)" : "var(--map-empty)"; })
       .on("mousemove", (e, f) => {
         const a2 = numToA2[f.id], n = counts[a2] || 0;
-        showTip(e, `<b>${countryName(a2, info) || f.properties.name}</b><br>${fmt(n)} robot${n === 1 ? "" : "s"}`);
+        showTip(e, `<b>${countryName(a2, info) || f.properties.name}</b><br>${fmt(n)} robot${n === 1 ? "" : "s"} today`);
       })
       .on("mouseleave", hideTip);
   } catch (_) {
@@ -205,7 +203,7 @@ async function drawMap(counts, info) {
   drawChart(data.days || []);
   const counts = {};
   for (const r of both) counts[r.key] = Math.max(r.today, r.yesterday);  // a robot seen on both days counts once
-  drawMap(counts, info);
+  drawMap(today.countries || {}, info);   // the map shows today only
 })();
 </script>
 </body>

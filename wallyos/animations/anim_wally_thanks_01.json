@@ -55,7 +55,7 @@
   },
   {
    "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
-   "angle_deg": 10.9,
+   "angle_deg": 11.8,
    "angleVariability_deg": 0,
    "triggerTime_ms": 0,
    "durationTime_ms": 100,
@@ -222,7 +222,7 @@
   },
   {
    "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
-   "angle_deg": 15.1,
+   "angle_deg": 16.0,
    "angleVariability_deg": 0,
    "triggerTime_ms": 100,
    "durationTime_ms": 100,
@@ -389,7 +389,7 @@
   },
   {
    "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
-   "angle_deg": 16.0,
+   "angle_deg": 16.9,
    "angleVariability_deg": 0,
    "triggerTime_ms": 200,
    "durationTime_ms": 100,
@@ -556,7 +556,7 @@
   },
   {
    "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
-   "angle_deg": 16.1,
+   "angle_deg": 17.1,
    "angleVariability_deg": 0,
    "triggerTime_ms": 300,
    "durationTime_ms": 100,
@@ -781,7 +781,7 @@
   },
   {
    "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
-   "angle_deg": 17.0,
+   "angle_deg": 17.9,
    "angleVariability_deg": 0,
    "triggerTime_ms": 400,
    "durationTime_ms": 100,
@@ -956,7 +956,7 @@
   },
   {
    "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
-   "angle_deg": 17.9,
+   "angle_deg": 18.8,
    "angleVariability_deg": 0,
    "triggerTime_ms": 500,
    "durationTime_ms": 100,
@@ -1131,7 +1131,7 @@
   },
   {
    "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
-   "angle_deg": 18.0,
+   "angle_deg": 18.9,
    "angleVariability_deg": 0,
    "triggerTime_ms": 600,
    "durationTime_ms": 100,
@@ -2346,7 +2346,7 @@
   },
   {
    "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
-   "angle_deg": 17.9,
+   "angle_deg": 18.8,
    "angleVariability_deg": 0,
    "triggerTime_ms": 1300,
    "durationTime_ms": 100,
@@ -2521,7 +2521,7 @@
   },
   {
    "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
-   "angle_deg": 17.0,
+   "angle_deg": 17.9,
    "angleVariability_deg": 0,
    "triggerTime_ms": 1400,
    "durationTime_ms": 100,
@@ -2696,7 +2696,7 @@
   },
   {
    "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
-   "angle_deg": 15.0,
+   "angle_deg": 15.9,
    "angleVariability_deg": 0,
    "triggerTime_ms": 1500,
    "durationTime_ms": 100,
@@ -2871,7 +2871,7 @@
   },
   {
    "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
-   "angle_deg": 14.1,
+   "angle_deg": 15.0,
    "angleVariability_deg": 0,
    "triggerTime_ms": 1600,
    "durationTime_ms": 100,
@@ -3082,7 +3082,7 @@
   },
   {
    "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
-   "angle_deg": 14.0,
+   "angle_deg": 14.9,
    "angleVariability_deg": 0,
    "triggerTime_ms": 1700,
    "durationTime_ms": 100,

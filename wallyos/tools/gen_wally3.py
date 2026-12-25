@@ -155,7 +155,7 @@ WK += [(t + 100, L(**SHUT), Rr(**SHUT), [0, 0, 4, 1.1, .9], 8, 32),          # B
        (t + 500, L(**SHUT), Rr(**SHUT), [0, 0, 4, 1.1, .9], 6, 32),
        (t + 700, L(**WIDE), Rr(**WIDE), [0, 0, 0, 1.06, 1.06], 14, 32), (t + 1000, L(**WIDE), Rr(**WIDE), [0, 0, 0, 1.06, 1.06], 14, 32)]
 anim("anim_wally_stare_01", WK, [ws(t + 80, "Gasp"), body(t + 100, 200, -40, "STRAIGHT")])
-DROOP = dict(uLid=.38, uAng=8, sy=.86); DROOPR = dict(uLid=.38, uAng=-8, sy=.86)
+DROOP = dict(uLid=.38, uAng=-8, sy=.86); DROOPR = dict(uLid=.38, uAng=-8, sy=.86)
 WK = [(0, L(**WIDE), Rr(**WIDE), [0, 0, 0, 1.06, 1.06], 14, 32), (500, L(**DROOP), Rr(**DROOPR), [0, 0, 8, .96, .96], -10, 32),
       (1700, L(**DROOP), Rr(**DROOPR), [0, 0, 8, .96, .96], -12, 32), (2000, L(**HAPPY), Rr(**HAPPY), [0, 0, -2, 1.03, 1.03], 8, 32),
       (2700, L(), Rr(), F0, 8, 32)]

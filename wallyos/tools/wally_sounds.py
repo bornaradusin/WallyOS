@@ -445,24 +445,47 @@ def wavfile(name):
     return out
 SOUNDS["Play__Wally_Sfx__Notify_HmHm"] = lambda: wavfile("notify_hmhm.wav")     # message: "hm-hm"
 SOUNDS["Play__Wally_Sfx__Notify_Chime"] = lambda: wavfile("notify_chime.wav")   # announcement: three rising chirps
-# Wild West whistle: the owner's whistled tune sung again by his own synth (wildwest_voice.py), same level as the others
+# Wild West whistle: the owner's whistled tune sung again by his own synth (wildwest_voice.py)
 SOUNDS["Play__Wally_Sfx__WildWest_Whistle"] = lambda: wavfile("wildwest_whistle.wav")
 # formula one: the owner's F1 recording (15 s edit) sung again by his synth over a bed of the real engine
 SOUNDS["Play__Wally_Sfx__F1_Car"] = lambda: wavfile("f1_car.wav")
-# "how bad are you": the owner's own clip, only converted (mono 48 kHz, trimmed, gentle 120 Hz high-pass)
+# "how bad are you": the owner's own clip, only converted (mono 48 kHz, trimmed, gentle 120 Hz high-pass), played
+# twice with a 0.5 s pause in the one file
 SOUNDS["Play__Wally_Sfx__How_Bad"] = lambda: wavfile("how_bad.wav")
 
 # --- Cozmo's own recordings for events whose sound is missing from every Vector / WireOS / Viccyware pack
-# (from the Cozmo 3.4 app's sound packs, decoded to WAV in wallyos/sounds/cozmo; same event names, original level)
+# (from the Cozmo 3.4 app's sound packs, decoded to WAV in wallyos/sounds/cozmo; same event names, levelled like the rest)
 COZMO_DIR = os.path.join(SND_DIR, "cozmo")
-KEEP_LEVEL = set()
 for _f in sorted(os.listdir(COZMO_DIR)) if os.path.isdir(COZMO_DIR) else []:
     if _f.endswith(".wav"):
-        SOUNDS[_f[:-4]] = (lambda f=_f: wavfile(os.path.join("cozmo", f))); KEEP_LEVEL.add(_f[:-4])
+        SOUNDS[_f[:-4]] = (lambda f=_f: wavfile(os.path.join("cozmo", f)))
 
-def pcm16(samples, peak=0.7):
-    m = max(1e-9, max(abs(s) for s in samples))
-    return b"".join(struct.pack("<h", int(32767 * peak * s / m)) for s in samples)
+# ---------- level ----------
+# Every sound is levelled by loudness, not by its peak, to sit where Vector's own short sound effects sit.
+# Loudness = "active level": RMS of the loudest half of its 50 ms windows (so pauses don't count).
+# Target, measured 2026-12-25 on the robot's sound set (vgmstream-decoded Victor_SFX: 631 short sounds, 0.1-2.5 s):
+# median active level + the Wwise volume on their way to the bus = -29.7 dB. Wally's sounds are copies of a
+# Performances sound with -15 dB of its own, so their PCM goes to -14.7 dB. Peaks are capped at 0.7 (no clipping).
+# Long, dense sounds (the whistle tune and the F1 run) sit 1.5 dB lower so they don't feel louder than short blips.
+TARGET_DB, PEAK_CAP = -14.7, 0.7
+LONG_DENSE = {"Play__Wally_Sfx__WildWest_Whistle": -1.5, "Play__Wally_Sfx__F1_Car": -1.5}
+
+def active_db(x, sr=SR):
+    win = int(sr * .05); e = []
+    for i in range(0, len(x) - win + 1, win):
+        e.append(sum(v * v for v in x[i:i + win]) / win)
+    if not e: e = [sum(v * v for v in x) / max(1, len(x))]
+    e.sort(reverse=True); top = e[:max(1, len(e) // 2)]
+    return 10 * math.log10(max(sum(top) / len(top), 1e-18))
+
+def level_gain(name, x):
+    want = TARGET_DB + LONG_DENSE.get(name, 0.0)
+    g = 10 ** ((want - active_db(x)) / 20)
+    m = max(1e-9, max(abs(v) for v in x))
+    return min(g, PEAK_CAP / m)
+
+def pcm16(samples, gain):
+    return b"".join(struct.pack("<h", max(-32768, min(32767, int(32767 * gain * s)))) for s in samples)
 
 def wem(data):
     # same layout as Vector's own PCM .wem files (WAVE_FORMAT_EXTENSIBLE, mono, 16-bit, JUNK, data)
@@ -484,8 +507,7 @@ def build(sound_dir, preview=None):
     sounds, actions, events, media = [], [], [], []
     for name, make in SOUNDS.items():
         x = make()
-        data = wem(b"".join(struct.pack("<h", max(-32768, min(32767, int(32767 * v)))) for v in x)
-                   if name in KEEP_LEVEL else pcm16(x))
+        data = wem(pcm16(x, level_gain(name, x)))
         if preview:
             w = wave.open(os.path.join(preview, name.split("__")[-1] + ".wav"), "wb"); w.setnchannels(1); w.setsampwidth(2)
             w.setframerate(SR); w.writeframes(data[data.index(b"data") + 8:]); w.close()

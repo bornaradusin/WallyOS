@@ -20,7 +20,7 @@ HAPPY  = dict(sx=1.24, lLid=.3, lBend=.36)
 SHUT   = dict(sy=.06)
 SQUEEZE= dict(sy=.22, uLid=.25, lLid=.25)
 SLEEPY = dict(uLid=.5, sy=.85)
-PUZZLE_L = dict(uLid=.15, uAng=-8); PUZZLE_R = dict(uLid=.15, uAng=8)
+PUZZLE_L = dict(uLid=.15, uAng=8); PUZZLE_R = dict(uLid=.15, uAng=8)
 RELIEF = dict(uLid=.35, lLid=.15, lBend=.2)
 F0 = [0,0,0,1,1]
 

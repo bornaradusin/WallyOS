@@ -24,8 +24,8 @@ HOPE = dict(sx=1.22, sy=1.26)
 CUR = dict(sx=1.1, sy=1.18)
 FOCUS = dict(uLid=.25, lLid=.15, sy=.9)
 SHY = dict(sx=1.15, lLid=.32, lBend=.36, cy=5)
-DROOP = dict(uLid=.36, uAng=8, sy=.86); DROOPR = dict(uLid=.36, uAng=-8, sy=.86)
-CONF = dict(uLid=.28, uAng=-12); CONFR = dict(uLid=.05, uAng=4, sy=1.08)   # one brow down: "hm?"
+DROOP = dict(uLid=.36, uAng=-8, sy=.86); DROOPR = dict(uLid=.36, uAng=-8, sy=.86)
+CONF = dict(uLid=.28, uAng=12); CONFR = dict(uLid=.05, uAng=4, sy=1.08)   # one brow down: "hm?"
 GOLD = [1.0, 0.8, 0.1]; WARM = [1.0, 0.6, 0.2]; PINK = [1.0, 0.4, 0.55]; BLUE = [0.05, 0.15, 0.5]; OFF = [0, 0, 0]
 N = {}
 

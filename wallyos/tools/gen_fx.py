@@ -36,7 +36,7 @@ SHY = dict(uLid=.28, lLid=.2, lBend=.3, sy=.86)
 # effect types (same order as WallyFaceFx::Type in the C++ table)
 TYPES = ["Glitch", "Tremble", "Static", "Scatter", "PowerOff", "Black", "Flash", "Warning", "Countdown", "Meter",
          "Viewfinder", "Shutter", "Sparkle", "PowerOn", "Stars", "Effort", "Treasure", "Polaroid", "Bell", "Bars",
-         "LetterIn", "LetterRead", "LetterOut", "Hearts", "Confetti", "Sweat", "Frost"]
+         "LetterIn", "LetterRead", "LetterOut", "Hearts", "Confetti", "Sweat", "Frost", "Speed", "SpeedShift"]
 FX = {}        # clip -> [(type, start_ms, dur_ms, param)]
 N = {}
 
@@ -382,6 +382,9 @@ FX["anim_photo_shutter_01"] = [("Viewfinder", 0, 390, 0), ("Shutter", 390, 380, 
 # WallyOS 1.3.5 set (gen_friends.py): its effects and group entries join the same table and lists
 import gen_friends as _friends
 FX.update(_friends.FX)
+# formula one (gen_f1.py): the speed screen behind his eyes, bursting on every gear shift
+import gen_f1 as _f1
+FX.update(_f1.FX)
 GROUP_ADDS += _friends.GROUP_ADDS
 NEW_GROUPS.update(_friends.NEW_GROUPS)
 

@@ -12,6 +12,7 @@
   {"anim_wally_boo_startle_01", {{Type::Tremble, 60, 600, 2}}}, \
   {"anim_wally_cheer_01", {{Type::Sparkle, 300, 1000, 0}, {Type::Sparkle, 1500, 900, 0}}}, \
   {"anim_wally_cheer_spin_01", {{Type::Sparkle, 1200, 700, 0}}}, \
+  {"anim_wally_f1_01", {{Type::SpeedShift, 2280, 130, 0}, {Type::SpeedShift, 2890, 130, 0}, {Type::SpeedShift, 3840, 130, 0}, {Type::SpeedShift, 5090, 130, 0}, {Type::SpeedShift, 7030, 130, 0}, {Type::SpeedShift, 9770, 130, 0}, {Type::SpeedShift, 12050, 130, 0}, {Type::SpeedShift, 13000, 130, 0}, {Type::Speed, 0, 15480, 14280}}}, \
   {"anim_wally_freeze_01", {{Type::Frost, 80, 3920, 0}}}, \
   {"anim_wally_fx_charge_meter_1", {{Type::Meter, 0, 10400, 1}}}, \
   {"anim_wally_fx_charge_meter_2", {{Type::Meter, 0, 10400, 2}}}, \

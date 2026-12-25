@@ -28,6 +28,10 @@ def E(base,o):
         elif k=="cx": v=base[0]+(v-(_OLD_CX[0] if base is BASE_L else _OLD_CX[1]))
         e[P[k]]=v
     return e
+# Mirroring: the face drawer draws every eye in left-eye terms and flips the right eye (ProceduralFaceDrawer::DrawEye),
+# so the SAME lid angle / bend / lid values on both eyes give mirror-image eyes (uAng > 0 = inner corner lower,
+# focused/angry; < 0 = inner corner higher, sad). Never give the right eye the opposite sign for symmetry. Only
+# the eye tilt (ang) and eye position (cx) are not flipped.
 def L(**o): return E(BASE_L,o)
 def Rr(**o): return E(BASE_R,o)
 NEUTRAL_FACE=[0,0,0,1,1]
@@ -242,7 +246,9 @@ def auto_sounds(anim, kf):
 def mirrored(kf, speed):
     import copy
     out = []
-    lid = (P["ang"], P["uAng"], P["lAng"])
+    # the drawer mirrors each right-eye shape (lids included), so a swapped eye keeps its lid angles; only the
+    # eye tilt (EyeAngle, applied after the mirroring) changes sign
+    lid = (P["ang"],)
     for k in copy.deepcopy(kf):
         k["triggerTime_ms"] = int(round(k["triggerTime_ms"] * speed))
         if "durationTime_ms" in k and k["durationTime_ms"]:
@@ -277,7 +283,36 @@ def _dump(anim, kf):
     json.dump({anim:kf}, open(OUTDIR+"/"+anim+".json","w"), indent=1)
     print("wrote", OUTDIR+"/"+anim+".json")
 
+# ---- head height: the 1.3.5 clips hold the head at least where stock Vector clips of the same kind do (median
+# head angle of the stock clips, WireOS/Viccyware animation set: greeting/celebrating ~17 deg, affection 12 deg,
+# tired/wilting -3 deg). A clip whose median is lower is raised by the difference (same motion, clamped to the
+# head's range).
+HEAD_TO_PERSON, HEAD_LOVE, HEAD_TIRED = 17.0, 12.0, -3.0
+HEAD_MEDIAN = {
+    **{a: HEAD_TO_PERSON for a in (
+        "anim_wally_birthday_01", "anim_wally_birthday_bounce_01", "anim_wally_birthday_sing_01",
+        "anim_wally_boo_happy_01", "anim_wally_boo_startle_01", "anim_wally_cheer_01", "anim_wally_cheer_nod_01",
+        "anim_wally_cheer_spin_01", "anim_wally_comehere_already_01", "anim_wally_comehere_greet_01",
+        "anim_wally_comehere_start_01", "anim_wally_comehere_start_02", "anim_wally_f1_01", "anim_wally_unfreeze_01",
+        "anim_wally_hs_search_01", "anim_wally_peekaboo_back_01", "anim_wally_thanks_01", "anim_wally_tickle_01",
+        "anim_wally_tickle_settle_01", "anim_wally_wildwest_01", "anim_wally_tickle_02", "anim_wally_peekaboo_back_02",
+        "anim_wally_comehere_greet_02")},
+    **{a: HEAD_LOVE for a in ("anim_wally_kiss_01", "anim_wally_kiss_smooch_01", "anim_wally_kiss_hearts_01")},
+    "anim_wally_hot_01": HEAD_TIRED, "anim_wally_hot_rest_01": HEAD_TIRED,
+    "anim_wally_hs_count_01": 0.0,           # counting with his eyes covered: head level, not on the floor
+}
+def raise_head(anim, kf):
+    want = HEAD_MEDIAN.get(anim)
+    hk = [k for k in kf if k["Name"] == "HeadAngleKeyFrame"]
+    if want is None or not hk: return kf
+    v = sorted(k["angle_deg"] for k in hk); med = v[len(v) // 2] if len(v) % 2 else (v[len(v) // 2 - 1] + v[len(v) // 2]) / 2
+    up = want - med
+    if up > 0.05:
+        for k in hk: k["angle_deg"] = round(max(-22.0, min(45.0, k["angle_deg"] + up)), 1)
+    return kf
+
 def write(anim, kf, sounds=True):
+    kf = raise_head(anim, kf)
     if sounds:
         kf = kf + auto_sounds(anim, kf)
     _dump(anim, kf)

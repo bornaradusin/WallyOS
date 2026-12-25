@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Wild West whistle (WallyOS 1.3.5, original drawings and moves).
-His eyes close to two slits, the slits stretch into a horizon line that opens onto a desert sunset; cowboys gallop
-across on their horses (one swings a lasso, the last one rides off into the sunset) while the cacti sway to the beat;
-then the picture folds back into the line and the slits, and his eyes open as the whistle ends.
+His eyes shrink and fade as a desert sunset fades in; cowboys gallop across on their horses (one swings a lasso, the
+last one rides off into the sunset) while the cacti sway to the beat; then the picture fades and his eyes grow back,
+and he beams as the whistle ends.
 Timed to Play__Wally_Sfx__WildWest_Whistle (wallyos/sounds/wildwest_whistle.wav, steady beat every 551 ms).
   gen_wildwest.py seq <spriteSequences folder>   image sequence wally_wildwest (184x96 PNG frames, run by overlay)
   gen_wildwest.py anim                           anim_wally_wildwest_01 (head, lift, sways, picture, sound)
@@ -208,33 +208,23 @@ def scene(T):
     return c
 
 # ---------------- eyes <-> scene ----------------
-SLITS = ((23.5, 83.5), (101.5, 161.5))   # his shut eyes (Vector neutral size), centre row 48
-def slit_frame(c, u):
-    """u 0..1: two slits stretch together into one horizon line"""
-    e = ease(u)
-    for (a, b), (ta, tb) in zip(SLITS, ((10, 92), (92, 174))):
-        c.rrect(a + (ta - a) * e, 48 - 2.2 + .6 * e, b + (tb - b) * e, 48 + 2.2 - .6 * e, 2.2, EYE)
+# His own eyes, drawn the way the robot draws them (face_render: the procedural face's geometry, right eye
+# mirrored), so the picture starts and ends on exactly the eyes the clip shows around it (Vector's neutral eyes).
+def real_eyes(c, sx=1.0, sy=1.0, alpha=1.0, col=EYE, left=None, right=None):
+    from face_render import draw_eyes, SX, SY
+    from wally_anim import L, Rr
+    l, r = (left or L())[:], (right or Rr())[:]
+    for e in (l, r): e[SX] *= sx; e[SY] *= sy
+    draw_eyes(c, l, r, (0, 0, 0, 1, 1), col, alpha, canvas=C)
 
 def frame(T):
+    """eyes -> scene: his eyes shrink and fade while the desert fades in; scene -> eyes: the reverse"""
     if T < T_SHOW + OPEN: u = (T - T_SHOW) / OPEN
     elif T > T_HIDE - CLOSE: u = (T_HIDE - T) / CLOSE
     else: return scene(T)
-    u = max(0.0, min(1.0, u))
-    if u < .3:
-        c = C(); slit_frame(c, u / .3); return c
-    v = ease((u - .3) / .7); h = v * 49
-    s = scene(T); c = C()
-    for y in range(H):
-        d = abs(y + .5 - 48)
-        if d < h - .5: c.p[y * W * 3:(y + 1) * W * 3] = s.p[y * W * 3:(y + 1) * W * 3]
-        elif d < h + .5:
-            k = h + .5 - d
-            for x in range(W):
-                i = (y * W + x) * 3
-                for j in range(3): c.p[i + j] = s.p[i + j] * k
-    glow = 1 - v
-    for yy in (48 - h, 48 + h):                                               # the line's edges, fading out
-        c.line(max(10 - 12 * v, 0), yy, min(174 + 12 * v, W), yy, 1.6 + 1.4 * glow, EYE, glow)
+    u = ease(max(0.0, min(1.0, u)))
+    s = scene(T); c = C([v * u for v in s.p])
+    real_eyes(c, 1 - .55 * u, 1 - .55 * u, 1 - u)
     return c
 
 def build_seq(outdir):
@@ -249,12 +239,13 @@ def build_anim():
     from wally_anim import L, Rr, face_keyframes, head_lift, light, body, sprite, write, _akf
     from merge_banks import fnv1
     F0 = [0, 0, 0, 1, 1]
-    HAPPY = dict(sx=1.24, lLid=.3, lBend=.36); SHUT = dict(sy=.06)
+    HAPPY = dict(sx=1.24, lLid=.3, lBend=.36)
     ms = lambda t: int(round(t * 1000))
     bt = lambda k: BEAT0 + k * BEAT
+    # his neutral eyes hand over to the picture (which starts on the same eyes) and take over again after it
     WK = [(0, L(), Rr(), F0, 10, 32), (250, L(**HAPPY), Rr(**HAPPY), [0, 0, -2, 1.03, 1.03], 16, 32),
-          (500, L(**HAPPY), Rr(**HAPPY), [0, 0, -2, 1.03, 1.03], 16, 32), (ms(T_SHOW), L(**SHUT), Rr(**SHUT), F0, 14, 32)]
-    def row(t, head, lift): WK.append((ms(t), L(**SHUT), Rr(**SHUT), F0, head, lift))
+          (450, L(**HAPPY), Rr(**HAPPY), [0, 0, -2, 1.03, 1.03], 16, 32), (ms(T_SHOW), L(), Rr(), F0, 14, 32)]
+    def row(t, head, lift): WK.append((ms(t), L(), Rr(), F0, head, lift))
     # phrase 1 (beats 2-7): head bobs on the knock
     for k in range(2, 8):
         row(bt(k), 8, 32); row(bt(k) + BEAT / 2, 16, 32 if k % 2 else 40)
@@ -268,8 +259,8 @@ def build_anim():
     for k in range(24, 32, 2):
         row(bt(k), 6, 32); row(bt(k) + BEAT, 14, 40)
     row(T_HIDE - .2, 10, 32)
-    WK += [(ms(T_HIDE), L(**SHUT), Rr(**SHUT), F0, 10, 32),
-           (ms(T_HIDE) + 400, L(**HAPPY), Rr(**HAPPY), [0, 0, -2, 1.03, 1.03], 14, 32),   # eyes open as the whistle ends
+    WK += [(ms(T_HIDE), L(), Rr(), F0, 10, 32),
+           (ms(T_HIDE) + 400, L(**HAPPY), Rr(**HAPPY), [0, 0, -2, 1.03, 1.03], 14, 32),   # beams as the whistle ends
            (ms(T_HIDE) + 900, L(**HAPPY), Rr(**HAPPY), [0, 0, -2, 1.03, 1.03], 14, 32),
            (ms(T_HIDE) + 1300, L(), Rr(), F0, 10, 32)]
     dur = WK[-1][0]

@@ -34,7 +34,7 @@ namespace {
 enum class Type : uint8_t {
   Glitch, Tremble, Static, Scatter, PowerOff, Black, Flash, Warning, Countdown, Meter, Viewfinder, Shutter, Sparkle,
   PowerOn, Stars, Effort, Treasure, Polaroid, Bell, Bars, LetterIn, LetterRead, LetterOut,
-  Hearts, Confetti, Sweat, Frost
+  Hearts, Confetti, Sweat, Frost, Speed, SpeedShift
 };
 
 struct Item { Type type; int start; int dur; int param; };
@@ -1175,6 +1175,94 @@ void Frost(Frame& f, int t, int d)
   Composite(f, layer, kHueIce, 90, alpha);
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// formula one: the screen behind his eyes rushes past. Streaks run in from the edges towards the point straight
+// ahead (between his eyes, a little above the middle) and road-edge dashes run up from the bottom to the horizon
+// (the owner's approved look; kSpeedInward = false flips both).
+// Builds up over the first 2.2 s, bursts on every gear shift (SpeedShift items: a short warm flash too) and slows
+// down after the lift-off (param = lift-off ms). Drawn in his eye colour through his scanlines, only where his
+// eyes aren't, so his own (procedural) eyes stay on top.
+struct Streak { float ang, r, k; };
+const float kVX = 92.f, kVY = 44.f;
+const bool kSpeedInward = true;
+
+void Speed(Frame& f, int t, int d, int lift, bool burst, int sinceShift, u32 instance)
+{
+  static u32 s_inst = 0;
+  static int s_lastT = 0;
+  static float s_phase = 0.f;
+  static Streak s_streaks[34];
+  static Rng s_rng(1u);
+  auto spawn = [](Streak& s, bool anywhere) {
+    s.ang = s_rng.Unit() * 6.2832f;
+    s.r = anywhere ? .05f + 1.25f * s_rng.Unit() : (kSpeedInward ? 1.f + .3f * s_rng.Unit() : .05f + .25f * s_rng.Unit());
+    s.k = .6f + .6f * s_rng.Unit();
+  };
+  if(instance != s_inst) {
+    s_inst = instance; s_lastT = t; s_phase = 0.f; s_rng = Rng(instance * 977u + 3u);
+    for(auto& s : s_streaks) { spawn(s, true); }
+  }
+  // dt capped at 40 ms: a late frame never moves a dash more than ~1/3 of the gap to the next one, so the road
+  // can't look like it runs backwards (wagon-wheel effect)
+  const float dt = (float)std::min(40, std::max(0, t - s_lastT));
+  s_lastT = t;
+
+  const float speed = (t < lift) ? .25f + .75f * Clamp01(t / 2200.f) : std::max(.2f, 1.f - (t - lift) * .0011f);
+  const float alpha = std::min(Clamp01(t / 300.f), Clamp01((d - t) / 600.f));
+  const float sp = speed * (burst ? 1.7f : 1.f);
+
+  auto& layer = Layer(f.H, f.W);
+  ClearLayer(layer);
+  for(auto& s : s_streaks) {               // streaks: longer and brighter the further they are from the point
+    const float step = .035f * s.k * sp * (.4f + s.r) * dt / 33.f;
+    s.r += kSpeedInward ? -step : step;
+    if(s.r < .04f || s.r > 1.3f) { spawn(s, false); }
+    const float r0 = s.r * 110.f, r1 = r0 + 6.f + s.r * 28.f * sp;
+    const float c = std::cos(s.ang), sn = std::sin(s.ang) * .62f;
+    layer.DrawLine(Point2f(kVX + c * r0, kVY + sn * r0), Point2f(kVX + c * r1, kVY + sn * r1),
+                   V((int)(40.f + std::min(1.f, s.r) * 150.f)), 1);
+  }
+  s_phase += (kSpeedInward ? -1.f : 1.f) * .0009f * (.4f + .6f * speed) * (burst ? 1.5f : 1.f) * dt;
+  for(int k = 0; k < 7; ++k) {              // road edges: dashes between the bottom and the horizon
+    float p = std::fmod(s_phase + k / 7.f, 1.f); if(p < 0.f) { p += 1.f; }
+    p = std::pow(p, 1.8f);
+    for(int side = -1; side <= 1; side += 2) {
+      layer.DrawLine(Point2f(kVX + side * (3.f + p * 95.f), kVY + 6.f + p * 50.f),
+                     Point2f(kVX + side * (3.f + (p + .05f) * 95.f), kVY + 6.f + (p + .05f) * 50.f), V(110), 1 + (int)(p * 3.f));
+    }
+  }
+  // keep it behind his eyes: nothing where the face is lit (rows next to a lit row count too, his scanlines darken
+  // every other row inside the eyes), plus one pixel round them so the edges stay clean
+  for(int i = 0; i < f.H; ++i) {
+    u8* row = layer.GetRow(i);
+    for(int j = 0; j < f.W; ++j) {
+      if(!row[j]) { continue; }
+      bool eye = false;
+      for(int di = -2; di <= 2 && !eye; ++di) {
+        const int y = i + di; if(y < 0 || y >= f.H) { continue; }
+        const Vision::PixelRGB565* frow = f.img.GetRow(y);
+        for(int dj = -1; dj <= 1 && !eye; ++dj) {
+          const int x = j + dj; if(x < 0 || x >= f.W) { continue; }
+          int r, g, b; GetRGB(frow[x], r, g, b);
+          eye = std::max(r, std::max(g, b)) > 40;
+        }
+      }
+      if(eye) { row[j] = 0; }
+    }
+  }
+  Composite(f, layer, f.hue, f.sat, alpha);
+  if(sinceShift >= 0 && sinceShift < 70) {   // the shift: a brief warm flash over the whole screen
+    const float a = .18f * (1.f - sinceShift / 70.f);
+    for(int i = 0; i < f.H; ++i) {
+      Vision::PixelRGB565* row = f.img.GetRow(i);
+      for(int j = 0; j < f.W; ++j) {
+        int r, g, b; GetRGB(row[j], r, g, b);
+        SetRGB(row[j], (int)Lerp((float)r, 255.f, a), (int)Lerp((float)g, 230.f, a), (int)Lerp((float)b, 180.f, a));
+      }
+    }
+  }
+}
+
 bool IsDanceMove(const std::string& name, bool& fadeOut)
 {
   fadeOut = false;
@@ -1299,6 +1387,16 @@ void Apply(const std::string& animName, u32 t_ms, f32 scanlineOpacity, Vision::I
       case Type::Confetti:   Confetti(f, t, item.dur); break;
       case Type::Sweat:      Sweat(f, t, item.dur, item.param); break;
       case Type::Frost:      Frost(f, t, item.dur); break;
+      case Type::Speed: {
+        bool burst = false; int since = -1;
+        for(const auto& sh : *items) {
+          const int ts = (int)t_ms - sh.start;
+          if(sh.type == Type::SpeedShift && ts >= 0 && ts < sh.dur) { burst = true; since = ts; }
+        }
+        Speed(f, t, item.dur, item.param, burst, since, s_instance);
+        break;
+      }
+      case Type::SpeedShift: break;            // read by Speed
     }
   }
 }

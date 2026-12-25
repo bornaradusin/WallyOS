@@ -31,14 +31,14 @@ HSQ = dict(sx=1.24, sy=.78, lLid=.42, lBend=.42)               # giggly, squeeze
 WIDE = dict(sx=1.14, sy=1.16)
 XWIDE = dict(sx=1.22, sy=1.3)
 EAG = dict(sx=1.2, sy=1.2)
-SHUT = dict(sy=.06)
+SHUT = dict(sy=.62, lLid=.32, lBend=.42)                       # closed: Vector's happy arcs, never two flat lines
 TALL = dict(sx=.92, sy=1.32)
 PIN = dict(sx=.42, sy=.42)
 SQUARE = dict(liRX=.12, liRY=.12, uiRX=.12, uiRY=.12, uoRX=.12, uoRY=.12, loRX=.12, loRY=.12)
-def DROOP(**o): return dict(dict(uLid=.45, uAng=16, sy=1.1, cy=5), **o)
+def DROOP(**o): return dict(dict(uLid=.45, uAng=-16, sy=1.1, cy=5), **o)
 def DROOPR(**o): return dict(dict(uLid=.45, uAng=-16, sy=1.1, cy=5), **o)
-SEEK, SEEKR = dict(uLid=.4, uAng=-10), dict(uLid=.4, uAng=10)
-FOCUS, FOCUSR = dict(uLid=.3, uAng=-14), dict(uLid=.3, uAng=14)
+SEEK, SEEKR = dict(uLid=.4, uAng=10), dict(uLid=.4, uAng=10)
+FOCUS, FOCUSR = dict(uLid=.3, uAng=14), dict(uLid=.3, uAng=14)
 
 GOLD = [1.0, 0.8, 0.1]; PINK = [1.0, 0.35, 0.55]; ICE = [0.6, 0.85, 1.0]; WARM = [1.0, 0.45, 0.1]; OFF = [0, 0, 0]
 N = {}
@@ -97,7 +97,7 @@ WK = [(0, L(**HAPPY), Rr(**HAPPY), [0, 0, -2, 1.04, 1.04], 16, 32),
 anim("anim_wally_tickle_settle_01", WK, [])
 
 # ======================= hide and seek (voice) =======================
-# counting (played while he counts out loud): head down, lift up in front of his face, eyes shut, one peek
+# counting (played while he counts out loud): head down, lift up in front of his face, eyes squeezed shut, one peek
 WK = [(0, L(), Rr(), F0, 10, 32),
       (400, L(**SHUT), Rr(**SHUT), [0, 0, 4, 1, 1], -10, 66),
       (2600, L(**SHUT), Rr(**SHUT), [0, 0, 4, 1, 1], -10, 66),
@@ -206,7 +206,7 @@ anim("anim_wally_cheer_spin_01", WK,
 # ======================= getting too hot =======================
 # wilting: heavy droopy eyes, head sinks, a sweat drop
 WK = [(0, L(), Rr(), F0, 12, 32),
-      (500, L(uLid=.35, uAng=12), Rr(uLid=.35, uAng=-12), [0, 0, 2, 1, 1], -4, 32),
+      (500, L(uLid=.35, uAng=-12), Rr(uLid=.35, uAng=-12), [0, 0, 2, 1, 1], -4, 32),
       (1100, L(**DROOP()), Rr(**DROOPR()), [0, 0, 5, 1, 1.02], -15, 32),
       (1800, L(**DROOP()), Rr(**DROOPR()), [0, 0, 5, 1, 1.02], -15, 32)]
 anim("anim_wally_hot_01", WK,
@@ -303,7 +303,7 @@ WK = [(0, L(), Rr(), F0, 10, 32),
       (400, L(**PIN), Rr(**PIN), [0, 0, -4, 1, 1], 32, 68),
       (650, L(**XWIDE), Rr(**XWIDE), [0, 0, -2, 1.06, 1.06], 24, 50),
       (1000, L(), Rr(), F0, 20, 36),
-      (1300, L(uLid=.2, uAng=10), Rr(uLid=.2, uAng=-10), [0, 0, 2, 1, 1], 16, 32),
+      (1300, L(uLid=.2, uAng=-10), Rr(uLid=.2, uAng=-10), [0, 0, 2, 1, 1], 16, 32),
       (1700, L(ang=6, **HAPPY), Rr(ang=6, **HAPPY), [6, 0, -3, 1.05, 1.05], 18, 40),
       (2200, L(), Rr(), F0, 16, 32)]
 anim("anim_wally_boo_startle_01", WK,

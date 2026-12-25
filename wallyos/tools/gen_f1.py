@@ -10,6 +10,10 @@ ANIM = "anim_wally_f1_01"
 SHIFTS = [2.28, 2.89, 3.84, 5.09, 7.03, 9.77, 12.05, 13.00]
 LIFT = 14.28
 END = 15.0
+# the speed screen behind his eyes (vic-anim wallyFaceFx Speed): builds up, bursts and flashes on every shift,
+# slows down after the lift-off
+FX = {ANIM: [("SpeedShift", int(round(s * 1000)), 130, 0) for s in SHIFTS]
+            + [("Speed", 0, int(round(LIFT * 1000)) + 1200, int(round(LIFT * 1000)))]}
 
 def build_anim():
     from wally_anim import L, Rr, face_keyframes, head_lift, light, body, write, _akf
@@ -17,9 +21,9 @@ def build_anim():
     F0 = [0, 0, 0, 1, 1]
     HAPPY = dict(sx=1.24, lLid=.3, lBend=.36)
     ms = lambda t: int(round(t * 1000))
-    def race(k):        # focus grows with excitement k 0..1
-        return (dict(uLid=.2 + .14 * k, uAng=-8 - 8 * k, sy=1 - .08 * k, sx=1.02 + .06 * k),
-                dict(uLid=.2 + .14 * k, uAng=8 + 8 * k, sy=1 - .08 * k, sx=1.02 + .06 * k))
+    def race(k):        # focus grows with excitement k 0..1; smaller, narrowed eyes so the speed screen shows round them
+        e = dict(uLid=.2 + .14 * k, uAng=8 + 8 * k, sy=.52 - .04 * k, sx=.72 + .04 * k)
+        return e, dict(e)   # same values on both eyes: the face drawer mirrors the right one
     WK = [(0, L(), Rr(), F0, 10, 32)]
     def add(t, k, head, lift, jit=0.0, squash=1.0, dy=0.0):
         l, r = race(k)

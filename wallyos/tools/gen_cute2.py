@@ -41,8 +41,8 @@ for k in range(4):
 anim("anim_wally_happy_wiggle_01", WK, 3200, ex)
 
 # grumpy huff: turns away, low grumble and "hmph", sulks, then gets over it and turns back
-GR = dict(uLid=.42, uAng=-14, sy=.9); GRR = dict(uLid=.42, uAng=14, sy=.9)
-SULK = dict(uLid=.38, uAng=-6, cy=6); SULKR = dict(uLid=.38, uAng=6, cy=6)
+GR = dict(uLid=.42, uAng=14, sy=.9); GRR = dict(uLid=.42, uAng=14, sy=.9)
+SULK = dict(uLid=.38, uAng=6, cy=6); SULKR = dict(uLid=.38, uAng=6, cy=6)
 WK = [(0, L(), Rr(), F0, 0, 32),
       (400, L(**GR), Rr(**GRR), [0, 0, 2, 1, .96], -6, 32),
       (1000, L(cx=16, **GR), Rr(cx=-2, **GRR), [0, -10, 4, 1, .96], -10, 32),
@@ -62,14 +62,14 @@ anim("anim_wally_grumpy_01", WK, 4700,
       light(1500, 200, [0, 0, 0])])
 
 # lonely: looks around, soft "hel-lo?", droops, then perks back up
-DROOP = dict(uLid=.36, uAng=8, sy=.86); DROOPR = dict(uLid=.36, uAng=-8, sy=.86)
+DROOP = dict(uLid=.36, uAng=-8, sy=.86); DROOPR = dict(uLid=.36, uAng=-8, sy=.86)
 WK = [(0, L(), Rr(), F0, 0, 32),
       (500, L(cx=16), Rr(cx=-2), [0, -12, -4, 1, 1], 12, 32),
       (1100, L(cx=2), Rr(cx=-16), [0, 12, -4, 1, 1], 12, 32),
       (1500, L(**WIDE), Rr(**WIDE), [0, 0, -6, 1.04, 1.04], 16, 32),           # hel-lo?
       (2300, L(**WIDE), Rr(**WIDE), [0, 0, -6, 1.04, 1.04], 16, 32),
       (2900, L(**DROOP), Rr(**DROOPR), [0, 0, 8, .97, .97], -12, 32),          # nobody... droops
-      (3500, L(uLid=.42, uAng=8, sy=.8), Rr(uLid=.42, uAng=-8, sy=.8), [0, 0, 10, .96, .96], -14, 32),   # slow sigh
+      (3500, L(uLid=.42, uAng=-8, sy=.8), Rr(uLid=.42, uAng=-8, sy=.8), [0, 0, 10, .96, .96], -14, 32),   # slow sigh
       (4000, L(**DROOP), Rr(**DROOPR), [0, 0, 9, .97, .97], -15, 32),
       (4300, L(**SHUT), Rr(**SHUT), [0, 0, 4, 1, 1], -4, 32),
       (4500, L(), Rr(), F0, 2, 32),                                             # shakes it off

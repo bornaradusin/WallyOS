@@ -6,6 +6,13 @@
 #define WALLY_FACE_FX_TABLE \
   {"anim_photo_focus_01", {{Type::Viewfinder, 0, 3597, 0}}}, \
   {"anim_photo_shutter_01", {{Type::Viewfinder, 0, 390, 0}, {Type::Shutter, 390, 380, 0}}}, \
+  {"anim_wally_birthday_01", {{Type::Sparkle, 300, 900, 0}, {Type::Stars, 300, 2900, 6}, {Type::Confetti, 500, 2700, 0}}}, \
+  {"anim_wally_birthday_bounce_01", {{Type::Confetti, 0, 1600, 0}}}, \
+  {"anim_wally_birthday_sing_01", {{Type::Stars, 0, 9500, 5}, {Type::Confetti, 7800, 1700, 0}}}, \
+  {"anim_wally_boo_startle_01", {{Type::Tremble, 60, 600, 2}}}, \
+  {"anim_wally_cheer_01", {{Type::Sparkle, 300, 1000, 0}, {Type::Sparkle, 1500, 900, 0}}}, \
+  {"anim_wally_cheer_spin_01", {{Type::Sparkle, 1200, 700, 0}}}, \
+  {"anim_wally_freeze_01", {{Type::Frost, 80, 3920, 0}}}, \
   {"anim_wally_fx_charge_meter_1", {{Type::Meter, 0, 10400, 1}}}, \
   {"anim_wally_fx_charge_meter_2", {{Type::Meter, 0, 10400, 2}}}, \
   {"anim_wally_fx_charge_meter_3", {{Type::Meter, 0, 10400, 3}}}, \
@@ -36,7 +43,13 @@
   {"anim_wally_fx_treasure_count_01", {{Type::Treasure, 0, 2600, 0}}}, \
   {"anim_wally_highfive_yay_01", {{Type::Sparkle, 300, 900, 0}}}, \
   {"anim_wally_highfive_yay_02", {{Type::Sparkle, 320, 900, 0}}}, \
+  {"anim_wally_hot_01", {{Type::Sweat, 400, 1400, 1400}}}, \
+  {"anim_wally_hot_fan_01", {{Type::Sweat, 0, 2400, 1200}}}, \
+  {"anim_wally_hot_rest_01", {{Type::Sweat, 0, 2700, 2700}}}, \
+  {"anim_wally_kiss_hearts_01", {{Type::Hearts, 100, 2300, 0}}}, \
+  {"anim_wally_peekaboo_back_01", {{Type::Sparkle, 800, 1000, 0}}}, \
   {"anim_wally_proud_01", {{Type::Sparkle, 700, 900, 0}}}, \
   {"anim_wally_proud_02", {{Type::Sparkle, 750, 900, 0}}}, \
-  {"anim_wally_tada_01", {{Type::Sparkle, 450, 900, 0}}}
+  {"anim_wally_tada_01", {{Type::Sparkle, 450, 900, 0}}}, \
+  {"anim_wally_thanks_01", {{Type::Sparkle, 800, 900, 0}}}
 // clang-format on

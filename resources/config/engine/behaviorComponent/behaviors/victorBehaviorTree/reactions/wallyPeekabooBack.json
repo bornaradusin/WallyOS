@@ -1,0 +1,19 @@
+{
+  // WallyOS: the face he was watching disappears for 1.2-8 s (he kept still) and comes back -> "Peekaboo!"
+  // Less likely when grumpy; own cooldown, kept across restarts.
+  "behaviorID": "WallyPeekabooBack",
+  "behaviorClass": "WallyReaction",
+  "trigger": "peekaboo",
+  "wantsToBeActivatedCondition": {
+    // never at night or in the dark
+    "conditionType": "Compound",
+    "and": [
+      { "conditionType": "Compound", "not": { "conditionType": "IsNightTime" } },
+      { "conditionType": "RoomLit" }
+    ]
+  },
+  "speakAnimName": "anim_wally_peekaboo_back_01|anim_wally_peekaboo_back_02",
+  "texts": [ "Peekaboo!" ],
+  "cooldown_s": 900.0,
+  "grumpyChance": 0.3
+}

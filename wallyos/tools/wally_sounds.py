@@ -446,6 +446,14 @@ def wavfile(name):
 SOUNDS["Play__Wally_Sfx__Notify_HmHm"] = lambda: wavfile("notify_hmhm.wav")     # message: "hm-hm"
 SOUNDS["Play__Wally_Sfx__Notify_Chime"] = lambda: wavfile("notify_chime.wav")   # announcement: three rising chirps
 
+# --- Cozmo's own recordings for events whose sound is missing from every Vector / WireOS / Viccyware pack
+# (from the Cozmo 3.4 app's sound packs, decoded to WAV in wallyos/sounds/cozmo; same event names, original level)
+COZMO_DIR = os.path.join(SND_DIR, "cozmo")
+KEEP_LEVEL = set()
+for _f in sorted(os.listdir(COZMO_DIR)) if os.path.isdir(COZMO_DIR) else []:
+    if _f.endswith(".wav"):
+        SOUNDS[_f[:-4]] = (lambda f=_f: wavfile(os.path.join("cozmo", f))); KEEP_LEVEL.add(_f[:-4])
+
 def pcm16(samples, peak=0.7):
     m = max(1e-9, max(abs(s) for s in samples))
     return b"".join(struct.pack("<h", int(32767 * peak * s / m)) for s in samples)
@@ -469,7 +477,9 @@ def build(sound_dir, preview=None):
     bkhd = bytearray(tb[b"BKHD"]); struct.pack_into("<I", bkhd, 4, bank_id)
     sounds, actions, events, media = [], [], [], []
     for name, make in SOUNDS.items():
-        data = wem(pcm16(make()))
+        x = make()
+        data = wem(b"".join(struct.pack("<h", max(-32768, min(32767, int(32767 * v)))) for v in x)
+                   if name in KEEP_LEVEL else pcm16(x))
         if preview:
             w = wave.open(os.path.join(preview, name.split("__")[-1] + ".wav"), "wb"); w.setnchannels(1); w.setsampwidth(2)
             w.setframerate(SR); w.writeframes(data[data.index(b"data") + 8:]); w.close()

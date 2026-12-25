@@ -160,6 +160,24 @@
           "cooldown_s": 2700.0
         },
         {
+          // WallyOS 1.3.5: Cozmo's fire truck siren
+          "behavior": "WallyFireTruckIdle",
+          "weight": 0.5,
+          "cooldown_s": 3600.0
+        },
+        {
+          // WallyOS 1.3.5: a dog, cat or other animal impression
+          "behavior": "WallyAnimalIdle",
+          "weight": 1.0,
+          "cooldown_s": 2700.0
+        },
+        {
+          // WallyOS 1.3.5: lifts weights with his arm when he is lively
+          "behavior": "WallyWorkoutIdle",
+          "weight": 1.0,
+          "cooldown_s": 3600.0
+        },
+        {
           "behavior": "WallyLowBattery",
           "weight": 1.0,
           "cooldown_s": 1800.0
@@ -329,7 +347,72 @@
               }
             ]
           }
+        },
+        {
+          "behaviorClass": "AnimSequence",
+          "behaviorName": "WallyFireTruckIdle",
+          "animNames": [ "anim_petdetection_dog_02" ],
+          "tracksToLock": [ "BODY_TRACK" ],
+          "lockTracksOnChargerOnly": true,
+          "wantsToBeActivatedCondition": {
+                    "conditionType": "Compound",
+                    "and": [
+                      { "conditionType": "Compound", "not": { "conditionType": "IsNightTime" } },
+                      { "conditionType": "RoomLit" },
+                      { "conditionType": "Emotion", "emotion": "Grumpy", "max": 0.4 }
+                    ]
+                  }
+        },
+        {
+          "behaviorClass": "AnimSequence",
+          "behaviorName": "WallyAnimalIdle",
+          "animNames": [ "anim_petdetection_dog_01|anim_petdetection_dog_03|anim_petdetection_cat_01|anim_petdetection_cat_02|anim_petdetection_misc_01" ],
+          "tracksToLock": [ "BODY_TRACK" ],
+          "lockTracksOnChargerOnly": true,
+          "wantsToBeActivatedCondition": {
+                    "conditionType": "Compound",
+                    "and": [
+                      { "conditionType": "Compound", "not": { "conditionType": "IsNightTime" } },
+                      { "conditionType": "RoomLit" },
+                      { "conditionType": "Emotion", "emotion": "Grumpy", "max": 0.3 }
+                    ]
+                  }
+        },
+        {
+          // strong reps when he is very happy, normal ones otherwise
+          "behaviorClass": "DispatcherStrictPriority",
+          "behaviorName": "WallyWorkoutIdle",
+          "wantsToBeActivatedCondition": {
+            "conditionType": "Compound",
+            "and": [
+              { "conditionType": "Compound", "not": { "conditionType": "IsNightTime" } },
+              { "conditionType": "RoomLit" },
+              { "conditionType": "Emotion", "emotion": "Grumpy", "max": 0.3 }
+              ,{ "conditionType": "Emotion", "emotion": "Happy", "min": 0.5 },
+              { "conditionType": "BatteryLevel", "targetBatteryLevel": "Nominal" }
+            ]
+          },
+          "behaviors": [ "WallyWorkoutIdleHigh", "WallyWorkoutIdleMedium" ],
+          "anonymousBehaviors": [
+            {
+              "behaviorClass": "AnimSequence",
+              "behaviorName": "WallyWorkoutIdleHigh",
+              "animNames": [ "anim_workout_highenergy_getin_01", "anim_workout_highenergy_getready_01", "anim_workout_highenergy_strong_01", "anim_workout_highenergy_strong_01", "anim_workout_highenergy_trans_01", "anim_workout_highenergy_weak_01", "anim_workout_highenergy_getout_01" ],
+              "tracksToLock": [ "BODY_TRACK" ],
+              "lockTracksOnChargerOnly": true,
+              "wantsToBeActivatedCondition": { "conditionType": "Emotion", "emotion": "Happy", "min": 0.7 }
+            },
+            {
+              "behaviorClass": "AnimSequence",
+              "behaviorName": "WallyWorkoutIdleMedium",
+              "animNames": [ "anim_workout_mediumenergy_getin_01", "anim_workout_mediumenergy_getready_01", "anim_workout_mediumenergy_strong_01", "anim_workout_mediumenergy_trans_01", "anim_workout_mediumenergy_weak_01", "anim_workout_mediumenergy_getout_01" ],
+              "tracksToLock": [ "BODY_TRACK" ],
+              "lockTracksOnChargerOnly": true,
+              "wantsToBeActivatedCondition": { "conditionType": "TrueCondition" }
+            }
+          ]
         }
+
       ]
     }
   ]

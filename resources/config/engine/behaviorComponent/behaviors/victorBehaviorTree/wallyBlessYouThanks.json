@@ -1,0 +1,10 @@
+{
+  // WallyOS: "bless you" heard right after he sneezed (WallySneeze listenAfter) -> thankful
+  "behaviorID": "WallyBlessYouThanks",
+  "behaviorClass": "WallySayToFace",
+  "respondToUserIntents": [ { "type": "wally_bless_you" } ],
+  "requireFace": false,
+  "lockBodyOnCharger": true,
+  "texts": [ "Thank you!", "Thanks!", "Oh, thank you!" ],
+  "speakAnimName": "anim_wally_thanks_01"
+}

@@ -141,6 +141,30 @@
               "behavior": "WallyMirror",
               "weight": 1.0,
               "cooldown_s": 2700.0
+            },
+            {
+              // WallyOS 1.3.5: a pretend snack, more likely when his battery is getting low
+              "behavior": "WallySnackIdle",
+              "weight": 1.0,
+              "cooldown_s": 3600.0
+            }
+          ],
+          "anonymousBehaviors": [
+            {
+              "behaviorClass": "AnimSequence",
+              "behaviorName": "WallySnackIdle",
+              "animNames": [ "anim_energy_eat_01|anim_energy_eat_02|anim_energy_eat_03|anim_energy_eat_04|anim_energy_eat_lvl1_03|anim_energy_eat_lvl1_06|anim_energy_eat_lvl1_07|anim_energy_eat_lvl1_08|anim_energy_eat_lvl1_09|anim_energy_eat_lvl2_05" ],
+              "tracksToLock": [ "BODY_TRACK" ],
+              "lockTracksOnChargerOnly": true,
+              "wantsToBeActivatedCondition": {
+                        "conditionType": "Compound",
+                        "and": [
+                          { "conditionType": "Compound", "not": { "conditionType": "IsNightTime" } },
+                          { "conditionType": "RoomLit" },
+                          { "conditionType": "Emotion", "emotion": "Grumpy", "max": 0.4 }
+                          ,{ "conditionType": "BatteryLevel", "targetBatteryLevel": "Nominal", "maxVolts": 3.85 }
+                        ]
+                      }
             }
           ]
         }

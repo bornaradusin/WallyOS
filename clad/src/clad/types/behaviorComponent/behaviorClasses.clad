@@ -283,6 +283,7 @@ enum uint_8 BehaviorClass {
   WallyLookAtPerson,
   WallyPickedUp,
   WallyPower,
+  WallyReaction,
 }
 
 }

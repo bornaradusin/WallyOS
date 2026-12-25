@@ -322,6 +322,11 @@ void BehaviorPromptUserForVoiceCommand::TransitionToTurnToFace()
 void BehaviorPromptUserForVoiceCommand::TransitionToPrompting()
 {
   SET_STATE(Prompting);
+  // WallyOS: no prompt line (a short listen without the wake word, e.g. "bless you" after a sneeze): listen at once
+  if( GetVocalPromptString().empty() ) {
+    TransitionToListening();
+    return;
+  }
   _iConfig.ttsBehavior->SetTextToSay( GetVocalPromptString() );
   if(_iConfig.ttsBehavior->WantsToBeActivated()){
     DelegateIfInControl(_iConfig.ttsBehavior.get(), &BehaviorPromptUserForVoiceCommand::TransitionToListening);

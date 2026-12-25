@@ -50,6 +50,8 @@ protected:
   }
   
   virtual void GetBehaviorJsonKeys(std::set<const char*>& expectedKeys) const override;
+  virtual void GetAllDelegates(std::set<IBehavior*>& delegates) const override;
+  virtual void InitBehavior() override;
 
   virtual bool WantsToBeActivatedAnimSeqInternal() const { return true;}
   
@@ -72,6 +74,10 @@ private:
     bool renderInEyeHue;
     float ownCooldown_s = 0.0f;       // WallyOS
     bool  lockOnChargerOnly = false;  // WallyOS
+    // WallyOS 1.3.5 "listenAfter": after the animations, a short listen without the wake word (prompt behaviour);
+    // if the given user intent was heard, the response behaviour runs ("bless you" after a sneeze)
+    std::string listenPromptID, listenIntent, listenResponseID;
+    ICozmoBehaviorPtr listenPrompt, listenResponse;
     // Class supports playing a series of animation triggers OR a series of animations by name
     // BUT NOT BOTH AT THE SAME TIME!!!!
     std::vector<AnimationTrigger> animTriggers;
@@ -92,6 +98,10 @@ private:
 
   // queues actions to play all the animations specified in animTriggers
   void StartSequenceLoop();
+
+  // WallyOS: the listen window after the animations (see listenAfter)
+  void ListenAfter();
+  void OnListenDone();
   
   // We call our listeners whenever an animation completes
   void CallToListeners();

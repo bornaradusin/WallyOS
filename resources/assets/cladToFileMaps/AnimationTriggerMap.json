@@ -2033,5 +2033,9 @@
   {
     "CladEvent": "WallyReminderBell",
     "AnimName": "ag_wally_reminder_bell"
+  },
+  {
+    "CladEvent": "WallyComeHereStart",
+    "AnimName": "ag_wally_comehere_start"
   }
 ]

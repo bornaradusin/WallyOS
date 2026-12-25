@@ -1,0 +1,14 @@
+{
+  // WallyOS: a short listen without the wake word and without a question (after a sneeze: "bless you",
+  // after hiccups: "boo!"); wire-pod matches the answer in game mode
+  "behaviorID" : "WallyListenPrompt",
+  "behaviorClass" : "PromptUserForVoiceCommand",
+
+  "streamType"                     : "Blackjack",
+  "earConAudioEventSuccess"        : "Play__Robot_Vic_Sfx__Wake_Word_Success",
+  "earConAudioEventNeutral"        : "Play__Robot_Vic_Sfx__Wake_Word_Off",
+  "maxNumberOfReprompts"           : 0,
+  "stopListeningOnIntents"         : true,
+  "playListeningGetIn"             : false,
+  "playListeningGetOut"            : false
+}

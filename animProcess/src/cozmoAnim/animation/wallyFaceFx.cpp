@@ -33,7 +33,8 @@ namespace {
 
 enum class Type : uint8_t {
   Glitch, Tremble, Static, Scatter, PowerOff, Black, Flash, Warning, Countdown, Meter, Viewfinder, Shutter, Sparkle,
-  PowerOn, Stars, Effort, Treasure, Polaroid, Bell, Bars, LetterIn, LetterRead, LetterOut
+  PowerOn, Stars, Effort, Treasure, Polaroid, Bell, Bars, LetterIn, LetterRead, LetterOut,
+  Hearts, Confetti, Sweat, Frost
 };
 
 struct Item { Type type; int start; int dur; int param; };
@@ -1047,6 +1048,133 @@ void LetterOut(Frame& f, int t)
   }
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// WallyOS 1.3.5: heart eyes (a kiss), confetti (birthday), a sweat drop (too hot), frost (freeze!)
+
+const u8 kHuePink = 234, kHueIce = 142, kHueGreen = 85, kHueOrange = 21;
+
+// his eyes melt into two pink hearts and back: the face dims as the hearts grow in (first and last 18 %), with a
+// gentle heartbeat pulse in between
+void Hearts(Frame& f, int t, int d)
+{
+  const float u = (float)t / d;
+  const float p = u < .18f ? EaseInOut(u / .18f) : (u > .82f ? EaseInOut((1.f - u) / .18f) : 1.f);
+  if(p <= 0.f) { return; }
+  for(int i = 0; i < f.H; ++i) {
+    Vision::PixelRGB565* row = f.img.GetRow(i);
+    for(int j = 0; j < f.W; ++j) {
+      int r, g, b; GetRGB(row[j], r, g, b);
+      const float k = 1.f - p;
+      SetRGB(row[j], (int)(r * k), (int)(g * k), (int)(b * k));
+    }
+  }
+  const float es = EyeSize();
+  const float beat = (u > .18f && u < .82f) ? .06f * std::max(0.f, std::sin((t - .18f * d) * 6.2832f / 700.f)) : 0.f;
+  const float R = 20.f * es * (.6f + .4f * p) * (1.f + beat);       // heart half-width in px
+  auto& layer = Layer(f.H, f.W);
+  ClearLayer(layer);
+  const float cxs[2] = { 92.f - 30.f * es, 92.f + 30.f * es };
+  const float cy = 50.f;
+  for(int k = 0; k < 2; ++k) {
+    const int x0 = std::max(0, (int)(cxs[k] - R * 1.4f)), x1 = std::min(f.W - 1, (int)(cxs[k] + R * 1.4f));
+    const int y0 = std::max(0, (int)(cy - R * 1.4f)), y1 = std::min(f.H - 1, (int)(cy + R * 1.4f));
+    for(int y = y0; y <= y1; ++y) {
+      u8* row = layer.GetRow(y);
+      for(int x = x0; x <= x1; ++x) {
+        // classic heart curve (x^2 + y^2 - 1)^3 - x^2 y^3 <= 0, y up, 2x2 samples for soft edges
+        int in = 0;
+        for(int sy = 0; sy < 2; ++sy) {
+          for(int sx = 0; sx < 2; ++sx) {
+            const float X = ((x + .25f + .5f * sx) - cxs[k]) / (R * 1.1f);
+            const float Y = -((y + .25f + .5f * sy) - cy) / (R * 1.1f) + .15f;
+            const float a = X * X + Y * Y - 1.f;
+            if(a * a * a - X * X * Y * Y * Y <= 0.f) { ++in; }
+          }
+        }
+        if(in) { row[x] = (u8)(255 * in / 4); }
+      }
+    }
+  }
+  Composite(f, layer, kHuePink, 210, p);
+}
+
+// confetti pieces falling across the screen in five colours (one pass per colour)
+void Confetti(Frame& f, int t, int d)
+{
+  const float alpha = std::min(Clamp01(t / 250.f), Clamp01((d - t) / 400.f));
+  const u8 hues[5] = { kHuePink, kHueIce, kHueGreen, kHueOrange, 0 };
+  auto& layer = Layer(f.H, f.W);
+  for(int c = 0; c < 5; ++c) {
+    ClearLayer(layer);
+    for(int i = c; i < 20; i += 5) {
+      const u32 h = Hash((u32)i * 2246822519u + 101u);
+      const float x0 = 6.f + (h % 172u), speed = 30.f + ((h >> 8) % 40u);   // px per second
+      const float y = std::fmod(((h >> 16) % 96u) + speed * t / 1000.f, (float)f.H + 8.f) - 4.f;
+      const float x = x0 + 4.f * std::sin(t / 260.f + (h % 7u));
+      const bool flat = ((t / 180 + (int)(h % 3u)) % 2) == 0;                // tumbling
+      const float hw = flat ? 2.f : 1.f, hh = flat ? 1.f : 2.f;
+      for(int yy = (int)(y - hh); yy <= (int)(y + hh); ++yy) {
+        if(yy < 0 || yy >= f.H) { continue; }
+        u8* row = layer.GetRow(yy);
+        for(int xx = (int)(x - hw); xx <= (int)(x + hw); ++xx) {
+          if(xx >= 0 && xx < f.W) { row[xx] = 255; }
+        }
+      }
+    }
+    Composite(f, layer, hues[c], c == 4 ? 0 : 230, alpha);
+  }
+}
+
+// a sweat drop slides down beside his eye, a new one every param ms (default 1400)
+void Sweat(Frame& f, int t, int d, int period)
+{
+  if(period <= 0) { period = 1400; }
+  float x = f.W * .78f, y = 18.f;
+  EyeCorner(f, x, y);
+  x = std::min((float)f.W - 8.f, x + 7.f);
+  const float u = (float)(t % period) / period;
+  const float alpha = std::min(Clamp01(u / .12f), Clamp01((1.f - u) / .2f)) * Clamp01((d - t) / 300.f);
+  const float yy = y - 4.f + 22.f * EaseIn(u);
+  auto& layer = Layer(f.H, f.W);
+  ClearLayer(layer);
+  layer.DrawFilledCircle(Point2f(x, yy + 3.f), kV255, 3);
+  for(int r = 1; r < 5; ++r) {                       // the pointed top
+    const float w = (5 - r) * .6f;
+    layer.DrawLine(Point2f(x - w, yy + 3.f - r), Point2f(x + w, yy + 3.f - r), kV255, 1);
+  }
+  Composite(f, layer, kHueIce, 200, alpha);
+}
+
+// frozen: icy frame around the screen with little snowflakes in the corners, eyes tinted cold
+void Frost(Frame& f, int t, int d)
+{
+  const float alpha = std::min(Clamp01(t / 150.f), Clamp01((d - t) / 250.f));
+  for(int i = 0; i < f.H; ++i) {
+    Vision::PixelRGB565* row = f.img.GetRow(i);
+    for(int j = 0; j < f.W; ++j) {
+      int r, g, b; GetRGB(row[j], r, g, b);
+      const float m = (r + g + b) / 3.f, a = .6f * alpha;
+      SetRGB(row[j], (int)Lerp((float)r, m * .85f, a), (int)Lerp((float)g, m, a), (int)Lerp((float)b, std::min(255.f, m * 1.35f), a));
+    }
+  }
+  auto& layer = Layer(f.H, f.W);
+  ClearLayer(layer);
+  for(int x = 3; x < f.W - 3; x += 9) {                // dashed frame
+    const float x2 = (float)std::min(f.W - 3, x + 5);
+    layer.DrawLine(Point2f((float)x, 2.f), Point2f(x2, 2.f), V(200), 1);
+    layer.DrawLine(Point2f((float)x, (float)f.H - 3.f), Point2f(x2, (float)f.H - 3.f), V(200), 1);
+  }
+  for(int y = 3; y < f.H - 3; y += 9) {
+    const float y2 = (float)std::min(f.H - 3, y + 5);
+    layer.DrawLine(Point2f(2.f, (float)y), Point2f(2.f, y2), V(200), 1);
+    layer.DrawLine(Point2f((float)f.W - 3.f, (float)y), Point2f((float)f.W - 3.f, y2), V(200), 1);
+  }
+  const float tw = .8f + .2f * std::sin(t / 220.f);
+  Star4(layer, 12.f, 12.f, 6.f * tw, .4f, 230);
+  Star4(layer, (float)f.W - 12.f, (float)f.H - 12.f, 6.f * tw, .1f, 230);
+  Composite(f, layer, kHueIce, 90, alpha);
+}
+
 bool IsDanceMove(const std::string& name, bool& fadeOut)
 {
   fadeOut = false;
@@ -1167,6 +1295,10 @@ void Apply(const std::string& animName, u32 t_ms, f32 scanlineOpacity, Vision::I
       case Type::LetterIn:   LetterIn(f, t); break;
       case Type::LetterRead: LetterRead(f); break;
       case Type::LetterOut:  LetterOut(f, t); break;
+      case Type::Hearts:     Hearts(f, t, item.dur); break;
+      case Type::Confetti:   Confetti(f, t, item.dur); break;
+      case Type::Sweat:      Sweat(f, t, item.dur, item.param); break;
+      case Type::Frost:      Frost(f, t, item.dur); break;
     }
   }
 }

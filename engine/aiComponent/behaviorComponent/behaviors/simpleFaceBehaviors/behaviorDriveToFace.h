@@ -75,6 +75,12 @@ private:
     std::shared_ptr<BehaviorFindFaceAndThen> findFaceBehavior;
     
     std::unique_ptr<PathMotionProfile> customMotionProfile;
+
+    // WallyOS 1.3.5: lines he may say (his own voice) with the start / success / already-here animations
+    std::vector<std::string> wallyStartTexts;
+    std::vector<std::string> wallySuccessTexts;
+    std::vector<std::string> wallyAlreadyHereTexts;
+    float wallyTextChance = 0.f;
   };
 
   struct DynamicVariables {
@@ -95,6 +101,8 @@ private:
   DynamicVariables _dVars;
 
   void TransitionToAlreadyCloseEnough();
+  // WallyOS: the animation, sometimes together with one of the lines
+  IActionRunner* WithLine(IActionRunner* anim, const std::vector<std::string>& texts);
   
   void TransitionToFindingFace();
   void TransitionToDrivingToFace();

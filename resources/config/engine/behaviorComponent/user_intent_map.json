@@ -486,6 +486,71 @@
     {
       "cloud_intent": "intent_wally_read_none",
       "user_intent": "wally_read_none"
+    },
+    {
+      "cloud_intent": "intent_wally_hideandseek",
+      "app_intent": "intent_wally_hideandseek",
+      "user_intent": "wally_hide_and_seek"
+    },
+    {
+      "cloud_intent": "intent_wally_cheer",
+      "app_intent": "intent_wally_cheer",
+      "user_intent": "wally_cheer"
+    },
+    {
+      "cloud_intent": "intent_wally_birthday",
+      "app_intent": "intent_wally_birthday",
+      "user_intent": "wally_birthday"
+    },
+    {
+      "cloud_intent": "intent_wally_freeze",
+      "app_intent": "intent_wally_freeze",
+      "user_intent": "wally_freeze"
+    },
+    {
+      "cloud_intent": "intent_wally_kiss",
+      "app_intent": "intent_wally_kiss",
+      "user_intent": "wally_kiss"
+    },
+    {
+      "cloud_intent": "intent_wally_blessyou",
+      "app_intent": "intent_wally_blessyou",
+      "user_intent": "wally_bless_you"
+    },
+    {
+      "cloud_intent": "intent_wally_boo",
+      "app_intent": "intent_wally_boo",
+      "user_intent": "wally_boo"
+    },
+    {
+      "cloud_intent": "intent_wally_firetruck",
+      "app_intent": "intent_wally_firetruck",
+      "user_intent": "wally_fire_truck"
+    },
+    {
+      "cloud_intent": "intent_wally_dog",
+      "app_intent": "intent_wally_dog",
+      "user_intent": "wally_animal_dog"
+    },
+    {
+      "cloud_intent": "intent_wally_cat",
+      "app_intent": "intent_wally_cat",
+      "user_intent": "wally_animal_cat"
+    },
+    {
+      "cloud_intent": "intent_wally_animal",
+      "app_intent": "intent_wally_animal",
+      "user_intent": "wally_animal"
+    },
+    {
+      "cloud_intent": "intent_wally_workout",
+      "app_intent": "intent_wally_workout",
+      "user_intent": "wally_workout"
+    },
+    {
+      "cloud_intent": "intent_wally_snack",
+      "app_intent": "intent_wally_snack",
+      "user_intent": "wally_snack"
     }
   ],
 

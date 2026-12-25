@@ -29,6 +29,7 @@
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyLookAtPerson.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyPickedUp.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyPower.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyReaction.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyBigFright.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyUpsideDown.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyChargeMeter.h"
@@ -336,6 +337,11 @@ ICozmoBehaviorPtr BehaviorFactory::CreateBehavior(const Json::Value& config)
     case BehaviorClass::WallyPower:
     {
       newBehavior = ICozmoBehaviorPtr(new BehaviorWallyPower(config));
+      break;
+    }
+    case BehaviorClass::WallyReaction:
+    {
+      newBehavior = ICozmoBehaviorPtr(new BehaviorWallyReaction(config));
       break;
     }
     

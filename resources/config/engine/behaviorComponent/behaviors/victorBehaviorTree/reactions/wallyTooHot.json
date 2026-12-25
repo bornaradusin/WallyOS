@@ -1,0 +1,23 @@
+{
+  // WallyOS: a thermal zone with a *-step trip point is within 5 C of it (read at runtime, e.g. memory 75,
+  // gpu 80, cpu 85 C) -> droopy, sweat drop, "Phew, I'm getting hot!", fans himself and rests until 3 C cooler
+  // (at most 60 s). Re-arms 3 C below the warning point. Separate from the stock high temperature warning.
+  "behaviorID": "WallyTooHot",
+  "behaviorClass": "WallyReaction",
+  "trigger": "hot",
+  "wantsToBeActivatedCondition": {
+    // never at night or in the dark
+    "conditionType": "Compound",
+    "and": [
+      { "conditionType": "Compound", "not": { "conditionType": "IsNightTime" } },
+      { "conditionType": "RoomLit" }
+    ]
+  },
+  "animNames": [ "anim_wally_hot_01" ],
+  "speakAnimName": "anim_wally_hot_fan_01",
+  "texts": [ "Phew, I'm getting hot!", "Phew! It's getting hot in here.", "Phew, I need to cool down." ],
+  "restAnimName": "anim_wally_hot_rest_01",
+  "endAnimName": "anim_wally_fx_relief_01",
+  "restMax_s": 60.0,
+  "cooldown_s": 1800.0
+}

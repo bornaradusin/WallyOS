@@ -34,6 +34,7 @@ print("WireOS-only streamed sounds added:", n)
 PY
 python3 "$T/extra_bank.py" | tail -2
 python3 "$T/wally_sounds.py" "$S"
+python3 "$T/fix_shadowed_events.py" "$S"
 # --- animations
 python3 "$T/merge_anims.py" | tail -3
 # --- into the staging folder

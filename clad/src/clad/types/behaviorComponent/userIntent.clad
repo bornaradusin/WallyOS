@@ -229,6 +229,19 @@ union dupes_allowed UserIntent
   UserIntent_Void             wally_read_yes,     // answers to "Want me to read it for you?" (BehaviorWallyNotify):
   UserIntent_Void             wally_read_no,      // only while that question is open, so no other behavior
   UserIntent_Void             wally_read_none,    // reacts to the yes or no
+  UserIntent_Void             wally_hide_and_seek,
+  UserIntent_Void             wally_cheer,
+  UserIntent_Void             wally_birthday,
+  UserIntent_Void             wally_freeze,
+  UserIntent_Void             wally_kiss,
+  UserIntent_Void             wally_bless_you,    // also heard without the wake word right after he sneezes
+  UserIntent_Void             wally_boo,          // also heard without the wake word right after hiccups
+  UserIntent_Void             wally_fire_truck,
+  UserIntent_Void             wally_animal_dog,
+  UserIntent_Void             wally_animal_cat,
+  UserIntent_Void             wally_animal,
+  UserIntent_Void             wally_workout,
+  UserIntent_Void             wally_snack,
 
   // used for validation to know when the above "normal intents" end
   UserIntent_Void               test_SEPARATOR,

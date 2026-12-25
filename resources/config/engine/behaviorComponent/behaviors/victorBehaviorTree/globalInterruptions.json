@@ -24,6 +24,7 @@
     // WallyOS: these were above VoiceFeatures and could cut a command off (e.g. a pounce in the middle
     // of "go home"). ReactToObstacle only fires on something moving at him, not on walls he drives to.
     "ReactToRobotShakenSnowGlobe",
+    "WallyTicklish", // WallyOS: quick taps on his back (before petting, which is a long touch)
     "ReactToTouchPetting",
     "ReactToObstacle",
     "SingletonPounceDispatcher",
@@ -33,6 +34,8 @@
     "WhileInAirDispatcher",
     "ReactToPutDown",
     "WallyChargerGrace", // WallyOS: charger contact flicker, wait a minute
+    "WallyTooHot", // WallyOS: close to a thermal limit, rests a moment
+    "WallyPeekabooBack", // WallyOS: a face he was watching hid and came back
     "OptionalReactions",
     "StayOnChargerUntilCharged", // delegate includes ReactToSoundAwake
     "ReactToSoundAwake",

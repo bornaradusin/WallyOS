@@ -11,5 +11,7 @@
     "BODY_TRACK"
   ],
   "lockTracksOnChargerOnly": true,
-  "ownCooldown_s": 2400.0
+  "ownCooldown_s": 2400.0,
+  // then a few seconds of listening without the wake word: "bless you" -> "Thank you!"
+  "listenAfter": { "prompt": "WallyListenPrompt", "intent": "wally_bless_you", "response": "WallyBlessYouThanks" }
 }

@@ -16,6 +16,11 @@
 #include "engine/actions/animActions.h"
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/behaviorExternalInterface.h"
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/beiRobotInfo.h"
+#include "engine/aiComponent/behaviorComponent/behaviorContainer.h"
+#include "engine/aiComponent/behaviorComponent/behaviorTypesWrapper.h"
+#include "engine/aiComponent/behaviorComponent/userIntentComponent.h"
+#include "engine/aiComponent/behaviorComponent/userIntents.h"
+#include <cstdio>
 #include "coretech/common/engine/utils/timer.h"
 #include "osState/osState.h"
 #include "util/cladHelpers/cladFromJSONHelpers.h"
@@ -35,6 +40,18 @@ const char* kRenderInEyeHue = "renderInEyeHue";
 const char* kOwnCooldownKey = "ownCooldown_s";
 // WallyOS: tracksToLock only applies while on the charger contacts
 const char* kLockOnChargerOnlyKey = "lockTracksOnChargerOnly";
+const char* kListenAfterKey = "listenAfter";
+
+// written by vic-anim when the mics are muted or unmuted (none yet: not muted since boot)
+bool WallyMicMuted()
+{
+  char c = '0';
+  if( FILE* fp = fopen("/tmp/wally_mic_muted", "r") ) {
+    c = (char)fgetc(fp);
+    fclose(fp);
+  }
+  return c == '1';
+}
 }
 
 
@@ -98,6 +115,59 @@ BehaviorAnimSequence::BehaviorAnimSequence(const Json::Value& config)
   _iConfig.renderInEyeHue = config.get(kRenderInEyeHue, true).asBool();
   _iConfig.ownCooldown_s = config.get(kOwnCooldownKey, 0.0f).asFloat();
   _iConfig.lockOnChargerOnly = config.get(kLockOnChargerOnlyKey, false).asBool();
+  const Json::Value& listen = config[kListenAfterKey];
+  if( listen.isObject() ) {
+    _iConfig.listenPromptID   = listen.get("prompt", "").asString();
+    _iConfig.listenIntent     = listen.get("intent", "").asString();
+    _iConfig.listenResponseID = listen.get("response", "").asString();
+  }
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void BehaviorAnimSequence::InitBehavior()
+{
+  if( _iConfig.listenPromptID.empty() ) {
+    return;
+  }
+  const auto& bc = GetBEI().GetBehaviorContainer();
+  _iConfig.listenPrompt   = bc.FindBehaviorByID( BehaviorTypesWrapper::BehaviorIDFromString(_iConfig.listenPromptID) );
+  _iConfig.listenResponse = bc.FindBehaviorByID( BehaviorTypesWrapper::BehaviorIDFromString(_iConfig.listenResponseID) );
+  ANKI_VERIFY( _iConfig.listenPrompt != nullptr && _iConfig.listenResponse != nullptr &&
+               UserIntentTagFromString(_iConfig.listenIntent) != UserIntentTag::INVALID,
+               "BehaviorAnimSequence.InitBehavior.BadListenAfter", "%s: listenAfter needs prompt, intent and response",
+               GetDebugLabel().c_str() );
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void BehaviorAnimSequence::GetAllDelegates(std::set<IBehavior*>& delegates) const
+{
+  if( _iConfig.listenPrompt != nullptr )   { delegates.insert(_iConfig.listenPrompt.get()); }
+  if( _iConfig.listenResponse != nullptr ) { delegates.insert(_iConfig.listenResponse.get()); }
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void BehaviorAnimSequence::ListenAfter()
+{
+  if( _iConfig.listenPrompt == nullptr || _iConfig.listenResponse == nullptr || WallyMicMuted() ) {
+    return;
+  }
+  if( !_iConfig.listenPrompt->WantsToBeActivated() ) {
+    return;
+  }
+  PRINT_NAMED_WARNING("WallyListenAfter.Start", "%s: listening for %s", GetDebugLabel().c_str(), _iConfig.listenIntent.c_str());
+  DelegateIfInControl(_iConfig.listenPrompt.get(), &BehaviorAnimSequence::OnListenDone);
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void BehaviorAnimSequence::OnListenDone()
+{
+  UserIntentComponent& uic = GetBehaviorComp<UserIntentComponent>();
+  const UserIntentTag tag = UserIntentTagFromString(_iConfig.listenIntent);
+  const bool heard = uic.IsUserIntentPending(tag);
+  PRINT_NAMED_WARNING("WallyListenAfter.Done", "%s: %s", GetDebugLabel().c_str(), heard ? "heard it" : "nothing");
+  if( heard && _iConfig.listenResponse->WantsToBeActivated() ) {
+    DelegateIfInControl(_iConfig.listenResponse.get());
+  }
 }
   
   
@@ -112,6 +182,7 @@ void BehaviorAnimSequence::GetBehaviorJsonKeys(std::set<const char*>& expectedKe
     kRenderInEyeHue,
     kOwnCooldownKey,
     kLockOnChargerOnlyKey,
+    kListenAfterKey,
   };
   expectedKeys.insert( std::begin(list), std::end(list) );
 }
@@ -168,6 +239,7 @@ void BehaviorAnimSequence::StartPlayingAnimations()
     IActionRunner* action = GetAnimationAction();    
     DelegateIfInControl(action, [this]() {
       CallToListeners();
+      ListenAfter();
     });
   }
 }

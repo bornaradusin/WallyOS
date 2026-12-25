@@ -23,6 +23,12 @@
   "timeUntilCancelFaceTrack_s": 5.0,
   "minDriveToFaceDistanceKey_mm": 200,
   "animationAfterDrive": "ComeHereSuccess",
+  // WallyOS: an eager start before the drive and, sometimes, a line in his own voice with the animations
+  "initialAnimation": "WallyComeHereStart",
+  "wallyStartTexts": [ "Coming!", "On my way!", "Here I come!" ],
+  "wallySuccessTexts": [ "Here I am!", "Hi! Here I am!", "Here I am! Hi!" ],
+  "wallyAlreadyHereTexts": [ "I'm right here!", "Here I am!" ],
+  "wallyTextChance": 0.6,
 
   "motionProfile": {
     "speed_mmps": 130.0,

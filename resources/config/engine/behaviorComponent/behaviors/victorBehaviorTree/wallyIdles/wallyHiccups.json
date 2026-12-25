@@ -11,5 +11,7 @@
     "BODY_TRACK"
   ],
   "lockTracksOnChargerOnly": true,
-  "ownCooldown_s": 2700.0
+  "ownCooldown_s": 2700.0,
+  // then a few seconds of listening without the wake word: "boo!" scares the hiccups away
+  "listenAfter": { "prompt": "WallyListenPrompt", "intent": "wally_boo", "response": "WallyBooCured" }
 }

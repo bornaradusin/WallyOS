@@ -373,6 +373,12 @@ enum uint_16 BehaviorID {
   WallyLookAtPerson,
   WallyPickedUp,
   WallySnakeGame,
+  WallyTicklish,
+  WallyPeekabooBack,
+  WallyTooHot,
+  WallyListenPrompt,
+  WallyBlessYouThanks,
+  WallyBooCured,
 
   // victorBehaviorTree/wallyIdles (WallyOS: one instance each, shared by every pool that uses it)
   WallyDaydream,

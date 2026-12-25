@@ -1,0 +1,12 @@
+{
+  // WallyOS: "boo!" heard right after hiccups (WallyHiccups listenAfter) -> a huge fright, then the hiccups are gone
+  "behaviorID": "WallyBooCured",
+  "behaviorClass": "WallySayToFace",
+  "respondToUserIntents": [ { "type": "wally_boo" } ],
+  "requireFace": false,
+  "noTracking": true,
+  "lockBodyOnCharger": true,
+  "preAnimName": "anim_wally_boo_startle_01",
+  "texts": [ "They're gone!", "Hey, my hiccups are gone!" ],
+  "speakAnimName": "anim_wally_boo_happy_01"
+}

@@ -16,6 +16,7 @@
 #include "engine/actions/basicActions.h"
 #include "engine/actions/compoundActions.h"
 #include "engine/actions/driveToActions.h"
+#include "engine/actions/sayTextAction.h"
 #include "engine/actions/trackFaceAction.h"
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/beiRobotInfo.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/simpleFaceBehaviors/behaviorFindFaceAndThen.h"
@@ -49,6 +50,10 @@ const char* const kFindFaceBehaviorKey           = "findFaceBehavior"; // must b
 const char* const kResumeAnimKey                 = "resumeAnimation";
 const char* const kMaxNumResumesKey              = "maxNumResumes";
 const char* const kMaxNumFailuresKey             = "maxNumFailures";
+const char* const kWallyStartTextsKey            = "wallyStartTexts";
+const char* const kWallySuccessTextsKey          = "wallySuccessTexts";
+const char* const kWallyAlreadyHereTextsKey      = "wallyAlreadyHereTexts";
+const char* const kWallyTextChanceKey            = "wallyTextChance";
 const char* const kDebugName = "BehaviorDriveToFace";
 
 static constexpr const float kMaxTimeToTrackWithoutFace_s = 1.0f;
@@ -115,6 +120,11 @@ BehaviorDriveToFace::BehaviorDriveToFace(const Json::Value& config)
   
   _iConfig.findFaceBehaviorStr = JsonTools::ParseString(config, kFindFaceBehaviorKey, kDebugName);
 
+  for( const auto& t : config[kWallyStartTextsKey] )       { _iConfig.wallyStartTexts.push_back(t.asString()); }
+  for( const auto& t : config[kWallySuccessTextsKey] )     { _iConfig.wallySuccessTexts.push_back(t.asString()); }
+  for( const auto& t : config[kWallyAlreadyHereTextsKey] ) { _iConfig.wallyAlreadyHereTexts.push_back(t.asString()); }
+  _iConfig.wallyTextChance = config.get(kWallyTextChanceKey, 0.0f).asFloat();
+
   if( _iConfig.animDriveOverride != AnimationTrigger::Count &&
       ( _iConfig.initialAnim != AnimationTrigger::Count ||
         _iConfig.successAnim != AnimationTrigger::Count ) ) {
@@ -159,10 +169,24 @@ void BehaviorDriveToFace::GetBehaviorJsonKeys(std::set<const char*>& expectedKey
     kMaxNumResumesKey,
     kResumeAnimKey,
     kMaxNumFailuresKey,
+    kWallyStartTextsKey,
+    kWallySuccessTextsKey,
+    kWallyAlreadyHereTextsKey,
+    kWallyTextChanceKey,
   };
   expectedKeys.insert( std::begin(list), std::end(list) );
 }
   
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+IActionRunner* BehaviorDriveToFace::WithLine(IActionRunner* anim, const std::vector<std::string>& texts)
+{
+  if( texts.empty() || GetRNG().RandDbl() >= _iConfig.wallyTextChance ) {
+    return anim;
+  }
+  const auto& line = texts[ GetRNG().RandInt( (int)texts.size() ) ];
+  return new CompoundActionParallel({ anim, new SayTextAction(line) });
+}
+
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void BehaviorDriveToFace::GetAllDelegates(std::set<IBehavior*>& delegates) const
 {
@@ -271,7 +295,7 @@ void BehaviorDriveToFace::TransitionToDrivingToFace()
     auto* action = new CompoundActionSequential;
 
     if( _iConfig.initialAnim != AnimationTrigger::Count ) {
-      action->AddAction(new TriggerAnimationAction( _iConfig.initialAnim));
+      action->AddAction(WithLine(new TriggerAnimationAction( _iConfig.initialAnim), _iConfig.wallyStartTexts));
     }
     
     if( _iConfig.maxNumResumes > 0 ) {
@@ -339,7 +363,8 @@ void BehaviorDriveToFace::TransitionToPlayingFinalAnim()
   SET_STATE(FinalAnim);
 
   if( _iConfig.successAnim != AnimationTrigger::Count ) {
-    DelegateIfInControl(new TriggerAnimationAction(_iConfig.successAnim), &BehaviorDriveToFace::TransitionToTrackingFace);
+    DelegateIfInControl(WithLine(new TriggerAnimationAction(_iConfig.successAnim), _iConfig.wallySuccessTexts),
+                        &BehaviorDriveToFace::TransitionToTrackingFace);
   }
   else {
     TransitionToTrackingFace();
@@ -350,7 +375,7 @@ void BehaviorDriveToFace::TransitionToPlayingFinalAnim()
 void BehaviorDriveToFace::TransitionToAlreadyCloseEnough()
 {
   SET_STATE(AlreadyCloseEnough);
-  auto* action = new TriggerAnimationAction( _iConfig.animTooClose );
+  auto* action = WithLine(new TriggerAnimationAction( _iConfig.animTooClose ), _iConfig.wallyAlreadyHereTexts);
   CancelDelegates(false);
   DelegateIfInControl(action, [this]() {
     if( _iConfig.trackFaceOnceKnown ) {

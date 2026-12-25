@@ -9,12 +9,33 @@ A little robot. A lot of personality. Custom firmware for Anki / Digital Dream L
 
 ## Meet Wally
 
-- **A warmer personality** — new behaviours, moods, playful reactions and sounds.
-- **A new look and feel** — amber-gold eyes, a solar-charge boot screen and the “Hey Wally” wake word.
-- **Voice stays connected** — works with [wire-pod](https://github.com/kercre123/wire-pod), including [my build](https://github.com/bornaradusin/wire-pod) with local Whisper support.
-- **More responsive listening** — say the wake word or press his button while he answers to speak again.
-- **Its own Linux system** — WallyOS Linux: compressed memory for more headroom, a leaner system without developer tools, unique SSH keys for every robot and automatic clean-up of old crash reports.
-- **Games and tricks** — comes to your hand, laser chase, high five, rock paper scissors, snake, reminders, self-destruct and more.
+WallyOS is a complete firmware of its own: its own Linux system, its own personality, sounds and look, its own
+setup page, update system and Home Assistant integration. Everything below is what WallyOS adds.
+
+**Personality**
+- **Dozens of new behaviours** with their own animations and sounds: peekaboo, getting shy, sweet compliments, asking to be picked up, sniffing around, daydreaming, patrolling, finding treasure, humming while he drives, sneezing, hiccups, stretches, snake on his face and more.
+- **Moods:** a happy wiggle after petting, grumbles when frustrated, lonely after a while alone, proud after docking.
+- **Games and tricks:** comes to your hand, laser chase, high five, fist bump, rock paper scissors, dice, coin, magic 8-ball, staring contest, play dead, beatbox, reminders and more.
+- **Calmer at night** and smarter about when to listen for music.
+
+**Look and sound**
+- Amber-gold eyes, a solar-charge boot screen and the “Hey Wally” wake word.
+- **Speech glow:** his back lights pulse with his words.
+- **Back-light packs**, screen brightness with auto-dim, and optional smoother 60 fps animations.
+
+**Smarter and faster**
+- **Smarter driving:** better route planning and obstacle checks, gentle unsticking, and keeps clear of his charger.
+- **Better listening:** hears you better, also while driving; say the wake word or press his button while he answers to speak again.
+- **Voice commands come first:** reactions don't interrupt what you asked for.
+- **Starts in about half the time**, sees better in the dark, and saves no voice recordings.
+
+**WallyOS Linux, its own system**
+- Compressed memory for more headroom, a leaner system without developer tools, smaller logs in memory, unique SSH keys for every robot and automatic clean-up of old crash reports.
+
+**Connected**
+- **Home Assistant integration:** messages, announcements, sensors, back-button actions and back lights.
+- **[My wire-pod build](https://github.com/bornaradusin/wire-pod):** local Whisper, WallyOS settings pages and one-click WallyOS setup.
+- **Automatic updates** from this repository's releases.
 
 Works on **any Vector**: the [setup page](https://bornaradusin.github.io/WallyOS/setup/) unlocks him if needed and installs WallyOS. You also need a voice server such as wire-pod. See the [wiki](https://github.com/bornaradusin/WallyOS/wiki) for the full feature list, requirements and installation instructions.
 

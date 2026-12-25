@@ -119,6 +119,10 @@ public:
     static void SetAlsaSinkCallbacks (AkOutputGetLatencyCallbackFunc in_pfnGetLatencyCallback=NULL, AkUInt32 in_uLatencyReportThresholdMsec=5);
   
     bool IsUsingSpeaker() const { return _usingSpeaker; }
+
+    // WallyOS: the robot's volume setting as a gain on the whole mix, so every sound follows it
+    // (set by CozmoAudioController::SetState from the Robot_Vic_Volume state)
+    static void SetMasterGain(float gain) { s_masterGain.store(gain, std::memory_order_relaxed); }
   
     // Get the maximum speaker 'latency', which is the max delay between when we
     // command audio to be played and it actually gets played on the speaker
@@ -141,5 +145,7 @@ private:
     mutable std::mutex _lastAudibleSpeakerTimeMutex;
     uint64_t _lastAudibleSpeakerTime_ms = 0;
     float _framePeak = 0.f;
+    static std::atomic<float> s_masterGain;
+    float _appliedMasterGain = 1.f;
 
 };

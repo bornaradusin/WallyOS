@@ -59,6 +59,7 @@ AkUInt32 AkAlsaSink::m_uLatencyReportThresholdMsec = AKALSASINK_DEFAULT_LATENCY_
 
 // Static function for post CreateAkAlsaSink() work
 std::function<void(AkAlsaSink*)> AkAlsaSink::PostCreateAlsaFunc = nullptr;
+std::atomic<float> AkAlsaSink::s_masterGain{1.f};
 
 static int alsa_error_recovery(void *in_puserdata, snd_pcm_t *in_phandle, int in_err)
 {
@@ -1128,8 +1129,11 @@ void AkAlsaSink::Consume(
 		// Interleave channels and apply volume
 		const unsigned int uNumFrames = in_pInputBuffer->uValidFrames;
 		const unsigned int uOutStride = m_uOutNumChannels;
-		const AkReal32 fGainStart = in_gain.fPrev;
-		const AkReal32 fDelta = (in_gain.fNext - in_gain.fPrev) / (AkReal32) uNumFrames;
+		// WallyOS: volume setting on top, ramped over the buffer so a change doesn't click
+		const AkReal32 fMasterEnd = s_masterGain.load(std::memory_order_relaxed);
+		const AkReal32 fGainStart = in_gain.fPrev * _appliedMasterGain;
+		const AkReal32 fDelta = (in_gain.fNext * fMasterEnd - fGainStart) / (AkReal32) uNumFrames;
+		_appliedMasterGain = fMasterEnd;
 
 		std::lock_guard<std::mutex> lock(_sinkPluginBufferMutex);
 #ifdef STANDALONE_SIM

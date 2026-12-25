@@ -54,6 +54,9 @@ public:
   uint32_t GetSpeakerLatency_ms() const;
 
   uint64_t GetLastAudibleSpeakerTime_ms() const;
+
+  // WallyOS: gain on the whole speaker mix (the robot's volume setting)
+  static void SetMasterGain(float gain);
   
   uint32_t GetSampleRate() const;
   uint8_t  GetNumberOfChannels() const;

@@ -22,6 +22,7 @@
 #include "audioEngine/soundbankLoader.h"
 #include "clad/audio/audioEventTypes.h"
 #include "clad/audio/audioGameObjectTypes.h"
+#include "clad/audio/audioStateTypes.h"
 #include "json/json.h"
 #include "util/console/consoleInterface.h"
 #include "util/environment/locale.h"
@@ -33,6 +34,7 @@
 #include "util/time/universalTime.h"
 #include "webServerProcess/src/webService.h"
 #include <chrono>
+#include <cmath>
 #include <fnmatch.h>
 #include <iomanip>
 #include <set>
@@ -45,6 +47,7 @@
 #ifndef EXCLUDE_ANKI_AUDIO_LIBS
 
 #define USE_AUDIO_ENGINE 1
+#include "audioEngine/plugins/akAlsaSinkPlugIn.h"
 #include "audioEngine/plugins/ankiPluginInterface.h"
 #include "audioEngine/plugins/hijackAudioPlugIn.h"
 #include "audioEngine/plugins/wavePortalPlugIn.h"
@@ -55,6 +58,12 @@
 
 namespace {
 static Anki::Vector::Audio::CozmoAudioController* sThis = nullptr;
+// WallyOS volume steps on the whole mix, relative to High: the stock Robot_Vic_Volume state values in Init.bnk
+// (Low -19, MediumLow -14, Medium -8, MediumHigh -3, High +3 dB)
+constexpr float kWallyVolumeLow_dB        = -22.f;
+constexpr float kWallyVolumeMediumLow_dB  = -17.f;
+constexpr float kWallyVolumeMedium_dB     = -11.f;
+constexpr float kWallyVolumeMediumHigh_dB = -6.f;
 static std::string sWritePath;
 const std::string kProfilerCaptureFileName          = "VictorProfilerSession";
 const std::string kProfilerCaptureFileExtension     = "prof";
@@ -668,6 +677,27 @@ void CozmoAudioController::StopAllAudioEvents( AudioGameObject gameObjectId )
 bool CozmoAudioController::SetState( AudioStateGroupId stateGroupId,
                                      AudioStateId stateId ) const
 {
+#if USE_AUDIO_ENGINE
+  // WallyOS: the volume setting (state Robot_Vic_Volume) only turns down one sub-bus in the Wwise project; his own
+  // sounds and most extra effects skip it. So the level goes on the whole speaker mix instead, in the same steps
+  // as stock, and Wwise stays at High so that sub-bus isn't turned down twice.
+  using VolumeState = AudioMetaData::GameState::Robot_Vic_Volume;
+  if ( stateGroupId == ToAudioStateGroupId( AudioMetaData::GameState::StateGroupType::Robot_Vic_Volume ) ) {
+    float gain_dB = 0.f;
+    switch ( static_cast<VolumeState>( stateId ) ) {
+      case VolumeState::Mute:       gain_dB = -200.f; break;
+      case VolumeState::Low:        gain_dB = kWallyVolumeLow_dB; break;
+      case VolumeState::Mediumlow:  gain_dB = kWallyVolumeMediumLow_dB; break;
+      case VolumeState::Medium:     gain_dB = kWallyVolumeMedium_dB; break;
+      case VolumeState::Mediumhigh: gain_dB = kWallyVolumeMediumHigh_dB; break;
+      default:                      gain_dB = 0.f; break;
+    }
+    const float gain = ( gain_dB <= -100.f ) ? 0.f : std::pow( 10.f, gain_dB / 20.f );
+    AudioEngine::PlugIns::AkAlsaSinkPlugIn::SetMasterGain( gain );
+    PRINT_NAMED_WARNING( "CozmoAudioController.WallyVolume", "state %u -> %.1f dB", stateId, gain_dB );
+    stateId = ToAudioStateId( static_cast<AudioMetaData::GameState::GenericState>( VolumeState::High ) );
+  }
+#endif
   bool ret = AudioEngineController::SetState( stateGroupId, stateId );
 
   if( ANKI_DEV_CHEATS ) {

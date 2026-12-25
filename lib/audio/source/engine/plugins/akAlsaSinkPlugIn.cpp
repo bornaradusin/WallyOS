@@ -125,6 +125,14 @@ uint8_t  AkAlsaSinkPlugIn::GetNumberOfChannels() const
 #endif
 }
 
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void AkAlsaSinkPlugIn::SetMasterGain(float gain)
+{
+#if defined VICOS && not defined EXCLUDE_ANKI_AUDIO_LIBS
+  AkAlsaSink::SetMasterGain(gain);
+#endif
+}
+
 
 } // PlugIns
 } // AudioEngine

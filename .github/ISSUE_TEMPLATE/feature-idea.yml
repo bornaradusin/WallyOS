@@ -1,0 +1,26 @@
+name: Feature idea
+description: Suggest something new for Wally to do
+title: "Idea: "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for the idea! Please check the existing issues first, in case someone already suggested it.
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What should Wally do? A behaviour, game, reaction, sound, voice command or setting.
+      placeholder: "When I say goodnight, he could yawn, wave and go to his charger."
+    validations:
+      required: true
+  - type: textarea
+    id: when
+    attributes:
+      label: When should it happen?
+      description: What starts it, e.g. a voice command, touching him, seeing a face, time of day, or on his own.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Optional. Links, videos or examples from other firmware.

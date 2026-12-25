@@ -15,7 +15,7 @@ A little robot. A lot of personality. Custom firmware for Anki / Digital Dream L
 - **More responsive listening** — say the wake word or press his button while he answers to speak again.
 - **Games and tricks** — comes to your hand, laser chase, high five, rock paper scissors, snake, reminders, self-destruct and more.
 
-Requires an **unlocked (dev) Vector running WireOS** (to install from) and a voice server such as wire-pod. See the [wiki](https://github.com/bornaradusin/WallyOS/wiki) for the full feature list, requirements and installation instructions.
+Works on **any Vector**: the [setup page](https://bornaradusin.github.io/WallyOS/setup/) unlocks him if needed and installs WallyOS. You also need a voice server such as wire-pod. See the [wiki](https://github.com/bornaradusin/WallyOS/wiki) for the full feature list, requirements and installation instructions.
 
 ## Robot count
 

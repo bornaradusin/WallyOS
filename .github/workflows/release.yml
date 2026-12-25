@@ -29,7 +29,7 @@ jobs:
       WALLYOS_ROOT: ${{ github.workspace }}
       # WallyOS System 1.0.6, robot software 3.0.2.122d (WireOS's system with WallyOS's changes: zram, per-robot SSH host keys,
       # no dev tools, auto-update allowed), built from bornaradusin/wallyos-system; its stock /anki is replaced.
-      BASE_OTA_URL: https://github.com/bornaradusin/wallyos-system/releases/download/system-v1.0.6/vicos-3.0.2.122d.ota
+      BASE_OTA_URL: https://github.com/bornaradusin/wallyos-system/releases/download/system-v1.0.6/wallyos-system-1.0.6.ota
       BASE_OTA_SHA256: 521ab23fe96a663472c06abd28e991b9572f451aa901920c48ab834ff60c0043
       BASE_OS_CODE: 122          # robot software number of the base; releases always go above it
       WIREOS_COMMIT: a6e4c3a88da42a08085b084791444f736164b62d                              # for ota/ota_test.pass

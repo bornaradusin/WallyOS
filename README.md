@@ -17,6 +17,10 @@ A little robot. A lot of personality. Custom firmware for Anki / Digital Dream L
 
 Works on **any Vector**: the [setup page](https://bornaradusin.github.io/WallyOS/setup/) unlocks him if needed and installs WallyOS. You also need a voice server such as wire-pod. See the [wiki](https://github.com/bornaradusin/WallyOS/wiki) for the full feature list, requirements and installation instructions.
 
+## Ideas welcome
+
+Have an idea for something new Wally could do? [Open an issue](https://github.com/bornaradusin/WallyOS/issues/new) and describe it. Feature ideas, new behaviours and bug reports are all welcome.
+
 ## Robot count
 
 [![WallyOS robot count](https://wallyos-count.pc5-results.workers.dev/v1/card.svg)](https://bornaradusin.github.io/WallyOS/count/)

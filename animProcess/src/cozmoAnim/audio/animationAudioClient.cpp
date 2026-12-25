@@ -21,6 +21,10 @@
 #include "util/logging/logging.h"
 #include "util/math/math.h"
 
+#include <sys/stat.h>
+#include <cstdio>
+#include <ctime>
+
 
 #define kEnableAudioEventProbability 1
 
@@ -40,6 +44,46 @@ using namespace AudioMetaData;
 using namespace AudioKeyFrameType;
 
 static const AudioGameObject kAnimGameObj = ToAudioGameObject(GameObjectType::Animation);
+
+// WallyOS: he snores only for the first seconds of each sleep. The engine's SleepTracker writes
+// /tmp/wally_asleep ("on"/"off") when he falls asleep or wakes up, so the file's time is the start of the
+// sleep. Snore events posted while asleep and later than kWallySnoreWindow_s after that are dropped; the
+// sounds stay in the banks, and snores while awake (wake-up clips) play as before.
+namespace {
+  constexpr time_t kWallySnoreWindow_s = 10;
+  bool IsWallySnoreEvent( uint32_t eventId )
+  {
+    return eventId == 654990394u      // Play__Robot_Vo__Shared_Snore
+        || eventId == 2130053793u     // Play__Robot_Vo__Shared_Snore_Short
+        || eventId == 3717200567u;    // Play__Robot_Vic_Sfx__Snore
+  }
+  // true = play it
+  bool WallySnoreAllowed()
+  {
+    static time_t loggedAllowed = 0;
+    static time_t loggedMuted = 0;
+    struct stat st;
+    if( stat("/tmp/wally_asleep", &st) != 0 ) { return true; }
+    char buf[4] = {0};
+    if( FILE* f = fopen("/tmp/wally_asleep", "r") ) { const size_t got = fread(buf, 1, 2, f); (void)got; fclose(f); }
+    if( buf[0] != 'o' || buf[1] != 'n' ) { return true; }   // awake
+    const time_t session = st.st_mtime;
+    const time_t asleepFor = time(nullptr) - session;
+    if( asleepFor <= kWallySnoreWindow_s ) {
+      if( loggedAllowed != session ) {
+        loggedAllowed = session;
+        PRINT_NAMED_WARNING("WallySnore.Allowed", "asleep %ld s, snoring for the first %ld s",
+                            (long)asleepFor, (long)kWallySnoreWindow_s);
+      }
+      return true;
+    }
+    if( loggedMuted != session ) {
+      loggedMuted = session;
+      PRINT_NAMED_WARNING("WallySnore.Muted", "asleep %ld s, quiet for the rest of this sleep", (long)asleepFor);
+    }
+    return false;
+  }
+}
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 AnimationAudioClient::AnimationAudioClient( CozmoAudioController* audioController )
@@ -91,6 +135,11 @@ void AnimationAudioClient::HandleAudioRef( const AudioEventGroupRef& eventRef, U
   const AudioEventGroupRef::EventDef* anEvent = eventRef.RetrieveEvent( true, randomGen );
   if (nullptr == anEvent) {
     // Chance has chosen not to play an event
+    return;
+  }
+
+  // WallyOS: snoring only at the start of a sleep
+  if ( IsWallySnoreEvent( static_cast<uint32_t>( anEvent->AudioEvent ) ) && !WallySnoreAllowed() ) {
     return;
   }
 

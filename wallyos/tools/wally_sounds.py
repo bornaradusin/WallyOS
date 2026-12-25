@@ -445,6 +445,8 @@ def wavfile(name):
     return out
 SOUNDS["Play__Wally_Sfx__Notify_HmHm"] = lambda: wavfile("notify_hmhm.wav")     # message: "hm-hm"
 SOUNDS["Play__Wally_Sfx__Notify_Chime"] = lambda: wavfile("notify_chime.wav")   # announcement: three rising chirps
+# Wild West whistle: the owner's whistled tune sung again by his own synth (wildwest_voice.py), same level as the others
+SOUNDS["Play__Wally_Sfx__WildWest_Whistle"] = lambda: wavfile("wildwest_whistle.wav")
 
 # --- Cozmo's own recordings for events whose sound is missing from every Vector / WireOS / Viccyware pack
 # (from the Cozmo 3.4 app's sound packs, decoded to WAV in wallyos/sounds/cozmo; same event names, original level)

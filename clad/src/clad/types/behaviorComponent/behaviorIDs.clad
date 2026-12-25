@@ -393,6 +393,7 @@ enum uint_16 BehaviorID {
   WallySneeze,
   WallySneezeBig,
   WallyStretchYawn,
+  WallyWildWestIdle,
 
   WhatsMyNameVoiceCommand,
 

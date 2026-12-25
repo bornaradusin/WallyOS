@@ -33,7 +33,8 @@
     "WallyAnimalCat",
     "WallyAnimal",
     "WallyWorkout",
-    "WallySnack"
+    "WallySnack",
+    "WallyWildWest"
   ],
   "anonymousBehaviors": [
     {
@@ -825,6 +826,16 @@
       "respondToUserIntents": [{"type": "wally_snack"}],
       "animNames": [ "anim_energy_eat_01|anim_energy_eat_02|anim_energy_eat_03|anim_energy_eat_04|anim_energy_eat_lvl1_03|anim_energy_eat_lvl1_06|anim_energy_eat_lvl1_07|anim_energy_eat_lvl1_08|anim_energy_eat_lvl1_09|anim_energy_eat_lvl2_05" ],
       // no wheel moves on the charger
+      "tracksToLock": [ "BODY_TRACK" ],
+      "lockTracksOnChargerOnly": true
+    },
+    {
+      // WallyOS 1.3.5 "how does the wild west sound": he whistles a cowboy tune and dances to it while cowboys
+      // gallop across a desert sunset on his screen (no wheel moves on the charger)
+      "behaviorClass": "AnimSequence",
+      "behaviorName": "WallyWildWest",
+      "respondToUserIntents": [{"type": "wally_wild_west"}],
+      "animNames": [ "anim_wally_wildwest_01" ],
       "tracksToLock": [ "BODY_TRACK" ],
       "lockTracksOnChargerOnly": true
     },

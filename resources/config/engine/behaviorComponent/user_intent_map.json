@@ -551,6 +551,11 @@
       "cloud_intent": "intent_wally_snack",
       "app_intent": "intent_wally_snack",
       "user_intent": "wally_snack"
+    },
+    {
+      "cloud_intent": "intent_wally_wildwest",
+      "app_intent": "intent_wally_wildwest",
+      "user_intent": "wally_wild_west"
     }
   ],
 

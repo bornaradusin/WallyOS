@@ -1,0 +1,24 @@
+{
+  // WallyOS 1.3.5: now and then he whistles his cowboy tune with the dance and the cowboys on his screen, the same
+  // performance as "how does the wild west sound". It is 19 s with a full tune, so it comes rarely: one instance
+  // shared by every pool that uses it, one cooldown (ownCooldown_s, 3 h), daytime or a lit room, not when grumpy.
+  "behaviorID": "WallyWildWestIdle",
+  "behaviorClass": "AnimSequence",
+  "animNames": [
+    "anim_wally_wildwest_01"
+  ],
+  // the body stays still on the charger only
+  "tracksToLock": [
+    "BODY_TRACK"
+  ],
+  "lockTracksOnChargerOnly": true,
+  "ownCooldown_s": 10800.0,
+  "wantsToBeActivatedCondition": {
+    "conditionType": "Compound",
+    "and": [
+      { "conditionType": "Compound", "not": { "conditionType": "IsNightTime" } },
+      { "conditionType": "RoomLit" },
+      { "conditionType": "Emotion", "emotion": "Grumpy", "max": 0.4 }
+    ]
+  }
+}

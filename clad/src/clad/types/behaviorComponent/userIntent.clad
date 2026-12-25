@@ -242,6 +242,7 @@ union dupes_allowed UserIntent
   UserIntent_Void             wally_animal,
   UserIntent_Void             wally_workout,
   UserIntent_Void             wally_snack,
+  UserIntent_Void             wally_wild_west,
 
   // used for validation to know when the above "normal intents" end
   UserIntent_Void               test_SEPARATOR,

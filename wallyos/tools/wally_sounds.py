@@ -447,6 +447,10 @@ SOUNDS["Play__Wally_Sfx__Notify_HmHm"] = lambda: wavfile("notify_hmhm.wav")     
 SOUNDS["Play__Wally_Sfx__Notify_Chime"] = lambda: wavfile("notify_chime.wav")   # announcement: three rising chirps
 # Wild West whistle: the owner's whistled tune sung again by his own synth (wildwest_voice.py), same level as the others
 SOUNDS["Play__Wally_Sfx__WildWest_Whistle"] = lambda: wavfile("wildwest_whistle.wav")
+# formula one: the owner's F1 recording (15 s edit) sung again by his synth over a bed of the real engine
+SOUNDS["Play__Wally_Sfx__F1_Car"] = lambda: wavfile("f1_car.wav")
+# "how bad are you": the owner's own clip, only converted (mono 48 kHz, trimmed, gentle 120 Hz high-pass)
+SOUNDS["Play__Wally_Sfx__How_Bad"] = lambda: wavfile("how_bad.wav")
 
 # --- Cozmo's own recordings for events whose sound is missing from every Vector / WireOS / Viccyware pack
 # (from the Cozmo 3.4 app's sound packs, decoded to WAV in wallyos/sounds/cozmo; same event names, original level)

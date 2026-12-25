@@ -34,7 +34,9 @@
     "WallyAnimal",
     "WallyWorkout",
     "WallySnack",
-    "WallyWildWest"
+    "WallyWildWest",
+    "WallyFormulaOne",
+    "WallyHowBad"
   ],
   "anonymousBehaviors": [
     {
@@ -836,6 +838,26 @@
       "behaviorName": "WallyWildWest",
       "respondToUserIntents": [{"type": "wally_wild_west"}],
       "animNames": [ "anim_wally_wildwest_01" ],
+      "tracksToLock": [ "BODY_TRACK" ],
+      "lockTracksOnChargerOnly": true
+    },
+    {
+      // WallyOS 1.3.5 "how does formula one sound": the owner's F1 recording in his voice, race eyes, a flick on
+      // every gear shift (voice only, never picked by himself; no wheel moves on the charger)
+      "behaviorClass": "AnimSequence",
+      "behaviorName": "WallyFormulaOne",
+      "respondToUserIntents": [{"type": "wally_f1"}],
+      "animNames": [ "anim_wally_f1_01" ],
+      "tracksToLock": [ "BODY_TRACK" ],
+      "lockTracksOnChargerOnly": true
+    },
+    {
+      // WallyOS 1.3.5 "how bad are you": red devil eyes with little horns and the owner's sound
+      // (voice only, never picked by himself; no wheel moves on the charger)
+      "behaviorClass": "AnimSequence",
+      "behaviorName": "WallyHowBad",
+      "respondToUserIntents": [{"type": "wally_how_bad"}],
+      "animNames": [ "anim_wally_howbad_01" ],
       "tracksToLock": [ "BODY_TRACK" ],
       "lockTracksOnChargerOnly": true
     },

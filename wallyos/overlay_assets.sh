@@ -56,6 +56,8 @@ if [ -d "$STAGE" ]; then
   python3 "$T/gen_faces.py" "$STAGE/config/sprites/spriteSequences"
   # Wild West whistle: eyes -> desert sunset with galloping cowboys -> eyes
   python3 "$T/gen_wildwest.py" seq "$STAGE/config/sprites/spriteSequences"
+  # "how bad are you": red devil eyes with horns
+  python3 "$T/gen_howbad.py" seq "$STAGE/config/sprites/spriteSequences"
   # screen-effect copies of stock clips (glitch, sparkle), added to the stock groups next to the originals
   python3 "$T/fx_variants.py" "$STAGE"
   # more of Anki's own sounds: silent head/arm moves get a sound, unused sounds become extra variants

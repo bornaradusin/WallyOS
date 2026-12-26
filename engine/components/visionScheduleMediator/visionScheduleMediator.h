@@ -89,6 +89,10 @@ public:
   void ReleaseAllVisionModeSubscriptions(IVisionModeSubscriber* subscriber);
 
   const AllVisionModesSchedule& GetSchedule() const { return _schedule; }
+
+  // WallyOS: true if any subscriber currently asks for this mode at High frequency (an action or behaviour that is
+  // actively looking for / following something, e.g. finding, tracking or enrolling a face)
+  bool IsModeRequestedAtHighFrequency(VisionMode mode) const;
   
   // If andReset=true, also counts the single shot modes as "processed" so they won't be returned anymore after this
   // VisionComponent (the actual user of the schedule) is expected to be the only caller to use andReset=true
@@ -120,6 +124,8 @@ private:
     uint8_t updatePeriod = 0;
     uint8_t offset = 0;
     std::unordered_map<IVisionModeSubscriber*, int> requestMap;
+    // WallyOS: the subscribers in requestMap that asked for High frequency
+    std::unordered_set<IVisionModeSubscriber*> highRequests;
     using Record = std::pair<IVisionModeSubscriber*, int>;
     static bool CompareRecords(Record i, Record j) { return i.second < j.second; }
     int GetMinUpdatePeriod() const { 

@@ -74,6 +74,11 @@ struct DockingErrorSignal;
   {
   public:
 
+    // WallyOS: face detection runs ~1/s while no face is around, ~5/s while a face is in view or was seen in the last
+    // few seconds (or something is actively looking for one, or he is moving), and at the full camera rate only while
+    // something holds it here (face enrolment, an action counting face frames). Calls must be paired.
+    void HoldFullRateFaceDetection(bool hold) { _wallyFullRateFaceHolds += (hold ? 1 : -1); }
+
     typedef void(VisionResultCallback)(const VisionProcessingResult& result);
 
     VisionComponent();
@@ -148,6 +153,9 @@ struct DockingErrorSignal;
     // Individual processing update helpers. These are called individually by
     // UpdateAllResults() above, but are exposed as public for Unit Test usage.
     Result UpdateFaces(const VisionProcessingResult& result);
+
+    // WallyOS: face detection rate (see WallyRunFacesThisImage)
+    bool WallyRunFacesThisImage();
     Result UpdateVisionMarkers(const VisionProcessingResult& result);
     Result UpdateMotionCentroid(const VisionProcessingResult& result);
     Result UpdateLaserPoints(const VisionProcessingResult& result);
@@ -452,6 +460,15 @@ struct DockingErrorSignal;
     // illumination then (it would look like the lights went off)
     bool  _manualCameraControl = false;
     float _illuminationHoldUntil_s = 0.0f;
+
+    // WallyOS: face detection rate
+    int _wallyFullRateFaceHolds = 0;
+    float _wallyLastFaceSeen_s = -1000.0f;
+    float _wallyLastFaceRun_s = -1000.0f;
+    float _wallyLastMoving_s = -1000.0f;
+    float _wallyFaceLog_s = 0.0f;
+    u32 _wallyFaceRan = 0;
+    u32 _wallyFaceSkipped = 0;
 
     #if REMOTE_CONSOLE_ENABLED
     // Array of pairs of ConsoleVars and their associated values used for toggling VisionModes

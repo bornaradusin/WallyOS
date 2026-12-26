@@ -2680,6 +2680,9 @@ namespace Anki {
     
     WaitForImagesAction::~WaitForImagesAction()
     {
+      if(_holdsFullRateFaces) {
+        GetRobot().GetVisionComponent().HoldFullRateFaceDetection(false);
+      }
       // Disable saving if needed
       if(ANKI_DEV_CHEATS && nullptr != _saveParams)
       {
@@ -2704,6 +2707,15 @@ namespace Anki {
     ActionResult WaitForImagesAction::Init()
     {
       _numModeFramesSeen = 0;
+
+      // WallyOS: this counts face frames, so face detection runs at the full camera rate while it waits (as stock)
+      const bool isFaceMode = (_visionMode == VisionMode::Faces) || (_visionMode == VisionMode::Faces_Expression) ||
+                              (_visionMode == VisionMode::Faces_Smile) || (_visionMode == VisionMode::Faces_Gaze) ||
+                              (_visionMode == VisionMode::Faces_Blink) || (_visionMode == VisionMode::Faces_Crop);
+      if(isFaceMode && !_holdsFullRateFaces) {
+        _holdsFullRateFaces = true;
+        GetRobot().GetVisionComponent().HoldFullRateFaceDetection(true);
+      }
       
       auto imageProcLambda = [this](const AnkiEvent<ExternalInterface::MessageEngineToGame>& msg)
       {

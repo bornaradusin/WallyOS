@@ -608,6 +608,7 @@ namespace Vector {
       VisionMode                      _visionMode = VisionMode::Count;
       EVisionUpdateFrequency          _updateFrequency;
       u32                             _numModeFramesSeen = 0;
+      bool                            _holdsFullRateFaces = false; // WallyOS: counts face frames at full rate
       
       std::unique_ptr<ImageSaverParams> _saveParams;
       

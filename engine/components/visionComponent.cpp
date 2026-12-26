@@ -21,6 +21,7 @@
 #include "engine/components/animationComponent.h"
 #include "engine/components/dockingComponent.h"
 #include "engine/components/nvStorageComponent.h"
+#include "engine/components/movementComponent.h"
 #include "engine/components/photographyManager.h"
 #include "engine/components/powerStateManager.h"
 #include "engine/components/visionComponent.h"
@@ -125,6 +126,14 @@ namespace Vector {
     enable = !enable;
   }
   CONSOLE_FUNC(DebugToggleCameraEnabled, "Vision.General");
+
+  // WallyOS: face detection rate. kWallyFaceRateLimit false = stock (every scheduled frame).
+  CONSOLE_VAR(bool, kWallyFaceRateLimit,                "Vision.WallyFaceRate", true);
+  CONSOLE_VAR_RANGED(f32, kWallyFaceIdlePeriod_s,       "Vision.WallyFaceRate", 1.0f, 0.f, 10.f);  // no face around
+  CONSOLE_VAR_RANGED(f32, kWallyFaceActivePeriod_s,     "Vision.WallyFaceRate", 0.2f, 0.f, 10.f);  // face around
+  CONSOLE_VAR_RANGED(f32, kWallyFaceRecent_s,           "Vision.WallyFaceRate", 5.0f, 0.f, 60.f);  // "seen recently"
+  CONSOLE_VAR_RANGED(f32, kWallyFaceMovingHold_s,       "Vision.WallyFaceRate", 1.0f, 0.f, 10.f);  // after driving/turning
+  CONSOLE_VAR_RANGED(f32, kWallyFaceLogPeriod_s,        "Vision.WallyFaceRate", 300.f, 10.f, 3600.f);
 
   CONSOLE_VAR_RANGED(f32, kDebayerGamma, "Vision.Debayer", IsXray() ? 2.1f: 2.0f /* WallyOS: was 1.7 */, 0.1f, 4.f);
   bool s_debayerResetGamma(false);
@@ -640,6 +649,13 @@ namespace Vector {
       _visionSystemInput.modesToProcess.Enable(mode, schedule.IsTimeToProcess(mode, scheduleCount));
       _visionSystemInput.futureModesToProcess.Enable(mode, schedule.GetScheduleForMode(mode).WillEverRun());
     }
+    // WallyOS: face detection rate (single-shot requests below always run)
+    if(_visionSystemInput.modesToProcess.Contains(VisionMode::Faces) && !WallyRunFacesThisImage())
+    {
+      _visionSystemInput.modesToProcess.Remove(std::set<VisionMode>{
+        VisionMode::Faces, VisionMode::Faces_Expression, VisionMode::Faces_Smile,
+        VisionMode::Faces_Gaze, VisionMode::Faces_Blink, VisionMode::Faces_Crop});
+    }
     const bool kResetSingleShotModes = true;
     _robot->GetVisionScheduleMediator().AddSingleShotModesToSet(_visionSystemInput.modesToProcess, kResetSingleShotModes);
     scheduleCount++;
@@ -1106,9 +1122,48 @@ namespace Vector {
 
   } // UpdateVisionMarkers()
 
+  bool VisionComponent::WallyRunFacesThisImage()
+  {
+    const float now_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+    if(_robot->GetMoveComponent().AreWheelsMoving() || (_robot->GetOffTreadsState() != OffTreadsState::OnTreads)) {
+      _wallyLastMoving_s = now_s;
+    }
+
+    bool run = true;
+    if(kWallyFaceRateLimit && (_wallyFullRateFaceHolds <= 0))
+    {
+      // a face in view / seen lately, something actively looking for one (High subscription: finding, tracking,
+      // greeting, turning to a voice), or the view sweeping because he moves: ~5/s. Otherwise ~1/s.
+      const bool active = ((now_s - _wallyLastFaceSeen_s) < kWallyFaceRecent_s) ||
+                          ((now_s - _wallyLastMoving_s) < kWallyFaceMovingHold_s) ||
+                          _robot->GetVisionScheduleMediator().IsModeRequestedAtHighFrequency(VisionMode::Faces);
+      const float period_s = active ? kWallyFaceActivePeriod_s : kWallyFaceIdlePeriod_s;
+      // 20 ms slack so camera-frame jitter doesn't push a run to the next frame (15 fps: every 3rd / 15th frame)
+      run = ((now_s - _wallyLastFaceRun_s) >= (period_s - 0.02f));
+    }
+    if(run) {
+      _wallyLastFaceRun_s = now_s;
+      ++_wallyFaceRan;
+    } else {
+      ++_wallyFaceSkipped;
+    }
+    if((now_s - _wallyFaceLog_s) >= kWallyFaceLogPeriod_s) {
+      LOG_WARNING("VisionComponent.WallyFaceRate", "ran=%u skipped=%u over %.0fs holds=%d",
+                  _wallyFaceRan, _wallyFaceSkipped, now_s - _wallyFaceLog_s, _wallyFullRateFaceHolds);
+      _wallyFaceLog_s = now_s;
+      _wallyFaceRan = 0;
+      _wallyFaceSkipped = 0;
+    }
+    return run;
+  }
+
   Result VisionComponent::UpdateFaces(const VisionProcessingResult& procResult)
   {
     Result lastResult = RESULT_OK;
+
+    if(!procResult.faces.empty()) {
+      _wallyLastFaceSeen_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+    }
 
     for(auto & updatedID : procResult.updatedFaceIDs)
     {

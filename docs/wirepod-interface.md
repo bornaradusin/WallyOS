@@ -197,9 +197,9 @@ button_press=listen
 light_pack=wallyos
 habitat=off
 light_custom={"streaming":{"color":"1FE3C3","pattern":"p040"}}     (compact JSON on one line, {} if none)
-version=1.3.4
-os_version=3.0.2.121d
-features=notify,button_press,light_packs,events,habitat
+version=1.3.5
+os_version=3.0.2.123d
+features=notify,button_press,light_packs,events,habitat,state_push
 ```
 
 An empty value means the default (`listen`, `wallyos`).
@@ -233,6 +233,7 @@ New, sent by the robot as `wally_event` lines:
 | `cpu_temp_c=<int>` | **CPU temperature** in °C, the hottest of the `cpu0-2-lowf` / `cpu1-3-lowf` thermal zones |
 | `head_temp_c=<int>` | **head temperature** in °C, from the motion sensor (IMU) chip in his head, updated every 10 s |
 | all lines together | at start-up, whenever any temperature moves by 2 °C or more (checked every 15 s), and every 5 min, so wire-pod has values after its own restart. A temperature that can't be read is left out |
+| `touched=on/off`, `picked_up=on/off`, `charging=on/off`, `on_charger=on/off` (all four together) | WallyOS 1.3.5+ (`features` has `state_push`): whenever one changes, and every 60 s. Touched stays on 1.5 s after the last touch, picked up 1 s after the last picked-up/held flag (the same debounce wire-pod used on `robot_state`). wire-pod then keeps no `robot_state` stream open for that robot (that stream costs vic-cloud ~15% of a core); it reads the stream again if these stop for 3 min |
 | `button=home_assistant` / `button=time_weather` | single press, when that option is set |
 | `notify=<kind>:<result>` | see section 1 |
 

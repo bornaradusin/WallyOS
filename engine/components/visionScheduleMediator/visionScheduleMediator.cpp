@@ -156,7 +156,10 @@ void VisionScheduleMediator::UpdateModeDataMapWithRequests(IVisionModeSubscriber
       // Record the new request
       int updatePeriod_images = GetUpdatePeriodFromEnum(request.mode, request.frequency);
       VisionModeData& modeData = modeDataIterator->second;
-      modeData.requestMap.emplace( subscriber, updatePeriod_images );
+      if( modeData.requestMap.emplace( subscriber, updatePeriod_images ).second &&
+          request.frequency == EVisionUpdateFrequency::High ) {
+        modeData.highRequests.insert( subscriber );
+      }
       modeData.dirty = true;
       _subscriptionRecordIsDirty = true;
     }
@@ -176,6 +179,7 @@ void VisionScheduleMediator::SetVisionModeSubscriptions(IVisionModeSubscriber* c
   // Remove any existing subscriptions from this subscriber
   for(auto& modeDataPair : _modeDataMap)
   {
+    modeDataPair.second.highRequests.erase(subscriber);
     if(modeDataPair.second.requestMap.erase(subscriber) > 0)
     {
       modeDataPair.second.dirty = true;
@@ -223,6 +227,7 @@ bool VisionScheduleMediator::RemoveVisionModeSubscriptions(IVisionModeSubscriber
     }
     else
     {
+      modeDataIterator->second.highRequests.erase(subscriber);
       const size_t numErased = modeDataIterator->second.requestMap.erase(subscriber);
       res = (numErased > 0);
       modeDataIterator->second.dirty = true;
@@ -252,6 +257,7 @@ void VisionScheduleMediator::DevOnly_SelfUnsubscribeVisionMode(const VisionModeS
     auto got = _modeDataMap.find(mode);
     if(got != _modeDataMap.end()) {
       got->second.requestMap.erase(this);
+      got->second.highRequests.erase(this);
       got->second.dirty = true;
       _subscriptionRecordIsDirty = true;
     }
@@ -263,6 +269,7 @@ void VisionScheduleMediator::DevOnly_ReleaseAllSubscriptions()
   for(auto& iter : _modeDataMap)
   {
     iter.second.requestMap.clear();
+    iter.second.highRequests.clear();
     iter.second.dirty = true;
   }
   _subscriptionRecordIsDirty = true;
@@ -277,11 +284,18 @@ void VisionScheduleMediator::ReleaseAllVisionModeSubscriptions(IVisionModeSubscr
   }
 
   for(auto& modeDataPair : _modeDataMap){
+    modeDataPair.second.highRequests.erase(subscriber);
     if(modeDataPair.second.requestMap.erase(subscriber) > 0){
       modeDataPair.second.dirty = true;
       _subscriptionRecordIsDirty = true;
     }
   }
+}
+
+bool VisionScheduleMediator::IsModeRequestedAtHighFrequency(VisionMode mode) const
+{
+  const auto it = _modeDataMap.find(mode);
+  return (it != _modeDataMap.end()) && !it->second.highRequests.empty();
 }
 
 void VisionScheduleMediator::UpdateVisionSchedule(const CozmoContext* context)

@@ -497,6 +497,9 @@ void BehaviorEnrollFace::InitBehavior()
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void BehaviorEnrollFace::OnBehaviorActivated()
 {
+  // WallyOS: enrolment uses face detection at the full camera rate (see VisionComponent::HoldFullRateFaceDetection)
+  GetBEI().GetVisionComponent().HoldFullRateFaceDetection(true);
+
   CheckForIntentData();
 
   // reset dynamic variables
@@ -910,6 +913,8 @@ void BehaviorEnrollFace::BehaviorUpdate()
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void BehaviorEnrollFace::OnBehaviorDeactivated()
 {
+  GetBEI().GetVisionComponent().HoldFullRateFaceDetection(false);
+
   // Leave general-purpose / session-only enrollment enabled (i.e. not for a specific face)
   GetBEI().GetFaceWorldMutable().Enroll(Vision::UnknownFaceID);
   _dVars->persistent.lastDeactivationTime_ms = BaseStationTimer::getInstance()->GetCurrentTimeStamp();

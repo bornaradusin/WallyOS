@@ -14,6 +14,7 @@
 #include "engine/robotInitialConnection.h"
 #include "engine/robotInterface/messageHandler.h"
 #include "engine/robotManager.h"
+#include "engine/wallyStatePush.h"
 #include "coretech/common/robot/config.h"
 #include "util/cpuProfiler/cpuProfiler.h"
 #include "util/fileUtils/fileUtils.h"
@@ -192,6 +193,9 @@ Result RobotManager::UpdateRobot()
     if (_robot->HasReceivedRobotState()) {
       _context->GetExternalInterface()->Broadcast(ExternalInterface::MessageEngineToGame(_robot->GetRobotState()));
       _context->GetGatewayInterface()->Broadcast(ExternalMessageRouter::Wrap(_robot->GenerateRobotStateProto()));
+      // WallyOS: touched / picked up / charging / on charger to wire-pod when they change (see wallyStatePush.h)
+      static WallyStatePush s_wallyStatePush;
+      s_wallyStatePush.Update(*_robot);
     }
     else {
       LOG_PERIODIC_INFO(10, "RobotManager.UpdateRobot",

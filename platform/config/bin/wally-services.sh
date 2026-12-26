@@ -111,8 +111,9 @@ crash_note() {
 
 # ---------------------------------------------------------------------------------------------------------------
 # robot count: version, country (the server uses its own lookup of the connection; the time zone is only a fallback) and a code that changes every day and can't be traced back
-# to the robot. Once a day, at a random time in the first 15 minutes of the day (UTC) so the day's count fills up early, or as
-# soon as he is on if he was off then; if it fails, again every hour until it gets through.
+# to the robot. Three times a day, at a random time in the first 15 minutes after 00:00, 08:00 and 16:00 (UTC), or as soon
+# as he is on if he was off then; if it fails, again every hour until it gets through. The server counts each robot once a
+# day and keeps his newest version, so a robot that updated overnight shows the new version the same day.
 country() {
   tz=$(cat /data/etc/timezone 2> /dev/null)
   c=""
@@ -123,9 +124,10 @@ robot_count() {
   [ "$(date -u +%Y)" -ge 2026 ] || return            # the clock isn't set yet
   today=$(date -u +%Y-%m-%d)
   now=$(( $(date -u +%s) % 86400 ))
-  set -- $(cat "$S/count" 2> /dev/null)              # date due_seconds tries done
-  if [ "$1" != "$today" ]; then
-    set -- "$today" $(awk -v s=$$ 'BEGIN { srand(); srand(srand() + s); print int(rand() * 900) }') 0 0
+  slot="$today/$(( now / 28800 ))"                    # 0: from 00:00, 1: from 08:00, 2: from 16:00
+  set -- $(cat "$S/count" 2> /dev/null)              # slot due_seconds tries done
+  if [ "$1" != "$slot" ]; then
+    set -- "$slot" $(( now / 28800 * 28800 + $(awk -v s=$$ 'BEGIN { srand(); srand(srand() + s); print int(rand() * 900) }') )) 0 0
     echo "$*" > "$S/count"
   fi
   [ "$4" = 1 ] && return
@@ -136,8 +138,8 @@ robot_count() {
   code=$(curl -s -m 10 -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' \
          --data "{\"v\":\"$ver\",\"c\":\"$(country)\",\"id\":\"$id\"}" "$COUNT_URL" 2> /dev/null)
   case "$code" in
-    2*) echo "$today $2 $(( $3 + 1 )) 1" > "$S/count"; say "robot count: counted ($ver)" ;;
-    *)  echo "$today $(( now + 3600 )) $(( $3 + 1 )) 0" > "$S/count" ;;   # try again in an hour
+    2*) echo "$slot $2 $(( $3 + 1 )) 1" > "$S/count"; say "robot count: counted ($ver)" ;;
+    *)  echo "$slot $(( now + 3600 )) $(( $3 + 1 )) 0" > "$S/count" ;;   # try again in an hour
   esac
 }
 

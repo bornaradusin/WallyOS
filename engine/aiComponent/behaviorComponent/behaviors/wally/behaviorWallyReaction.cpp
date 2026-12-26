@@ -153,7 +153,11 @@ void BehaviorWallyReaction::Fired(float now, const char* what)
       return;
     }
   }
-  LOG_WARNING("WallyReaction.Fired", "%s: %s", GetDebugLabel().c_str(), what);
+  // the hot check fires every 5 s while he stays warm (and can't react at night or in the dark): log it now and then
+  if( _iConfig.trigger != Trigger::Hot || _firedLogAt_s < 0.f || (now - _firedLogAt_s) >= 300.f ) {
+    LOG_WARNING("WallyReaction.Fired", "%s: %s", GetDebugLabel().c_str(), what);
+    _firedLogAt_s = now;
+  }
   _firedAt_s = now;
 }
 

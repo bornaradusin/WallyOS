@@ -83,6 +83,7 @@ private:
 
   // in scope
   float _firedAt_s = -1.f;
+  float _firedLogAt_s = -1.f;   // last "Fired" log line (the hot one is rate-limited)
   float _cooldownUntil_s = -1.f;
   mutable bool _recalled = false;
   mutable float _recalledUntil_s = -1.f;

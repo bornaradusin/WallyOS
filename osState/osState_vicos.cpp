@@ -123,7 +123,10 @@ namespace {
   constexpr const char* kRobotVersionFile = "/anki/etc/version";
   constexpr const char* kMaintenanceRebootFile = "/run/after_maintenance_reboot";
 
-  const char* kAutomaticGovernor = "interactive";
+  // WallyOS: "performance" instead of "interactive". Anki caps the CPU at 533 MHz (ankiinit) and the interactive
+  // governor sat at that top step almost all the time anyway, but its "cfinteractive" thread re-checked the load
+  // every 20 ms (~8% of a core). Same clock speed, no re-checking. Power save still sets its own speeds.
+  const char* kAutomaticGovernor = "performance";
   const char* kManualGovernor = "userspace";
 
   const char* const kWifiInterfaceName = "wlan0";

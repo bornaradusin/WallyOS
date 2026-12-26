@@ -111,7 +111,7 @@ crash_note() {
 
 # ---------------------------------------------------------------------------------------------------------------
 # robot count: version, country (the server uses its own lookup of the connection; the time zone is only a fallback) and a code that changes every day and can't be traced back
-# to the robot. Once a day, at a random time in the first hour of the day (UTC) so the day's count fills up early, or as
+# to the robot. Once a day, at a random time in the first 15 minutes of the day (UTC) so the day's count fills up early, or as
 # soon as he is on if he was off then; if it fails, again every hour until it gets through.
 country() {
   tz=$(cat /data/etc/timezone 2> /dev/null)
@@ -125,7 +125,7 @@ robot_count() {
   now=$(( $(date -u +%s) % 86400 ))
   set -- $(cat "$S/count" 2> /dev/null)              # date due_seconds tries done
   if [ "$1" != "$today" ]; then
-    set -- "$today" $(awk -v s=$$ 'BEGIN { srand(); srand(srand() + s); print int(rand() * 3600) }') 0 0
+    set -- "$today" $(awk -v s=$$ 'BEGIN { srand(); srand(srand() + s); print int(rand() * 900) }') 0 0
     echo "$*" > "$S/count"
   fi
   [ "$4" = 1 ] && return

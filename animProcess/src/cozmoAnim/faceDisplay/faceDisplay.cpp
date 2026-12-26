@@ -20,6 +20,11 @@
 #include "util/cpuProfiler/cpuProfiler.h"
 #include "util/threading/threadPriority.h"
 #include "cozmoAnim/execCommand/exec_command.h"
+#include "util/logging/logging.h"
+
+#include <chrono>
+#include <cstring>
+#include <vector>
 
 #define LOG_CHANNEL "FaceDisplay"
 
@@ -170,6 +175,19 @@ void FaceDisplay::DrawFaceLoop()
 {
   Anki::Util::SetThreadName(pthread_self(), "DrawFaceLoop");
 
+  // WallyOS: a frame identical to the one already on the screen isn't sent to the LCD again (a still face, e.g.
+  // while he sleeps, would otherwise go out over SPI 30 times a second). The screen is still rewritten at least
+  // once a second, in case something else drew on it.
+  const size_t kFacePixels = (size_t)FACE_DISPLAY_WIDTH * (size_t)FACE_DISPLAY_HEIGHT;
+  const auto kMaxSkipTime = std::chrono::milliseconds(1000);
+  const auto kStatsPeriod = std::chrono::minutes(10);
+  std::vector<u16> lastDrawn(kFacePixels, 0);
+  bool haveLastDrawn = false;
+  auto lastDrawnTime = std::chrono::steady_clock::now();
+  auto nextStatsTime = lastDrawnTime + kStatsPeriod;
+  u32 numDrawn = 0;
+  u32 numSkipped = 0;
+
   while (!_stopDrawFace)
   {
     // Note that this CPU profiler tag is less useful now that we are waiting on a condition variable in this loop
@@ -209,7 +227,26 @@ void FaceDisplay::DrawFaceLoop()
       // Only draw to the face once the boot anim has been stopped
       if(_displayImpl != nullptr && _stopBootAnim)
       {
-        _displayImpl->FaceDraw(drawImage.GetRawDataPointer());
+        const u16* frame = drawImage.GetRawDataPointer();
+        const auto now = std::chrono::steady_clock::now();
+        const bool unchanged = haveLastDrawn && ((now - lastDrawnTime) < kMaxSkipTime) &&
+                               (std::memcmp(lastDrawn.data(), frame, kFacePixels * sizeof(u16)) == 0);
+        if (unchanged) {
+          ++numSkipped;
+        } else {
+          _displayImpl->FaceDraw(frame);
+          std::memcpy(lastDrawn.data(), frame, kFacePixels * sizeof(u16));
+          haveLastDrawn = true;
+          lastDrawnTime = now;
+          ++numDrawn;
+        }
+        if (now >= nextStatsTime) {
+          LOG_WARNING("FaceDisplay.UnchangedFrames", "last 10 min: %u frames sent, %u unchanged ones skipped",
+                      numDrawn, numSkipped);
+          numDrawn = 0;
+          numSkipped = 0;
+          nextStatsTime = now + kStatsPeriod;
+        }
       }
 
       // Done with this image, clear the pointer

@@ -33,6 +33,7 @@ setup page, update system and Home Assistant integration. Everything below is wh
 - **Voice commands come first:** reactions don't interrupt what you asked for.
 - **Habitat mode:** white lines on a desk or floor are his edge, so he can play freely without walls.
 - **Starts in about half the time**, sees better in the dark, and saves no voice recordings.
+- **Runs cooler:** less work while he's idle, lighter face checks when nobody is around, and a quieter link to Home Assistant.
 
 **WallyOS Linux, its own system**
 - Compressed memory for more headroom, a leaner system without developer tools, smaller logs in memory, unique SSH keys for every robot and automatic clean-up of old crash reports. His firmware name shows WallyOS.

@@ -7,18 +7,27 @@ Timed to Play__Wally_Sfx__WildWest_Whistle (wallyos/sounds/wildwest_whistle.wav,
   gen_wildwest.py seq <spriteSequences folder>   image sequence wally_wildwest (184x96 PNG frames, run by overlay)
   gen_wildwest.py anim                           anim_wally_wildwest_01 (head, lift, sways, picture, sound)
 Pure Python (no numpy), so the release build can run it."""
-import math, os, random, struct, sys, zlib
+import colorsys, math, os, random, struct, sys, zlib
 
 W, H = 184, 96
 SEQ = "wally_wildwest"
 ANIM = "anim_wally_wildwest_01"
-T_SHOW, T_HIDE = 0.700, 18.500          # picture on / off (s from the clip start); the whistle ends ~18.9 s
+T_SHOW, T_HIDE = 21 * 0.033, 561 * 0.033  # picture on / off on robot frames (0.693 / 18.513 s); the whistle ends ~18.9 s
 OPEN, CLOSE = 0.8, 0.8                  # eyes -> scene and scene -> eyes
 BEAT0, BEAT = 0.320, 0.551              # the tune's knock
 HZ = 64                                 # horizon row
-EYE = (255, 200, 0)                     # Wally yellow (like his other face pictures)
+# his eye colour (Wally's settings: custom hue 0.10, saturation 0.90) as the face drawer makes it: hue and
+# saturation in 0..255, HSV to RGB, then RGB565. The pictures are shown in their own colours (renderInEyeHue false),
+# so the eyes in the hand-over are drawn in this colour at his eye size
+HUE, SAT = 0.10, 0.90
+EYE_SIZE = 0.9                              # his eye size setting (medium); his procedural eyes are drawn this size
+def his_colour(v=1.0):
+    r, g, b = colorsys.hsv_to_rgb(round(255 * HUE) / 255, round(255 * SAT) / 255, v)
+    q = lambda x, bits: (int(x * 255) >> (8 - bits)) * 255 // ((1 << bits) - 1)
+    return (q(r, 5), q(g, 6), q(b, 5))
+EYE = his_colour()
 SIL = (30, 14, 32)                      # silhouettes against the sunset
-NFR = int(math.ceil((T_HIDE - T_SHOW) / 0.033))
+NFR = int(round((T_HIDE - T_SHOW) / 0.033))
 
 def ease(x): x = max(0.0, min(1.0, x)); return 4 * x * x * x if x < .5 else 1 - ((-2 * x + 2) ** 3) / 2
 def mixc(a, b, u): return tuple(a[i] + (b[i] - a[i]) * u for i in range(3))
@@ -218,13 +227,14 @@ def real_eyes(c, sx=1.0, sy=1.0, alpha=1.0, col=EYE, left=None, right=None):
     draw_eyes(c, l, r, (0, 0, 0, 1, 1), col, alpha, canvas=C)
 
 def frame(T):
-    """eyes -> scene: his eyes shrink and fade while the desert fades in; scene -> eyes: the reverse"""
+    """eyes -> scene: his eyes shrink and fade while the desert fades in; scene -> eyes: the reverse. No scanlines in
+    the frames: the robot puts his own on every picture"""
     if T < T_SHOW + OPEN: u = (T - T_SHOW) / OPEN
     elif T > T_HIDE - CLOSE: u = (T_HIDE - T) / CLOSE
     else: return scene(T)
     u = ease(max(0.0, min(1.0, u)))
     s = scene(T); c = C([v * u for v in s.p])
-    real_eyes(c, 1 - .55 * u, 1 - .55 * u, 1 - u)
+    real_eyes(c, EYE_SIZE * (1 - .55 * u), EYE_SIZE * (1 - .55 * u), 1 - u)
     return c
 
 def build_seq(outdir):
@@ -236,7 +246,7 @@ def build_seq(outdir):
 # ---------------- the dance ----------------
 def build_anim():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from wally_anim import L, Rr, face_keyframes, head_lift, light, body, sprite, write, _akf
+    from wally_anim import L, Rr, face_keyframes, head_lift, light, body, sprite, write, _akf, hide_face
     from merge_banks import fnv1
     F0 = [0, 0, 0, 1, 1]
     HAPPY = dict(sx=1.24, lLid=.3, lBend=.36)
@@ -266,6 +276,7 @@ def build_anim():
     dur = WK[-1][0]
     ev = "Play__Wally_Sfx__WildWest_Whistle"
     kf = face_keyframes(WK, dur, no_blink=[(ms(T_SHOW) - 300, ms(T_HIDE) + 900)]) + head_lift(WK)
+    hide_face(kf, ms(T_SHOW), ms(T_HIDE))          # his eyes off the scene (the picture draws them in the hand-over)
     kf += [_akf(0, ev, fnv1(ev.lower())), sprite(ms(T_SHOW), SEQ, "Clear"), sprite(ms(T_HIDE), "clear_sprite_box"),
            light(ms(T_SHOW), ms(T_HIDE - T_SHOW), [1.0, 0.45, 0.08])]
     # gentle sways in place, two beats each way (net zero); the body track is locked on the charger

@@ -7,6 +7,8 @@
   "animNames": [
     "anim_wally_wildwest_01"
   ],
+  // the desert sunset in its own colours, not his eye colour
+  "renderInEyeHue": false,
   // the body stays still on the charger only
   "tracksToLock": [
     "BODY_TRACK"

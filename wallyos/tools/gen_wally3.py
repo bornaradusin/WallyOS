@@ -6,7 +6,7 @@ chasing his tail, sneaking, mirror moment, air guitar, hide and seek, low-batter
 Face pictures come from gen_faces.py (image sequences), sounds from wally_sounds.py (Wally_Sounds.bnk)."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from wally_anim import L, Rr, face_keyframes, head_lift, light, body, sprite, audio, write, _akf
+from wally_anim import L, Rr, face_keyframes, head_lift, light, body, sprite, audio, write, _akf, tick, hide_face
 from merge_banks import fnv1
 
 def ws(t, short):
@@ -26,6 +26,15 @@ def anim(name, WK, extra):
     dur = WK[-1][0]
     N[name] = face_keyframes(WK, dur) + head_lift(WK) + extra
 
+def picture(name, on, off=None):
+    """keep his eyes off a full-screen picture while it shows. off=None: the picture runs to the clip's end, so it is
+    cleared on the last face frame and his eyes come back there (the next clip starts from them)"""
+    kf = N[name]
+    if off is None:
+        off = max(k["triggerTime_ms"] for k in kf if k.get("Name") == "ProceduralFaceKeyFrame")
+        kf.append(sprite(off, "clear_sprite_box"))
+    hide_face(kf, on, off)
+
 def leds(t, dur, back, mid, front):
     """backpack lights one by one (Back, Middle, Front); Left/Right follow the front light"""
     on = lambda c: list(c) + [1.0]
@@ -37,7 +46,7 @@ def held(name, seq, dur=2600, head=12, lift=32, sound=None, end="Hold"):
     """speaking animation: a picture held on his face while he says it. He presents it (lift pop and a little head
     bob), then the picture goes away 250 ms before the end and his eyes open from shut, so the next clip has no jump."""
     pop = min(92, lift + 13)
-    off = dur - 250
+    off = tick(dur - 250)
     WK = [(0, L(**SHUT), Rr(**SHUT), F0, head, lift),
           (150, L(**SHUT), Rr(**SHUT), F0, head + 2, pop),               # reveal: lift pops
           (200, L(**SHUT), Rr(**SHUT), F0, head + 4, pop),
@@ -49,7 +58,7 @@ def held(name, seq, dur=2600, head=12, lift=32, sound=None, end="Hold"):
     ex = [sprite(0, seq, end), sprite(off, "clear_sprite_box")]
     if sound: ex.append(ws(0, sound))
     dur_ = WK[-1][0]
-    N[name] = face_keyframes(WK, dur_, no_blink=[(0, dur_)]) + head_lift(WK) + ex
+    N[name] = hide_face(face_keyframes(WK, dur_, no_blink=[(0, dur_)]), 0, off) + head_lift(WK) + ex   # eyes off the picture
 
 # ======================= voice games =======================
 # --- roll a dice: shakes the dice in his lift, throws, the dice tumbles across his face
@@ -61,8 +70,9 @@ WK += [(t + 150, L(**SQ), Rr(**SQ), [0, 0, 0, 1, 1], -4, 50),
        (t + 300, L(**WIDE), Rr(**WIDE), [0, 0, -4, 1.06, 1.06], 14, 88),       # throw!
        (t + 600, L(**WIDE), Rr(**WIDE), [0, 0, -4, 1.06, 1.06], 14, 32),
        (2400, L(**WIDE), Rr(**WIDE), [0, 0, 0, 1.04, 1.04], 12, 32)]
-anim("anim_wally_dice_roll_01", WK, [ws(250, "Dice_Rattle"), sprite(t + 350, "wally_die_roll", "Clear")]
+anim("anim_wally_dice_roll_01", WK, [ws(250, "Dice_Rattle"), sprite(tick(t + 350), "wally_die_roll", "Clear")]
      + audio([(t + 300, ["Lift_High_Up_Micro_Surprised", "Chirp"])])[0])
+picture("anim_wally_dice_roll_01", tick(t + 350))
 for n in range(1, 7):
     held("anim_wally_dice_%d" % n, "wally_die_%d" % n, sound="Magic_Reveal")
 
@@ -72,7 +82,8 @@ WK = [(0, L(), Rr(), F0, 0, 32), (300, L(**SQ), Rr(**SQ), [0, 0, 4, 1, 1], -4, 4
       (1000, L(cy=-8, **WIDE), Rr(cy=-8, **WIDE), [0, 0, -12, 1.06, 1.06], 40, 92),
       (1700, L(**WIDE), Rr(**WIDE), [0, 0, 0, 1.04, 1.04], 10, 40),
       (2000, L(**WIDE), Rr(**WIDE), [0, 0, 0, 1.04, 1.04], 12, 32)]
-anim("anim_wally_coin_flip_01", WK, [ws(450, "Coin_Ting"), sprite(480, "wally_coin_spin", "Clear")])
+anim("anim_wally_coin_flip_01", WK, [ws(450, "Coin_Ting"), sprite(tick(480), "wally_coin_spin", "Clear")])
+picture("anim_wally_coin_flip_01", tick(480), tick(480) + 40 * 33)        # 40 frames
 held("anim_wally_coin_heads", "wally_coin_heads", sound="Coin_Ting")
 held("anim_wally_coin_tails", "wally_coin_tails", sound="Coin_Ting")
 
@@ -140,7 +151,8 @@ for k in range(10):
     s = 1 if k % 2 == 0 else -1
     WK.append((t + 100, L(**SHUT), Rr(**SHUT), [10 * s, 6 * s, 0, 1, 1], 10 + 5 * s, 50 + 14 * s)); t += 100
 WK += [(t + 200, L(**SHUT), Rr(**SHUT), F0, 12, 32), (t + 700, L(**SHUT), Rr(**SHUT), F0, 12, 32)]
-anim("anim_wally_8ball_shake_01", WK, [ws(200, "Dice_Rattle"), sprite(t + 200, "wally_8ball_dark", "Hold")])
+anim("anim_wally_8ball_shake_01", WK, [ws(200, "Dice_Rattle"), sprite(tick(t + 200), "wally_8ball_dark", "Hold")])
+picture("anim_wally_8ball_shake_01", tick(t + 200))
 for k in ("yes", "no", "maybe", "likely", "doubt", "later"):
     held("anim_wally_8ball_" + k, "wally_8ball_" + k, sound="Magic_Reveal")
 
@@ -170,9 +182,10 @@ WK += [(1700, L(**SHUT), Rr(**SHUT), [0, 0, 10, 1, 1], -22, 32), (4900, L(**SHUT
        (5150, L(**WIDE), Rr(**WIDE), [0, 0, -6, 1.1, 1.1], 30, 60), (5600, L(**HAPPY), Rr(**HAPPY), [0, 0, -4, 1.06, 1.06], 20, 40),
        (6600, L(**HAPPY), Rr(**HAPPY), [0, 0, -2, 1.03, 1.03], 12, 32), (7000, L(), Rr(), F0, 10, 32)]
 anim("anim_wally_play_dead_01", WK,
-     [ws(150, "Gasp"), ws(600, "Dramatic_Fall"), sprite(1750, "wally_x_eyes", "Clear"), body(1650, 180, -70, "STRAIGHT"),
+     [ws(150, "Gasp"), ws(600, "Dramatic_Fall"), sprite(tick(1750), "wally_x_eyes", "Clear"), body(1650, 180, -70, "STRAIGHT"),
       body(550, 300, 35), body(850, 300, -35), body(1150, 300, 35), ws(4950, "Boing"), ws(5600, "Giggle"),
       light(1700, 3200, [0.3, 0.0, 0.0]), light(4950, 1200, [1.0, 0.8, 0.1])])
+picture("anim_wally_play_dead_01", tick(1750), tick(1750) + 90 * 33)    # X eyes: 90 frames
 
 # --- beatbox: head bobs on every beat, lift pumps on the snare, cool half-lidded eyes
 BEAT = 600

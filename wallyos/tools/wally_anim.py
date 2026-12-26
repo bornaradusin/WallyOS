@@ -132,6 +132,19 @@ def body(t,dur,speed,radius="TURN_IN_PLACE"):
     return {"$type":"AnimationTool.BodyMotionPointData, AnimationTool","radius_mm":radius,"speed":speed,
             "triggerTime_ms":t,"durationTime_ms":dur,"Name":"BodyMotionKeyFrame"}
 
+HIDDEN_FACE = [0, 0, 200, 1, 1]          # face moved down off the screen: nothing of his eyes is drawn
+def tick(t):
+    """nearest robot frame (33 ms): pictures start/stop on the same frame as a face keyframe"""
+    return int(round(t / 33.0)) * 33
+
+def hide_face(kf, on, off):
+    """his procedural eyes are drawn over every picture layer (only black is see-through), so while a full-screen
+    picture shows (on <= t < off, robot frames) his eyes are moved off the screen"""
+    for k in kf:
+        if k.get("Name") == "ProceduralFaceKeyFrame" and on <= k["triggerTime_ms"] < off:
+            k["faceAngle"], k["faceCenterX"], k["faceCenterY"], k["faceScaleX"], k["faceScaleY"] = HIDDEN_FACE
+    return kf
+
 def sprite(t,asset,end_type="Clear"):
     # full-screen image sequence drawn over the face
     return {"Name":"SpriteBoxKeyFrame","spriteBoxName":"SpriteBox_1","layer":"Layer_1","xPos":0,"yPos":0,
@@ -211,6 +224,9 @@ def _gaze(kf):
     faces = sorted([k for k in kf if k["Name"] == "ProceduralFaceKeyFrame"], key=lambda k: k["triggerTime_ms"])
     out = []; start = None; total = 0.0; prev = None
     for k in faces:
+        if k["faceCenterY"] >= HIDDEN_FACE[2]:      # eyes off the screen behind a picture: no dart, no look sound
+            if start is not None and total >= 8: out.append(start)
+            start = None; prev = None; continue
         x = k["faceCenterX"] + (k["leftEye"][0] - BASE_L[0] + k["rightEye"][0] - BASE_R[0]) / 2
         y = k["faceCenterY"] + (k["leftEye"][1] + k["rightEye"][1]) / 2
         if prev is not None:

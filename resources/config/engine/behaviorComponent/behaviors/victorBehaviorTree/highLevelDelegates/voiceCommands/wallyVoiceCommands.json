@@ -838,6 +838,7 @@
       "behaviorName": "WallyWildWest",
       "respondToUserIntents": [{"type": "wally_wild_west"}],
       "animNames": [ "anim_wally_wildwest_01" ],
+      "renderInEyeHue": false,
       "tracksToLock": [ "BODY_TRACK" ],
       "lockTracksOnChargerOnly": true
     },
@@ -858,6 +859,7 @@
       "behaviorName": "WallyHowBad",
       "respondToUserIntents": [{"type": "wally_how_bad"}],
       "animNames": [ "anim_wally_howbad_01" ],
+      "renderInEyeHue": false,
       "tracksToLock": [ "BODY_TRACK" ],
       "lockTracksOnChargerOnly": true
     },

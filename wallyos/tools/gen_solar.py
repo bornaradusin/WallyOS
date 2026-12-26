@@ -4,11 +4,11 @@ solar charge panel (the boot screen's sun and charge meter, frames from gen_boot
 fills amber, then he settles contentedly. Original design."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from wally_anim import L, Rr, face_keyframes, head_lift, light, sprite, audio, write
+from wally_anim import L, Rr, face_keyframes, head_lift, light, sprite, audio, write, hide_face
 
 ANIM = "anim_wally_solar_01"
 SPRITE = "wally_solar_charge"            # image sequence made by: gen_boot.py seq <dir> wally_solar_charge 0 110
-SHOW, FRAMES = 1100, 110                 # panel shows from 1.1 s for 110 frames (~3.6 s)
+SHOW, FRAMES = 1089, 110                 # panel shows from 1.089 s (a robot frame) for 110 frames (~3.6 s)
 HAPPY = dict(lLid=.3, lBend=.36)
 WK=[
  (0,    L(), Rr(), [0,0,0,1,1], 0, 32),
@@ -28,7 +28,7 @@ CUES=[(600,["Scrn_Curious","Curious"]),
       (SHOW+FRAMES*33,["Success","Positive","Reaction_Level01"]),
       (5300,["Chirp","Positive","Reaction_Level01"])]
 
-kf=face_keyframes(WK,DUR,no_blink=[(SHOW,SHOW+FRAMES*33)])+head_lift(WK)
+kf=hide_face(face_keyframes(WK,DUR,no_blink=[(SHOW,SHOW+FRAMES*33)]),SHOW,SHOW+FRAMES*33)+head_lift(WK)  # eyes off the panel
 kf.append(sprite(SHOW,SPRITE))
 # backpack fills like the meter on screen, then settles to a dim ember
 for i,(t,rgb) in enumerate([(SHOW,[0.25,0.1,0.0]),(SHOW+900,[0.6,0.3,0.0]),(SHOW+1800,[1.0,0.55,0.0]),(SHOW+2700,[1.0,0.8,0.1])]):

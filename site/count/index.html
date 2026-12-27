@@ -82,8 +82,8 @@
       <li>a country guessed from its time zone, used only if Cloudflare can't look up the country of its internet connection</li>
       <li>a code that changes every day, so a robot is counted once a day</li>
     </ul>
-    <p>The robot's name, serial number and IP address are not stored. The code is made from the serial number and the
-      date. Codes and salted hashes of addresses, which stop fake counts, are deleted within about two days. For the
+    <p>The robot's name, serial number and IP address are not stored. The code is made from the serial number,
+      the date and, from WallyOS 1.4.0, a random secret that never leaves the robot, so it can't be traced back to him. Codes and salted hashes of addresses, which stop fake counts, are deleted within about two days. For the
       history chart, we keep how many robots there were each day, per country and version, for one year.</p>
     <p class="note">WallyOS on <a href="https://github.com/bornaradusin/WallyOS">GitHub</a>. The idea for this
       page comes from gdh's 1.6-claude robot count.</p>

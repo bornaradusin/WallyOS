@@ -7,7 +7,7 @@
 #   - remote log: streams his log to wire-pod, which keeps 7 days (or to a log server of your own, or off)
 #   - vitals: one line a minute in his log (CPU, memory, temperatures, battery)
 #   - crash note: a line in his log when a new crash dump is written (the dump itself stays on the robot)
-#   - robot count: once a day, an anonymous "I'm running WallyOS" ping (always on)
+#   - robot count: up to three times a day, an anonymous "I'm running WallyOS" ping (always on)
 #   - settings report: the settings saved here, sent to the wire-pod on the local network for its robot page,
 #     with the state of a WallyOS update started by wire-pod's "Update" (wally-update.sh)
 #   - custom face overlay: the picture uploaded in wire-pod, fetched while the face overlay setting is custom
@@ -112,15 +112,26 @@ crash_note() {
 }
 
 # ---------------------------------------------------------------------------------------------------------------
-# robot count: version, country (the server uses its own lookup of the connection; the time zone is only a fallback) and a code that changes every day and can't be traced back
-# to the robot. Three times a day, at a random time in the first 15 minutes after 00:00, 08:00 and 16:00 (UTC), or as soon
-# as he is on if he was off then; if it fails, again every hour until it gets through. The server counts each robot once a
-# day and keeps his newest version, so a robot that updated overnight shows the new version the same day.
+# robot count: version, country (the server uses its own lookup of the connection; the time zone is only a fallback) and a
+# code that changes every day. The code is made from his serial number, the date and a random secret that stays on the robot:
+# without the secret nobody can find the serial number by trying them all. Three times a day, at a random time in the first
+# 15 minutes after 00:00, 08:00 and 16:00 (UTC), or as soon as he is on if he was off then; if it fails, again every hour
+# until it gets through. The server counts each robot once a day and keeps his newest version, so a robot that updated
+# overnight shows the new version the same day (except on the day he gets his secret, see count_secret).
 country() {
   tz=$(cat /data/etc/timezone 2> /dev/null)
   c=""
   [ -n "$tz" ] && c=$(awk -F'\t' -v tz="$tz" '$3 == tz {print $1; exit}' /usr/share/zoneinfo/zone.tab 2> /dev/null)
   case "$c" in [A-Z][A-Z]) echo "$c" ;; *) echo "??" ;; esac
+}
+# The secret: made once, kept in /data (so it survives updates), never sent or logged. A robot that was already counted
+# today with a code without the secret (the day he updates to 1.4.0) isn't counted again until tomorrow.
+# $1 = today, $2 = slot of the last count, $3 = 1 if that one got through. Fails if the secret can't be saved.
+count_secret() {
+  [ "$(cat "$S/count-secret" 2> /dev/null | wc -c)" = 65 ] && return 0
+  if [ "$3" = 1 ] && [ "${2%/*}" = "$1" ]; then echo "$1" > "$S/count-skip" || return 1; fi
+  ( umask 077; head -c 32 /dev/urandom | sha256sum | cut -c1-64 > "$S/count-secret.new" ) 2> /dev/null &&
+    [ "$(wc -c < "$S/count-secret.new")" = 65 ] && sync && mv "$S/count-secret.new" "$S/count-secret" && sync
 }
 robot_count() {
   [ "$(date -u +%Y)" -ge 2026 ] || return            # the clock isn't set yet
@@ -128,6 +139,8 @@ robot_count() {
   now=$(( $(date -u +%s) % 86400 ))
   slot="$today/$(( now / 28800 ))"                    # 0: from 00:00, 1: from 08:00, 2: from 16:00
   set -- $(cat "$S/count" 2> /dev/null)              # slot due_seconds tries done
+  count_secret "$today" "$1" "$4" || return
+  [ "$(cat "$S/count-skip" 2> /dev/null)" = "$today" ] && return
   if [ "$1" != "$slot" ]; then
     set -- "$slot" $(( now / 28800 * 28800 + $(awk -v s=$$ 'BEGIN { srand(); srand(srand() + s); print int(rand() * 900) }') )) 0 0
     echo "$*" > "$S/count"
@@ -135,7 +148,7 @@ robot_count() {
   [ "$4" = 1 ] && return
   [ "$now" -ge "$2" ] || return
   esn=$(/bin/emr-cat e 2> /dev/null)
-  id=$(printf 'wallyos-count|%s|%s' "$esn" "$today" | sha256sum | cut -c1-16)
+  id=$(printf 'wallyos-count|%s|%s|%s' "$(cat "$S/count-secret")" "$esn" "$today" | sha256sum | cut -c1-16)
   ver=$(cat /etc/wallyos-version 2> /dev/null); [ -n "$ver" ] || ver=dev
   code=$(curl -s -m 10 -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' \
          --data "{\"v\":\"$ver\",\"c\":\"$(country)\",\"id\":\"$id\"}" "$COUNT_URL" 2> /dev/null)

@@ -210,7 +210,6 @@ static void append_device_info_to_url(std::string &url)
   std::string osv = get_prop("ro.anki.version");
   std::string vv = get_prop("ro.anki.victor.version");
   std::string vt = get_prop("ro.build.target");
-  std::string esn = get_prop("ro.serialno");
 
   if (url.find('?') == std::string::npos)
   {
@@ -221,7 +220,8 @@ static void append_device_info_to_url(std::string &url)
     url += '&';
   }
 
-  url += "emresn=" + esn + "&ankiversion=" + osv + "&victorversion=" + vv + "&victortarget=" + vt;
+  // WallyOS: the robot's serial number stays out of the address, the update server doesn't need it
+  url += "ankiversion=" + osv + "&victorversion=" + vv + "&victortarget=" + vt;
 }
 
 static std::string construct_auto_update_url()

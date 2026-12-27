@@ -47,7 +47,8 @@ jobs:
               print(f"already announced: {title}")
               raise SystemExit(0)
           category = next(c["id"] for c in info["discussionCategories"]["nodes"] if c["slug"] == "announcements")
-          parts = re.split(r"(?m)^### ", rel["body"].replace("\r\n", "\n"))
+          notes = re.sub(r"(?m)^To install or update, see .*$", "", rel["body"].replace("\r\n", "\n"))
+          parts = re.split(r"(?m)^### ", notes)
           keep = [p for p in parts[1:] if not re.match(r"(Install|Reporting|What to test)", p)]
           body = (f"*Released {day.day} {day.strftime('%B %Y')}.*\n\n{parts[0].strip()}\n\n"
                   + "".join("### " + p.rstrip() + "\n\n" for p in keep)

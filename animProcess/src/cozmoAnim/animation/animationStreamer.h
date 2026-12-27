@@ -104,6 +104,9 @@ namespace Anim {
 
     Result SetFaceImage(Vision::SpriteHandle spriteHandle, bool overrideAllSpritesToEyeHue, u32 duration_ms);
 
+    // WallyOS: the same, but shown exactly as given (no scan lines or face overlays), for codes a phone reads
+    Result SetPlainFaceImage(Vision::SpriteHandle spriteHandle);
+
     Audio::ProceduralAudioClient* GetProceduralAudioClient() const { return _proceduralAudioClient.get(); }
 
     // If any animation is set for streaming and isn't done yet, stream it.

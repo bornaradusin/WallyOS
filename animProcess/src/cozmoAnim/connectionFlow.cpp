@@ -35,6 +35,7 @@
 #include "opencv2/highgui.hpp"
 
 #include "anki/cozmo/shared/factory/emrHelper.h"
+#include "anki/cozmo/shared/wallyCodeScreen.h"
 
 #include "osState/osState.h"
 
@@ -45,18 +46,14 @@ namespace {
 u32 _pin = 123456;
 
 const f32 kRobotNameScale = 0.7f;
-const std::string kURLDef = "v.pvic.xyz";
-const std::string kURLWP = "wp.pvic.xyz";
 const ColorRGBA   kColor(0.9f, 0.5f, 0.9f, 1.f);
 
 const char* kShowPinScreenSpriteName = "pairing_icon_key";
 
-bool usingWP = Util::FileUtils::FileExists("/data/data/server_config.json");
-
 bool s_enteredAnyScreen = false;
 }
 
-// Draws BLE name and url to screen
+// Draws the setup page's QR code and BLE name to screen
 bool DrawStartPairingScreen(Anim::AnimationStreamer* animStreamer)
 {  
   // Robot name will be empty until switchboard has set the property
@@ -69,20 +66,8 @@ bool DrawStartPairingScreen(Anim::AnimationStreamer* animStreamer)
   s_enteredAnyScreen = true;  
 
   auto* img = new Vision::ImageRGBA(FACE_DISPLAY_HEIGHT, FACE_DISPLAY_WIDTH);
-  img->FillWith(Vision::PixelRGBA(0, 0));
-
-  img->DrawTextCenteredHorizontally(robotName, cv::QT_FONT_NORMAL, kRobotNameScale, 1, kColor, 15, false);
-
-  std::string kURL = usingWP ? kURLWP : kURLDef;
-
-  cv::Size textSize;
-  float scale = 0;
-  Vision::Image::MakeTextFillImageWidth(kURL, cv::QT_FONT_NORMAL, 1, img->GetNumCols(), textSize, scale);
-  img->DrawTextCenteredHorizontally(kURL, cv::QT_FONT_NORMAL, scale, 1, kColor, (FACE_DISPLAY_HEIGHT + textSize.height)/2, true);
-
-  auto handle = std::make_shared<Vision::SpriteWrapper>(img);
-  const bool overrideAllSpritesToEyeHue = false;
-  animStreamer->SetFaceImage(handle, overrideAllSpritesToEyeHue, 0);
+  WallyCodeScreen::DrawSetup(img->get_CvMat_(), robotName);
+  animStreamer->SetPlainFaceImage(std::make_shared<Vision::SpriteWrapper>(img));
 
   return true;
 }

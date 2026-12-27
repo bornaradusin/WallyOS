@@ -89,7 +89,7 @@ func (c *client) handleRequest(ctx context.Context, msg *vision.OffboardImageRea
 
 	// Dial server, make it blocking
 	launchProcess(&wg, func() {
-		rpcConn, rpcErr = grpc.DialContext(ctx, *config.Env.OffboardVision, append(dialOpts, grpc.WithBlock())...)
+		rpcConn, rpcErr = grpc.DialContext(ctx, *config.Env().OffboardVision, append(dialOpts, grpc.WithBlock())...)
 		if rpcErr == nil {
 			rpcClose = rpcConn.Close
 		}

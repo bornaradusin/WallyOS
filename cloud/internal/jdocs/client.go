@@ -45,7 +45,7 @@ func newConn(ctx context.Context, opts *options) (*conn, error) {
 		}
 		dialOpts = append(dialOpts, grpc.WithPerRPCCredentials(creds))
 	}
-	rpcConn, err := grpc.DialContext(ctx, config.Env.JDocs, dialOpts...)
+	rpcConn, err := grpc.DialContext(ctx, config.Env().JDocs, dialOpts...)
 	if err != nil {
 		return nil, err
 	}

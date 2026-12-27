@@ -852,10 +852,21 @@ namespace Anim {
     }
   }
 
+  // the animation whose face image is shown without scan lines and overlays; null: none
+  static const Animation* s_plainFaceAnim = nullptr;
+
+  Result AnimationStreamer::SetPlainFaceImage(Vision::SpriteHandle spriteHandle)
+  {
+    const Result result = SetFaceImage(spriteHandle, false, 0);
+    s_plainFaceAnim = _proceduralAnimation;
+    return result;
+  }
+
   Result AnimationStreamer::SetFaceImage(Vision::SpriteHandle spriteHandle,
                                          bool overrideAllSpritesToEyeHue,
                                          u32 duration_ms)
   {
+    s_plainFaceAnim = nullptr;
     if (_redirectFaceImagesToDebugScreen)
     {
       Vision::ImageRGB565 debugImg;
@@ -1707,6 +1718,7 @@ namespace Anim {
 
     if (anim != nullptr)
     {
+      bool plainFace = false;
       Vision::CompositeImage compImg(ProceduralFace::GetHueSatWrapper());
 
       // Get the data from the SpriteBoxCompositor
@@ -1728,7 +1740,11 @@ namespace Anim {
 
         Vision::ImageRGBA img(FACE_DISPLAY_HEIGHT, FACE_DISPLAY_WIDTH);
         compImg.DrawIntoImage(img);
-        ProceduralFaceDrawer::ApplyScanlines(img, 0.4f, true);
+        plainFace = (anim == s_plainFaceAnim) && !haveEyesToRender;
+        if (!plainFace)
+        {
+          ProceduralFaceDrawer::ApplyScanlines(img, 0.4f, true);
+        }
         stateToSend.faceImg.SetFromImageRGB(img);
 
         stateToSend.haveFaceToSend = true;
@@ -1741,7 +1757,7 @@ namespace Anim {
       }
 
       // WallyOS: screen effects of Wally's effect clips, drawn on the face picture he is about to show
-      if(stateToSend.haveFaceToSend)
+      if(stateToSend.haveFaceToSend && !plainFace)
       {
         const f32 scanlineOpacity = haveEyesToRender ? layeredKeyFrames.faceKeyFrame.GetFace().GetScanlineOpacity() : 1.f;
         WallyFaceFx::Apply(anim->GetName(), timeSinceAnimStart_ms, scanlineOpacity, stateToSend.faceImg);

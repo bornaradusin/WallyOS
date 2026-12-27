@@ -110,6 +110,19 @@ try:
         edit("/etc/os-version-code", lambda s: code + "\n")
         if wallyos_version:
             with open(os.path.join(mnt, "etc/wallyos-version"), "w") as f: f.write(wallyos_version + "\n")
+        # nightly restart (installs a waiting update) between 00:00 and 00:15 his time; system bases up to 3.0.2.122d
+        # still have WireOS's 1 to 5 AM
+        def swap(*pairs):
+            def fn(s):
+                for a, b in pairs:
+                    assert a in s or b in s, "rebooter: %r not found" % a
+                    s = s.replace(a, b)
+                return s
+            return fn
+        edit("/usr/sbin/rebooter.sh", swap(("REBOOTER_EARLIEST:-3600", "REBOOTER_EARLIEST:-0"),
+                                           ("REBOOTER_LATEST:-18000", "REBOOTER_LATEST:-900")))
+        edit("/etc/systemd/system/rebooter.timer", swap(("between 1AM and 5AM", "between 00:00 and 00:15"),
+                                                        ("*-*-* 01:00:00", "*-*-* 00:00:00")))
         # system name: WallyOS instead of the base image's msm-perf (ID stays, in case something reads it)
         osr = os.path.join(mnt, "etc/os-release")
         if os.path.islink(osr):

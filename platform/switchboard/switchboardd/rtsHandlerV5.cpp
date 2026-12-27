@@ -551,6 +551,18 @@ void RtsHandlerV5::HandleRtsCloudSessionRequest(const Vector::ExternalComms::Rts
     return;
   }
 
+  // "<session>@<address>" moves him to another wire-pod (vic-cloud, package podswitch). The token he has
+  // belongs to the old one, which may be gone, so don't ask for it: associate as if he were new.
+  if(sessionToken.find('@') != std::string::npos) {
+    std::weak_ptr<TokenResponseHandle> authHandle =
+      _tokenClient->SendAuthRequest(sessionToken, clientName, appId,
+        [this](Anki::Vector::TokenError authError, std::string appToken, std::string authJwtToken) {
+        ProcessCloudAuthResponse(true, authError, appToken, authJwtToken);
+      });
+    _tokenClientHandles.push_back(authHandle);
+    return;
+  }
+
   std::weak_ptr<TokenResponseHandle> tokenHandle = _tokenClient->SendJwtRequest(
     [this, sessionToken, clientName, appId](Anki::Vector::TokenError error, std::string jwtToken) {
       bool isPrimary = false;

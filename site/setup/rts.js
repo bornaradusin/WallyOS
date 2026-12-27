@@ -14398,7 +14398,7 @@ class VectorBluetooth {
   }
 
   connectToDevice(device) {
-    device.gatt
+    return device.gatt
       .connect()
       .then((server) => {
         return server.getPrimaryService(this.vectorService);
@@ -14413,7 +14413,7 @@ class VectorBluetooth {
         self.readChar = characteristics[0];
         self.writeChar = characteristics[1];
 
-        characteristics[1].startNotifications().then((ch) => {
+        return characteristics[1].startNotifications().then((ch) => {
           ch.addEventListener("characteristicvaluechanged", function (event) {
             self.bleMsgProtocol.receiveRawBuffer(
               Array.from(new Uint8Array(event.target.value.buffer))

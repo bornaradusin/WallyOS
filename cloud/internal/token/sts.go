@@ -54,7 +54,7 @@ func (c *stsCredentialsCache) getStsCredentials(accessor Accessor) (*credentials
 		return nil, err
 	}
 
-	client, err := newConn(accessor.IdentityProvider(), config.Env.Token, perRPCCreds)
+	client, err := newConn(accessor.IdentityProvider(), config.Env().Token, perRPCCreds)
 	if err != nil {
 		return nil, err
 	}

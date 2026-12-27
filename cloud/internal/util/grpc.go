@@ -20,7 +20,7 @@ func (r MapCredentials) RequireTransportSecurity() bool {
 
 func AppkeyMetadata() MapCredentials {
 	ret := MapCredentials{
-		"anki-app-key": config.Env.AppKey,
+		"anki-app-key": config.Env().AppKey,
 	}
 	return ret
 }

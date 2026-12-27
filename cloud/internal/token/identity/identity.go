@@ -9,6 +9,7 @@ import (
 
 	"github.com/digital-dream-labs/vector-cloud/internal/log"
 	"github.com/digital-dream-labs/vector-cloud/internal/robot"
+	"github.com/digital-dream-labs/vector-cloud/internal/util"
 
 	jwt "github.com/dgrijalva/jwt-go"
 	"google.golang.org/grpc/credentials"
@@ -129,7 +130,11 @@ func (c *fileProvider) init() error {
 	}
 	// see if a token already lives on disk
 	buf, err := ioutil.ReadFile(c.tokenFile())
-	if err == nil {
+	if err == nil && len(buf) == 0 {
+		// a restart right after saving could leave it empty (before WallyOS 1.3.9): same as no token
+		log.Println("Deleting empty token file")
+		os.Remove(c.tokenFile())
+	} else if err == nil {
 		tok, err := c.parseToken(string(buf))
 		if err != nil {
 			os.Remove(c.tokenFile())
@@ -170,12 +175,7 @@ func (c *fileProvider) saveToken(token string) error {
 	if err := os.Mkdir(c.jwtPath, os.ModeDir); err != nil && !os.IsExist(err) {
 		return err
 	}
-	fileName := c.tokenFile()
-	tmpFileName := fileName + ".tmp"
-	if err := ioutil.WriteFile(tmpFileName, []byte(token), 0777); err != nil {
-		return err
-	}
-	return os.Rename(tmpFileName, fileName)
+	return util.WriteFileSync(c.tokenFile(), []byte(token), 0770)
 }
 
 func logUserID(token *TokenInfo) {

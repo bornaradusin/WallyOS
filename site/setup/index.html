@@ -63,9 +63,12 @@
   <section class="card" id="intro">
     <h2>Before you start</h2>
     <ol>
-      <li>Have <a href="https://github.com/kercre123/wire-pod/wiki/Installation">wire-pod</a> running on a computer in
-        the same network, with its standard setup (escapepod.local). From that guide you only need the part that installs wire-pod:
-        skip its steps for the robot (recovery mode, EP firmware). This page sets up the robot.</li>
+      <li>Have wire-pod running in the same network. It is the free server he talks to:
+        <ul>
+          <li><b>Android phone or tablet:</b> <a href="https://github.com/bornaradusin/wire-pod/releases/latest/download/WirePod-android.apk">WirePod app</a></li>
+          <li><b>Windows:</b> <a href="https://github.com/bornaradusin/wire-pod/releases/latest/download/WirePodInstaller.exe">WirePod installer</a></li>
+          <li><b>Linux:</b> <a href="https://github.com/bornaradusin/wire-pod/wiki/Install#linux">guide</a>. Only install wire-pod; this page sets up the robot.</li>
+        </ul></li>
       <li>Put the robot on his charger and keep him there until the end.</li>
       <li>Double press the button on his back. A key code appears on his screen.</li>
     </ol>
@@ -205,7 +208,7 @@ function pair() {
     .then((d) => {
       device = d;
       progress("Connecting to " + (d.name || "the robot") + "...", null);
-      return timeout(sodiumReady, 20000, "Loading the encryption code").then((sodium) => openRobot(d, sodium));
+      return timeout(sodiumReady, 20000, "Loading the encryption code").then((sodium) => openWithRetry(d, sodium));
     })
     .then(askPin)
     .catch((e) => {
@@ -216,6 +219,23 @@ function pair() {
       fail("pair", (e && e.message) || "Couldn't connect to the robot.", pair, "Pair again");
     });
 }
+
+// Bluetooth often drops right after connecting, mostly on phones: try again before giving up. A drop also ends
+// the robot's pairing mode; pressing his button again makes him reconnect as a new try.
+async function openWithRetry(device, sodium) {
+  for (let n = 1; ; n++) {
+    try {
+      return await openRobot(device, sodium);
+    } catch (e) {
+      if (!e.dropped || n >= 4) throw e;
+      disconnect();
+      progress("The Bluetooth connection dropped. Trying again...", null,
+        "If no key code shows on his screen, double press his button and wait.");
+      await sleep(1500);
+    }
+  }
+}
+const dropError = (msg) => Object.assign(new Error(msg), { dropped: true });
 
 function openRobot(device, sodium) {
   return new Promise((resolve, reject) => {
@@ -228,7 +248,7 @@ function openRobot(device, sodium) {
     vb.bleDevice = device;
     device.addEventListener("gattserverdisconnected", () => { if (S.vb === vb) onDropped(); }, { once: true });
     const t = setTimeout(() => reject(new Error("The robot didn't answer. Double press his button so the key code shows, then pair again.")), 25000);
-    S.onDropped = () => { clearTimeout(t); reject(new Error("The robot ended the connection. Double press his button so a new key code shows, then pair again.")); };
+    S.onDropped = () => { clearTimeout(t); reject(dropError("The Bluetooth connection dropped. Double press his button so a new key code shows, then pair again.")); };
     vb.onReceive({
       receive(data) {
         if (!(data[0] == 1 && data.length == 5)) return;
@@ -245,7 +265,7 @@ function openRobot(device, sodium) {
         vb.send([1].concat(VectorRts.IntBuffer.Int32ToLE(v)));
       },
     });
-    device.gatt.connect().then(() => vb.connectToDevice(device)).catch((e) => { clearTimeout(t); reject(new Error("Bluetooth connection failed: " + e.message)); });
+    device.gatt.connect().then(() => vb.connectToDevice(device)).catch((e) => { clearTimeout(t); reject(dropError("Bluetooth connection failed: " + e.message)); });
   });
 }
 
@@ -476,36 +496,77 @@ function waitForRestart(why) {
 
 /* ---------- wire-pod ---------- */
 
+// asks the robot to connect to wire-pod: the one he knows, or the one at address (he then looks there, gets its
+// certificate and remembers both; needs WallyOS 1.3.9). Returns the client token; throws with the reason if it fails.
+async function podAuth(address) {
+  const m = await timeout(S.rts.doAnkiAuth(WIREPOD_KEY + (address ? "@" + address : "")), 40000, "Connecting to wire-pod");
+  if (m.value.success && m.value.clientTokenGuid) return m.value.clientTokenGuid;
+  throw new Error("status " + m.value.statusCode);
+}
+
 async function connectPod() {
   step("pod", "active");
   if (!S.rts.doAnkiAuth) {
     return fail("pod", "This robot can't be connected in its current mode. Pair again after he has restarted.", pair, "Pair again");
   }
-  let guid = "", last = "";
-  for (let i = 0; i < 5 && !guid; i++) {
-    progress(i ? `Looking for wire-pod again (${i + 1} of 5)...` : "Connecting the robot to your wire-pod...", null,
-      "The robot looks for wire-pod at escapepod.local in your network.");
+  // the wire-pod he knows, then the standard name (he may still know an old address)
+  const tries = ["", "", "", "escapepod.local"];
+  for (let i = 0; i < tries.length; i++) {
+    progress(i ? `Looking for wire-pod again (${i + 1} of ${tries.length})...` : "Connecting the robot to your wire-pod...", null,
+      "The robot looks for wire-pod in your network.");
     try {
-      const m = await timeout(S.rts.doAnkiAuth(WIREPOD_KEY), 40000, "Connecting to wire-pod");
-      if (m.value.success) guid = m.value.clientTokenGuid;
-      else last = "status " + m.value.statusCode;
+      return await podConnected(await podAuth(tries[i]));
     } catch (e) {
-      last = e.message;
+      if (S.expectDrop || !S.rts) return;
+      if (i < tries.length - 1) await sleep(5000);
     }
-    if (!guid) await sleep(5000);
   }
-  if (!guid) {
-    step("pod", "fail");
-    return panel(
-      el("p", { className: "err", textContent: "The robot couldn't reach wire-pod (" + last + ")." }),
-      el("ul", {}, [
-        el("li", { textContent: "Is wire-pod running, on the same network as the robot?" }),
-        el("li", { textContent: "wire-pod must use its standard setup (escapepod.local). If yours is set to an IP address, finish on wire-pod's own page: it copies its address to the robot." }),
-        el("li", { textContent: "Some routers block the name escapepod.local. Restarting wire-pod sometimes helps." }),
-      ]),
-      button("Try again", connectPod),
-      button("Start over", () => location.reload(), "small"));
-  }
+  podAddressForm();
+}
+
+// "192.168.1.5", "192.168.1.5:8443", also pasted as http(s)://192.168.1.5:8080/ (8080 is wire-pod's page, not where robots connect)
+function podAddress(text, port) {
+  const m = text.trim().replace(/^https?:\/\//i, "").replace(/\/.*$/, "").match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?::(\d+))?$/);
+  if (!m) return null;
+  const ip = m.slice(1, 5).map(Number);
+  const home = ip[0] === 10 || (ip[0] === 192 && ip[1] === 168) || (ip[0] === 172 && ip[1] >= 16 && ip[1] <= 31);
+  if (!home || ip.some((n) => n > 255)) return null;
+  const p = Number(port.trim() || (m[5] && m[5] !== "8080" ? m[5] : 443));
+  return Number.isInteger(p) && p > 0 && p < 65536 ? ip.join(".") + ":" + p : null;
+}
+
+function podAddressForm(note = "", ipText = "", portText = "") {
+  step("pod", "active", "needs its address");
+  const ip = el("input", { placeholder: "192.168.1.50", autocomplete: "off", value: ipText });
+  const port = el("input", { placeholder: "443", autocomplete: "off", inputMode: "numeric", value: portText });
+  const go = async () => {
+    const address = podAddress(ip.value, port.value);
+    if (!address) return podAddressForm("That isn't an address in a home network. It looks like 192.168.1.50.", ip.value, port.value);
+    progress("Connecting the robot to wire-pod at " + address + "...", null);
+    let guid;
+    try {
+      guid = await podAuth(address);
+    } catch (e) {
+      return podAddressForm("The robot couldn't connect to wire-pod at " + address + " (" + e.message + "). He keeps the wire-pod he had.", ip.value, port.value);
+    }
+    podConnected(guid);
+  };
+  ip.onkeydown = port.onkeydown = (e) => { if (e.key === "Enter") go(); };
+  panel(
+    note ? el("p", { className: "err", textContent: note }) : "The robot didn't find wire-pod by himself. Enter the IP address of the computer or phone it runs on.",
+    el("label", { textContent: "wire-pod's IP address" }), ip,
+    el("label", { textContent: "Port (443, or 8443 for wire-pod on Android)" }), port,
+    button("Connect", go),
+    button("Look for it again", connectPod, "small"),
+    el("ul", {}, [
+      el("li", { textContent: "wire-pod has to be running, on the same network as the robot." }),
+      el("li", { textContent: "This works for a wire-pod set to use an IP address. One set to escapepod.local is only found by that name, which some routers block." }),
+      el("li", { textContent: "wire-pod on an Android phone uses port 8443." }),
+      el("li", { textContent: "Give that computer or phone a fixed address in your router, or the robot loses wire-pod when it changes." }),
+    ]));
+}
+
+async function podConnected(guid) {
   step("pod", "done");
   progress("Finishing the robot's first-time setup...", null);
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -522,7 +583,8 @@ function ready() {
   panel(
     "All done. The robot runs WallyOS and is connected to your wire-pod. He keeps himself up to date with new WallyOS releases.",
     el("p", {}, ["Voice, weather and his other settings are on your wire-pod's page, usually ",
-      el("a", { href: "http://escapepod.local:8080", textContent: "escapepod.local:8080", target: "_blank", rel: "noopener" }), "."]),
+      el("a", { href: "http://escapepod.local:8080", textContent: "escapepod.local:8080", target: "_blank", rel: "noopener" }),
+      ", or in the WirePod app on Android."]),
     button("Set up another robot", () => location.reload(), "small"));
 }
 

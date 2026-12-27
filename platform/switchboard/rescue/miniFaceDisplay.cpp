@@ -12,6 +12,7 @@
 
 #include "anki/cozmo/shared/cozmoConfig.h"
 #include "anki/cozmo/shared/factory/faultCodes.h"
+#include "anki/cozmo/shared/wallyCodeScreen.h"
 #include "core/lcd.h"
 #include "coretech/vision/engine/image.h"
 #include "rescue/pairing_icon_key.h"
@@ -25,11 +26,9 @@ namespace Anki {
 namespace Vector {
 
 namespace {
-  constexpr const char * kSupportURL = "error.viccyware.com";
   constexpr const char * kVectorWillRestart = "Wally will restart";
 
   const f32 kRobotNameScale = 0.6f;
-  const std::string kAppURL = "v.pvic.xyz";
   const ColorRGBA kWhiteColor(0.9f, 0.9f, 0.9f, 1.f);
   const int kTextThickness = 1;
   const int kNormalFont = cv::QT_FONT_NORMAL;
@@ -42,8 +41,22 @@ extern "C" void core_common_on_exit(void)
   lcd_shutdown();
 }
 
+static void DrawFrame(const Vision::ImageRGBA& img)
+{
+  Vision::ImageRGB565 img565(img);
+  lcd_draw_frame2(reinterpret_cast<u16*>(img565.GetDataPointer()), img565.GetNumRows() * img565.GetNumCols() * sizeof(u16));
+}
+
 void DrawFaultCode(uint16_t fault, bool willRestart)
 {
+  if(!willRestart)
+  {
+    auto screen = Vision::ImageRGBA(FACE_DISPLAY_HEIGHT, FACE_DISPLAY_WIDTH);
+    WallyCodeScreen::DrawError(screen.get_CvMat_(), fault);
+    DrawFrame(screen);
+    return;
+  }
+
   // Image in which the fault code is drawn
   static Vision::ImageRGB img(FACE_DISPLAY_HEIGHT, FACE_DISPLAY_WIDTH);
 
@@ -62,7 +75,7 @@ void DrawFaultCode(uint16_t fault, bool willRestart)
 
   // Draw text centered horizontally and slightly above
   // the bottom of the screen
-  const std::string& text = (willRestart ? kVectorWillRestart : kSupportURL);
+  const std::string text = kVectorWillRestart;
   const f32 scale = 0.5f;
 
   size = Vision::Image::GetTextSize(text, scale, kTextThickness);
@@ -94,7 +107,7 @@ bool DrawImage(std::string& image_path)
   return true;
 }
 
-// Draws BLE name and url to screen
+// Draws the setup page's QR code and BLE name to screen
 bool DrawStartPairingScreen(const std::string& robotName)
 {
   if(robotName.empty())
@@ -103,18 +116,8 @@ bool DrawStartPairingScreen(const std::string& robotName)
   }
   
   auto img = Vision::ImageRGBA(FACE_DISPLAY_HEIGHT, FACE_DISPLAY_WIDTH);
-  img.FillWith(Vision::PixelRGBA(0, 0));
-
-  img.DrawTextCenteredHorizontally(robotName, kNormalFont, kRobotNameScale, kTextThickness, kWhiteColor, kRobotNameVerticalPosition, kDrawTwice);
-
-  cv::Size textSize;
-  float scale = 0;
-  Vision::Image::MakeTextFillImageWidth(kAppURL, kNormalFont, kTextThickness, img.GetNumCols(), textSize, scale);
-  img.DrawTextCenteredHorizontally(kAppURL, kNormalFont, scale, kTextThickness, kWhiteColor, (FACE_DISPLAY_HEIGHT + textSize.height)/2, true);
-
-  Vision::ImageRGB565 img565(img);
-  lcd_draw_frame2(reinterpret_cast<u16*>(img565.GetDataPointer()),
-                  img565.GetNumRows() * img565.GetNumCols() * sizeof(u16));
+  WallyCodeScreen::DrawSetup(img.get_CvMat_(), robotName);
+  DrawFrame(img);
 
   return true;
 }

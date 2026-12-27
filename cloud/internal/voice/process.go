@@ -377,7 +377,7 @@ func (p *Process) defaultChipperOptions() chipper.StreamOpts {
 
 func (p *Process) newStream(ctx context.Context, receiver *strmReceiver, strmopts ...stream.Option) *stream.Streamer {
 	strmopts = append(strmopts, stream.WithTokener(p.opts.tokener, p.opts.requireToken),
-		stream.WithChipperURL(config.Env.Chipper))
+		stream.WithChipperURL(config.Env().Chipper))
 	newReceiver := *receiver
 	stream := stream.NewStreamer(ctx, &newReceiver, p.StreamSize(), strmopts...)
 	newReceiver.stream = stream

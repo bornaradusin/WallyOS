@@ -41,6 +41,15 @@ fi
 /bin/fault-code-clear
 
 #
+# Let vic-cloud save the wire-pod address and certificate when the setup page changes them (sticky:
+# everybody else's files stay theirs)
+#
+chgrp anki /data/data && chmod 1775 /data/data
+for f in server_config.json wirepod-cert.crt; do
+  [ -f /data/data/$f ] && chown cloud:anki /data/data/$f
+done
+
+#
 # WallyOS background services (network name, remote log, vitals, crash note, robot count): one instance,
 # as its own unit so it keeps running after this script
 #

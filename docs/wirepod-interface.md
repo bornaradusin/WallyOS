@@ -322,3 +322,15 @@ Example body: `asleep=off\ntemp_c=31\ncpu_temp_c=61\nhead_temp_c=40`. Name them 
 | `light_pack=custom` with nothing stored | WallyOS look until states are set |
 | wire-pod down or not on the local network | robot's POSTs fail silently; nothing is retried or queued |
 | robot without these features | intents ignored; `wally_report` has no `features` line |
+
+## Changing the wire-pod (Bluetooth, WallyOS 1.3.9)
+
+The setup page sends the normal cloud session request with the session token `<session>@<address>`. The address is a
+private IPv4 address or `escapepod.local`, with an optional port (443 by default). vic-cloud (`cloud/internal/podswitch`):
+
+1. gets the TLS certificate from that address; it has to be made out to the address and not expired
+2. associates with that wire-pod, as a new robot would
+3. saves both as `/data/data/server_config.json` and `/data/data/wirepod-cert.crt`, the files wire-pod's SSH setup writes
+
+If a step before the last fails, he keeps the wire-pod he had. No restart is needed. The certificate is trusted because the
+owner, paired over Bluetooth, typed the address.

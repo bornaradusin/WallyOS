@@ -16,6 +16,7 @@ import (
 	"github.com/digital-dream-labs/vector-cloud/internal/log"
 	"github.com/digital-dream-labs/vector-cloud/internal/robot"
 	"github.com/digital-dream-labs/vector-cloud/internal/token"
+	"github.com/digital-dream-labs/vector-cloud/internal/util"
 
 	"golang.org/x/time/rate"
 	"google.golang.org/grpc"
@@ -107,7 +108,7 @@ func (ctm *ClientTokenManager) readTokensFile() error {
 }
 
 func (ctm *ClientTokenManager) writeTokensFile(data []byte) error {
-	return ioutil.WriteFile(fsroot.RobotPath(tokensFile), data, 0600)
+	return util.WriteFileSync(fsroot.RobotPath(tokensFile), data, 0660)
 }
 
 func (ctm *ClientTokenManager) CheckToken(clientToken string) (string, error) {

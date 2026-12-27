@@ -11,6 +11,7 @@
 
 #include "anki/cozmo/shared/cozmoConfig.h"
 #include "anki/cozmo/shared/factory/faultCodes.h"
+#include "anki/cozmo/shared/wallyCodeScreen.h"
 #include "core/lcd.h"
 #include "coretech/vision/engine/image.h"
 #include "opencv2/highgui.hpp"
@@ -44,7 +45,6 @@ std::unordered_map<uint16_t, std::string> kFaultImageMap = {
   {FaultCode::SHUTDOWN_BATTERY_CRITICAL_VOLT, "/anki/data/assets/cozmo_resources/config/sprites/independentSprites/battery_low.png"},
 };
 
-static const char* kSupportURL        = "error.vicw.xyz";
 static const char* kVectorWillRestart = "Wally will restart";
 
 static constexpr float kHeadScale = 0.7f;
@@ -66,17 +66,19 @@ static int DrawHeading(Vision::ImageRGB& img, int baselineY)
 }
 
 
-static void DrawMultiline(uint16_t code, std::string txt, bool willRestart)
+// The error number with a QR code to the page that explains it, for errors he doesn't restart from
+static void DrawHelpCode(uint16_t code)
 {
-  if (willRestart) {
-    txt = txt + " Wally will restart.";
-  } else {
-    if (code == 801 || code == 980 || code == 981 || code == 990) {
-      txt = txt + " Robot reboot recommended.";
-    } else {
-      txt = txt + " Restarts exhausted.";
-    }
-  }
+  Vision::ImageRGBA img(FACE_DISPLAY_HEIGHT, FACE_DISPLAY_WIDTH);
+  WallyCodeScreen::DrawError(img.get_CvMat_(), code);
+  Vision::ImageRGB565 img565(img);
+  lcd_draw_frame2(reinterpret_cast<u16*>(img565.GetDataPointer()),
+                  img565.GetNumRows() * img565.GetNumCols() * sizeof(u16));
+}
+
+static void DrawMultiline(std::string txt)
+{
+  txt = txt + " Wally will restart.";
   static Vision::ImageRGB img(FACE_DISPLAY_HEIGHT, FACE_DISPLAY_WIDTH);
   img.FillWith(0);
 
@@ -127,7 +129,7 @@ static void DrawMultiline(uint16_t code, std::string txt, bool willRestart)
                   img565.GetNumRows() * img565.GetNumCols() * sizeof(u16));
 }
 
-static void DrawNumber(uint16_t code, bool willRestart)
+static void DrawNumber(uint16_t code)
 {
   static Vision::ImageRGB img(FACE_DISPLAY_HEIGHT, FACE_DISPLAY_WIDTH);
   img.FillWith(0);
@@ -142,7 +144,7 @@ static void DrawNumber(uint16_t code, bool willRestart)
                                    (FACE_DISPLAY_HEIGHT / 2 + sz.y() / 4),
                                    false);
 
-  const std::string& footer = willRestart ? kVectorWillRestart : kSupportURL;
+  const std::string footer = kVectorWillRestart;
   sz = Vision::Image::GetTextSize(footer, 0.5f, 1);
   img.DrawTextCenteredHorizontally(footer,
                                    cv::QT_FONT_NORMAL,
@@ -207,10 +209,12 @@ int main(int argc,char*argv[])
   }
 
   if (!imageDrawn) {
-    if (it!=kFaultText.end()) {
-      DrawMultiline(code, it->second, willRestart);
+    if (!willRestart) {
+      DrawHelpCode(code);
+    } else if (it!=kFaultText.end()) {
+      DrawMultiline(it->second);
     } else {
-      DrawNumber(code,willRestart);
+      DrawNumber(code);
     }
   }
 

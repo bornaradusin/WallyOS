@@ -2,12 +2,14 @@ package token
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"github.com/digital-dream-labs/vector-cloud/internal/clad/cloud"
 
 	"github.com/digital-dream-labs/vector-cloud/internal/config"
 	"github.com/digital-dream-labs/vector-cloud/internal/log"
+	"github.com/digital-dream-labs/vector-cloud/internal/podswitch"
 	"github.com/digital-dream-labs/vector-cloud/internal/token/identity"
 	"github.com/digital-dream-labs/vector-cloud/internal/util"
 
@@ -68,7 +70,7 @@ func (q *tokenQueue) handleRequest(req *request) error {
 }
 
 func (q *tokenQueue) getConnection(creds credentials.PerRPCCredentials) (*conn, error) {
-	c, err := newConn(q.identityProvider, config.Env.Token, creds)
+	c, err := newConn(q.identityProvider, config.Env().Token, creds)
 	if err != nil {
 		return nil, err
 	}
@@ -123,6 +125,24 @@ func sessionMetadata(sessionToken string) credentials.PerRPCCredentials {
 }
 
 func (q *tokenQueue) handleAuthRequest(session string) (*cloud.TokenResponse, error) {
+	// "<session>@<address>": connect to the wire-pod at that address from now on. The old
+	// address stays in use if this doesn't work.
+	if session, address, ok := strings.Cut(session, "@"); ok {
+		change, err := podswitch.Begin(address)
+		if err != nil {
+			return authErrorResp(cloud.TokenError_Connection), err
+		}
+		resp, err := q.handleAuthRequest(session)
+		if err != nil {
+			change.Undo()
+			return resp, err
+		}
+		if err := change.Save(); err != nil {
+			// connected, but forgotten at the next start: say so in the log, he works until then
+			log.Println("Could not save the new wire-pod address:", err)
+		}
+		return resp, nil
+	}
 	metadata := sessionMetadata(session)
 	requester := func(c *conn) (*pb.TokenBundle, error) {
 		return c.associatePrimary(session)

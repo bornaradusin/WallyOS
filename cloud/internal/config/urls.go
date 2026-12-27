@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"io/ioutil"
 	"os"
+	"sync/atomic"
 
 	"github.com/digital-dream-labs/vector-cloud/internal/fsroot"
 )
@@ -29,18 +30,30 @@ var DefaultURLs = URLs{
 	AppKey:  "",
 }
 
-// Env represents the URLs associated with the most recent successful call to
-// SetGlobal. Before this, it has the same values as DefaultURLs.
-var Env = DefaultURLs
+var env atomic.Pointer[URLs]
 
-// SetGlobal sets the public Env variable to the URLs in the given filename. If the given
+// Env returns the URLs in use: those of the most recent successful SetGlobal or Use,
+// DefaultURLs before that. They can change while running (see package podswitch).
+func Env() *URLs {
+	if u := env.Load(); u != nil {
+		return u
+	}
+	return &DefaultURLs
+}
+
+// Use makes the given URLs the ones in use.
+func Use(urls *URLs) {
+	env.Store(urls)
+}
+
+// SetGlobal makes Env return the URLs in the given filename. If the given
 // filename is blank, a known hardcoded location for server_config.json on the robot is used.
 func SetGlobal(filename string) error {
 	urls, err := LoadURLs(filename)
 	if err != nil {
 		return err
 	}
-	Env = *urls
+	Use(urls)
 	return nil
 }
 

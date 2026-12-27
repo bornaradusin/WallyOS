@@ -29,9 +29,10 @@ jobs:
           rels = [r for r in json.load(open("releases.json")) if not r["draft"] and not r["prerelease"]]
           rels.sort(key=lambda r: r["published_at"], reverse=True)
           out = ["# Release notes", "",
-                 f"Every release, newest first. This page updates itself when a release is published; downloads are on the [releases page](https://github.com/{repo}/releases).", ""]
+                 f"Every release, newest first. This page updates itself when a release is published; downloads are on the [releases page](https://github.com/{repo}/releases). To install or update, see the [install guide](https://github.com/{repo}/wiki/Install).", ""]
           for r in rels:
-              body = (r["body"] or "").replace("\r\n", "\n").strip()
+              body = (r["body"] or "").replace("\r\n", "\n")
+              body = re.sub(r"(?m)^To install or update, see .*$", "", body).strip()  # once, at the top of the page
               body = re.sub(r"^(#{1,5}) ", lambda m: "#" * min(6, len(m.group(1)) + 2) + " ", body, flags=re.M)  # keep headings under the release heading
               out += [f"## [{r['name'] or r['tag_name']}]({r['html_url']})", "", f"*{r['published_at'][:10]}*", "", body, ""]
           open("Release-notes.md", "w").write("\n".join(out))

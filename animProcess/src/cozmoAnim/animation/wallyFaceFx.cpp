@@ -994,7 +994,7 @@ void DrawLetterText(Frame& f, const TextState& s, float alpha, bool cursor)
       for(int x = kTextX + s.curW + 3; x < kTextX + s.curW + 13; ++x) { put(x, y, 255); }
     }
   }
-  const auto& fitted = Fit(f, T);
+  auto& fitted = Fit(f, T);
   auto& tinted = Tinted(f.H, f.W);
   fitted.ConvertV2RGB565(f.hue, f.sat, tinted);
   for(int y = 0; y < f.H; ++y) {

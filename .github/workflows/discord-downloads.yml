@@ -1,7 +1,13 @@
 name: Discord releases and community
 on:
   workflow_dispatch:
+    inputs:
+      dashboard_only:
+        description: Refresh only the dashboard
+        type: boolean
+        default: true
   schedule:
+    - cron: '3-58/5 * * * *'
     - cron: '17 * * * *'
     - cron: '41 9 * * 1'
 
@@ -9,12 +15,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: discord-downloads
+  group: discord-downloads-${{ github.event.schedule == '3-58/5 * * * *' && 'dashboard' || 'community' }}
   cancel-in-progress: false
 
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main' && github.event.schedule != '41 9 * * 1'
+    if: github.ref == 'refs/heads/main' && (github.event.schedule == '17 * * * *' || (github.event_name == 'workflow_dispatch' && !inputs.dashboard_only))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     strategy:
@@ -105,34 +111,43 @@ jobs:
           key: ${{ matrix.feed == 'downloads' && 'discord-v1' || 'announce-v1' }}-${{ matrix.project }}-${{ steps.release.outputs.id }}
 
   status:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event.schedule != '17 * * * *'
     runs-on: ubuntu-latest
     permissions: {}
     timeout-minutes: 5
     steps:
+      - name: Check system image rendering packages
+        if: github.event.schedule != '41 9 * * 1'
+        run: |
+          /usr/bin/python3 -c "from PIL import Image, ImageFont; ImageFont.truetype('DejaVuSans-Bold.ttf', 20)" || {
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends python3-pil fonts-dejavu-core
+          }
       - name: Refresh project status or publish the Monday digest
         env:
           STATUS_HOOK: ${{ secrets.DISCORD_STATUS }}
           MESSAGE_ID: ${{ vars.DISCORD_STATUS_ID }}
-          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+          PUBLIC_API_TOKEN: ${{ github.token }}
           WEEKLY: ${{ github.event.schedule == '41 9 * * 1' }}
         run: |
-          python3 - <<'PY'
+          /usr/bin/python3 - <<'PY'
           import datetime as dt, json, os, re, urllib.request as http
           from urllib.parse import urlencode
-          
+
           # Read public data only. Do not copy user text or identity into Discord.
           now = dt.datetime.now(dt.timezone.utc)
           end = (now - dt.timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
           start = end - dt.timedelta(days=7)
           def iso(t):
               return t.strftime("%Y-%m-%dT%H:%M:%SZ")
-          
+
           def fetch(url):
               req = http.Request(url, headers={"User-Agent": "WallyOS-community/1.0"})
+              if url.startswith('https://api.github.com/'):
+                  req.add_header('Authorization', 'Bearer ' + os.environ['PUBLIC_API_TOKEN'])
               with http.urlopen(req, timeout=15) as result:
                   return json.load(result)
-          
+
           def search(project, query):
               url = "https://api.github.com/search/issues?" + urlencode({
                   "q": f"repo:bornaradusin/{project} is:issue {query}", "per_page": 5,
@@ -141,7 +156,7 @@ jobs:
               if data["incomplete_results"]:
                   raise SystemExit("Incomplete GitHub search, keeping last snapshot")
               return int(data["total_count"]), [int(i["number"]) for i in data["items"]]
-          
+
           def send(title, text, mid=""):
               hook = os.environ["STATUS_HOOK"]
               if not re.fullmatch(r"https://discord\.com/api/webhooks/\d+/[\w-]+", hook):
@@ -161,25 +176,137 @@ jobs:
                   return int(response["id"])
               except Exception:
                   raise SystemExit("Discord delivery failed. Check project-status before retrying.") from None
-          
-          weekly = os.environ["WEEKLY"] == "true"
-          mid = os.getenv("MESSAGE_ID", "")
-          if not mid and not weekly and os.environ["MANUAL"] != "true":
-              raise SystemExit("Set DISCORD_STATUS_ID after first manual run")
-          parts = []
-          if not weekly:
-              data = fetch("https://wallyos-count.pc5-results.workers.dev/v1/data.json")
+
+          def dashboard(data, projects):
+              from PIL import Image, ImageDraw, ImageFont, ImageFilter
+              import io, math
               today, yesterday = [int(data[k]["total"]) for k in ("today", "yesterday")]
-              parts.append(f"**{today} robots today** • {yesterday} yesterday\n"
-                           "[Robot count](https://bornaradusin.github.io/WallyOS/count/) • Each robot counts once per UTC day.")
+              countries = len((set(data["today"]["countries"]) | set(data["yesterday"]["countries"])) - {"??"})
+              dates = [now.date()-dt.timedelta(days=i) for i in reversed(range(30))]
+              totals = {r["date"]: int(r["total"]) for r in data["days"]}
+              totals[dates[-1].isoformat()] = today
+              totals[dates[-2].isoformat()] = yesterday
+              vals = [totals.get(day.isoformat()) for day in dates]
+              peak = max(1, *[v for v in vals if v is not None])
+              step = next(s*10**k for k in range(10) for s in (1,2,5) if 7*s*10**k >= peak)
+              high = max(step*4, math.ceil(peak/step)*step)
+              white, muted, amber, edge = "#f6f7fc", "#c5cad7", "#ffb31b", "#414855"
+              im = Image.new("RGB",(1200,930),"#10141e")
+              d = ImageDraw.Draw(im)
+              def label(x,y,s,size=26,color=white,align="lm",bold=True):
+                  name = "DejaVuSans" + ("-Bold" if bold else "") + ".ttf"
+                  font = ImageFont.truetype(name,size)
+                  d.text((x,y),str(s),font=font,fill=color,anchor=align)
+              def line(y):
+                  d.line((32,y,1168,y),fill=edge,width=2)
+              d.rounded_rectangle((1,1,1198,928),radius=23,outline="#737e91",width=2)
+              # Vector face
+              for x in (38,123):
+                  d.rounded_rectangle((x,58,x+20,92),9,"#525b69","#b3bbc4",2)
+              d.rounded_rectangle((46,30,135,105),32,"#303743","#d5dce1",3)
+              d.rounded_rectangle((50,39,131,99),25,"#07090e","#687281",2)
+              for x in (69,99):
+                  d.rounded_rectangle((x,57,x+13,80),6,amber)
+              label(162,68,"WallyOS",52)
+              label(439,70,"Project status",34,muted,bold=False)
+              d.ellipse((869,53,901,85),outline=white,width=3)
+              d.line([(885,59),(885,69),(892,74)],white,3)
+              label(1161,70,now.strftime("Updated %H:%M UTC"),23,white,"rm",False)
+              line(128)
+              for x in (400,800):
+                  d.line((x,162,x,282),edge,2)
+              for x,value,title in [(200,today,"Robots today"),(600,yesterday,"Yesterday"),(1000,countries,"Countries")]:
+                  label(x,196,value,74,amber if x==200 else white,"mm")
+                  label(x,264,title,29,white,"mm")
+              line(313)
+              label(34,354,"Daily active robots",33)
+              label(1160,354,"Last 30 days",24,muted,"rm",False)
+              bottom = 631
+              for v in range(0,high+1,step):
+                  y = bottom-round(235*v/high)
+                  d.line((91,y,1140,y),"#333947",2)
+                  label(79,y,v,20,muted,"rm",False)
+              for i in (0,7,14,21,29):
+                  label(94+i*36,661,dates[i].strftime("%b %d"),22,muted,"mm",False)
+              pts = [(94+i*36,bottom-round(235*v/high)) if v is not None else None for i,v in enumerate(vals)]
+              glow = Image.new("L",im.size)
+              g = ImageDraw.Draw(glow)
+              for a,b in zip(pts,pts[1:]):
+                  if a and b:
+                      g.polygon([a,b,(b[0],bottom),(a[0],bottom)],255)
+              ramp = Image.new("L",im.size)
+              rd = ImageDraw.Draw(ramp)
+              for i in range(236):
+                  rd.line((0,bottom-i,1199,bottom-i),8+int(i*.39))
+              im.paste("#ffa300",(0,0,*im.size),Image.composite(ramp,Image.new("L",im.size),glow))
+              for a,b in zip(pts,pts[1:]):
+                  if a and b:
+                      d.line((a,b),amber,5)
+              for point in pts:
+                  if point:
+                      x,y = point
+                      d.ellipse((x-3,y-3,x+3,y+3),amber)
+              halo = Image.new("L",im.size)
+              ImageDraw.Draw(halo).ellipse((x-13,y-13,x+13,y+13),255)
+              im.paste(amber,(0,0,*im.size),halo.filter(ImageFilter.GaussianBlur(12)))
+              d.ellipse((x-8,y-8,x+8,y+8),"white",amber,3)
+              line(706)
+              for x,s in zip((43,425,876),("Project","Latest release","Open bugs")):
+                  label(x,744,s,26)
+              line(780)
+              line(851)
+              descriptions = []
+              for y,(name,tag,bugs) in zip((816,886),projects):
+                  label(43,y,name,30)
+                  label(425,y,tag,28)
+                  label(876,y,bugs,30,amber if bugs else "#77efae")
+                  descriptions.append(f"{name} {tag}, {bugs} open bugs")
+              buf = io.BytesIO()
+              im.save(buf,format="PNG")
+              alt = f"{today} robots today, {yesterday} yesterday, {countries} countries across both days. " + ". ".join(descriptions)
+              return buf.getvalue(), alt
+
+          def update_dashboard(mid):
+              import secrets
+              if not re.fullmatch(r"\d{17,20}", mid):
+                  raise SystemExit("Missing or invalid status message ID")
+              hook = os.environ["STATUS_HOOK"]
+              if not re.fullmatch(r"https://discord\.com/api/webhooks/\d+/[\w-]+", hook):
+                  raise SystemExit("Invalid webhook configuration")
+              data = fetch("https://wallyos-count.pc5-results.workers.dev/v1/data.json")
+              projects = []
+              for project, name in (("WallyOS","WallyOS"), ("wire-pod","Wirepod")):
+                  tag = fetch(f"https://api.github.com/repos/bornaradusin/{project}/releases/latest")["tag_name"]
+                  if not re.fullmatch(r"v?[0-9.]{1,18}", tag):
+                      raise SystemExit("Unexpected release format")
+                  bugs, _ = search(project, "is:open label:bug")
+                  projects.append((name,tag,bugs))
+              png, alt = dashboard(data, projects)
+              filename = now.strftime("wallyos-%Y%m%d-%H%M%S.png")
+              payload = {"embeds": [], "content": "", "allowed_mentions":{"parse":[]},
+                         "attachments":[{"id":0, "filename":filename, "description":alt}]}
+              boundary = secrets.token_hex(24)
+              body = (f'--{boundary}\r\nContent-Disposition: form-data; name="payload_json"\r\n'
+                      f'Content-Type: application/json\r\n\r\n{json.dumps(payload)}\r\n'
+                      f'--{boundary}\r\nContent-Disposition: form-data; name="files[0]"; filename="{filename}"\r\n'
+                      'Content-Type: image/png\r\n\r\n').encode() + png + f"\r\n--{boundary}--\r\n".encode()
+              try:
+                  req = http.Request(hook+"/messages/"+mid, data=body, method="PATCH",
+                      headers={"Content-Type":"multipart/form-data; boundary="+boundary,"User-Agent":"WallyOS-community/1.0"})
+                  with http.urlopen(req,timeout=25) as result:
+                      saved = json.load(result)
+                  if saved["id"] != mid or saved["channel_id"] != "1587077649761697991" or [a["filename"] for a in saved["attachments"]] != [filename]:
+                      raise ValueError()
+              except Exception:
+                  raise SystemExit("Could not verify the Discord dashboard edit") from None
+              print(alt)
+
+          if os.environ["WEEKLY"] != "true":
+              update_dashboard(os.getenv("MESSAGE_ID", ""))
+              raise SystemExit(0)
+          parts = []
           for project in ("WallyOS", "wire-pod"):
               url = "https://github.com/bornaradusin/" + project
-              if not weekly:
-                  total, numbers = search(project, "is:open")
-                  links = " · ".join(f"[#{n}]({url}/issues/{n})" for n in numbers)
-                  parts.append(f"**{project}** • [{total} open issues]({url}/issues) · [Report a bug]({url}/issues/new/choose)"
-                               + ("\nRecently updated " + links if links else ""))
-                  continue
               window = start.date().isoformat() + ".." + (end.date()-dt.timedelta(days=1)).isoformat()
               opened, _ = search(project, "created:" + window)
               closed, numbers = search(project, "closed:" + window)
@@ -198,10 +325,6 @@ jobs:
                   if numbers:
                       lines.append("Closed " + " · ".join(f"[#{n}]({url}/issues/{n})" for n in numbers))
                   parts.append("\n".join(lines))
-          if weekly and parts:
+          if parts:
               send(f"Development summary • {start:%d %b} – {end-dt.timedelta(days=1):%d %b %Y}", "\n\n".join(parts))
-          elif not weekly:
-              number = send("WallyOS • Project status", "\n\n".join(parts) + "\n\nUpdated hourly · GitHub reports are public. Remove private details first.", mid)
-              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
-                  print(f"Status message ID {number}", file=summary)
           PY

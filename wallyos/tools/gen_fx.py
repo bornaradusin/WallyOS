@@ -12,7 +12,7 @@ colour as his eyes. This script is the one place the timings live:
 Sounds come from wally_sounds.py (Wally_Sounds.bnk) and Vector's own sound packs."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from wally_anim import L, Rr, face_keyframes, head_lift, light, write, _akf
+from wally_anim import L, Rr, body, face_keyframes, head_lift, light, write, _akf
 from merge_banks import fnv1
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -71,9 +71,10 @@ anim("anim_wally_fx_relief_01", WK, [ws(250, "Sigh_Relief")])
 # ======================= the big sneeze: his eyes burst into pixels and drift back together =======================
 WK = [(0, L(), Rr(), F0, 8, 32), (350, L(uLid=.25, sy=.88), Rr(uLid=.25, sy=.88), [0, 0, -3, 1.02, 1.03], 20, 32),
       (800, L(uLid=.35, sy=.75), Rr(uLid=.35, sy=.75), [0, 0, -6, 1.03, 1.06], 26, 32),
-      (1250, L(uLid=.5, sy=.55), Rr(uLid=.5, sy=.55), [0, 0, -10, 1.05, 1.1], 36, 32),
-      (1350, L(**SHUT), Rr(**SHUT), [0, 0, 12, 1.14, .88], -18, 32),                       # CHOO!
-      (1500, L(**WIDE), Rr(**WIDE), [0, 0, 6, 1.06, 1.02], -14, 32),
+      (1250, L(uLid=.5, sy=.55), Rr(uLid=.5, sy=.55), [0, 0, -10, 1.05, 1.1], 36, 36),
+      (1350, L(**SHUT), Rr(**SHUT), [0, 0, 12, 1.14, .88], -18, 58),                       # CHOO! his arm jerks up
+      (1500, L(**WIDE), Rr(**WIDE), [0, 0, 6, 1.06, 1.02], -14, 38),
+      (1620, L(**WIDE), Rr(**WIDE), [0, 0, 5, 1.05, 1.02], -13, 32),
       (2300, L(**WIDE), Rr(**WIDE), [0, 0, 2, 1.02, 1.02], 0, 32),
       (2450, L(**SHUT), Rr(**SHUT), [0, 0, 2, 1.02, 1.02], 0, 32),                          # blink
       (2600, L(**WIDE), Rr(**WIDE), [0, 0, 0, 1, 1], 2, 32),
@@ -81,7 +82,10 @@ WK = [(0, L(), Rr(), F0, 8, 32), (350, L(uLid=.25, sy=.88), Rr(uLid=.25, sy=.88)
       (3500, L(cx=6, **SHY), Rr(cx=-10, **SHY), [0, -12, 8, .98, .98], -6, 32),
       (3800, L(**HAPPY), Rr(**HAPPY), [0, 0, -2, 1.02, 1.02], 8, 32), (4200, L(), Rr(), F0, 8, 32)]
 anim("anim_wally_fx_sneeze_big_01", WK, [ws(0, "Sneeze_Big"), ws(1360, "Scatter_Fizz"), ws(2950, "Shy_Giggle"),
-                                         light(1350, 300, [1, 1, 1]), lights_off(1650, 200)],
+                                         light(1350, 300, [1, 1, 1]), lights_off(1650, 200),
+                                         # it throws him back a little, two shakes, and he rolls back (never on the charger)
+                                         body(1320, 132, -150, "STRAIGHT"), body(1485, 66, 60), body(1551, 132, -60),
+                                         body(1683, 66, 60), body(2310, 330, 60, "STRAIGHT")],
      [("Scatter", 1340, 1000, 0)])
 
 # ======================= held upside down: his eyes slide to the top of the screen =======================
@@ -108,9 +112,10 @@ WK += [(1500, L(uLid=.4, sy=.8), Rr(uLid=.4, sy=.8), [0, 0, 3, 1, 1], 8, 32), (2
 anim("anim_wally_fx_upside_getout_01", WK, [ws(170, "Eyes_Plop"), ws(1250, "Sigh_Relief")])
 
 # ======================= self-destruct (a joke) =======================
-# warning alarm (1.5 s), then a 10 second countdown with a tick every second; head and face only
+# warning alarm (1.5 s), then a 10 second countdown with a tick every second. Every number gives him
+# a small twitch (head, arm, body; stronger towards zero; the body stays still on the charger)
 T0 = 1500
-WK = [(0, L(**XWIDE), Rr(**XWIDE), F0, 20, 32), (1500, L(**XWIDE), Rr(**XWIDE), F0, 24, 32), (T0 + 10000, L(**WIDE), Rr(**WIDE), F0, 24, 32)]
+WK = [(0, L(**XWIDE), Rr(**XWIDE), F0, 20, 32), (1500, L(**XWIDE), Rr(**XWIDE), F0, 24, 32)]
 ex = [ws(0, "Alarm")]
 for k in range(6):
     ex.append(light(k * 250, 125, [1, 0, 0])); ex.append(lights_off(k * 250 + 125, 125))
@@ -118,6 +123,12 @@ for k in range(10):
     t = T0 + k * 1000
     ex.append(ws(t, "Tick_High" if k >= 7 else "Tick"))
     ex.append(light(t, 150, [1, 0, 0] if k >= 7 else [1, .6, 0])); ex.append(lights_off(t + 150, 850))
+    q = k / 9; side = 1 if k % 2 else -1; v = round(35 + 30 * q)
+    if k: WK.append((t, L(**XWIDE), Rr(**XWIDE), F0, 24, 32))
+    WK += [(t + 100, L(**XWIDE), Rr(**XWIDE), [2 * side, 2 * side, 2 + 2 * q, 1.03, .96], 19 - 3 * q, 38 + 5 * q),
+           (t + 260, L(**XWIDE), Rr(**XWIDE), F0, 25, 32)]
+    ex += [body(t, 99, v * side), body(t + 132, 99, -v * side)]
+WK.append((T0 + 10000, L(**WIDE), Rr(**WIDE), F0, 24, 32))
 anim("anim_wally_fx_selfdestruct_01", WK, ex, [("Warning", 0, T0, 0), ("Countdown", T0, 10000, 10)])
 # "It's been real": his own eyes, a bit wistful, looking at you (played while he says it)
 WK = [(0, L(**WIDE), Rr(**WIDE), F0, 24, 32), (300, L(**SOFT), Rr(**SOFT), [0, 0, -2, 1.02, 1.02], 26, 32),

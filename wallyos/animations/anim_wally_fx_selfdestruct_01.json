@@ -2229,20 +2229,6 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
-   "$type": "AnimationTool.RobotAudioPointData, AnimationTool",
-   "audioName": [
-    "Play__Robot_Sfx__Scrn_Blink"
-   ],
-   "audioEventId": [
-    2666670780
-   ],
-   "volume": 1.0,
-   "probability": 1.0,
-   "hasAlts": false,
-   "triggerTime_ms": 1089,
-   "Name": "RobotAudioKeyFrame"
-  },
-  {
    "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
    "angle_deg": 23.9,
    "angleVariability_deg": 0,
@@ -2261,7 +2247,7 @@
     8.1,
     0.0,
     1.53,
-    0.736,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -2282,7 +2268,7 @@
     -7.3,
     0.0,
     1.53,
-    0.736,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -2350,7 +2336,7 @@
     8.1,
     0.0,
     1.53,
-    0.082,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -2371,7 +2357,7 @@
     -7.3,
     0.0,
     1.53,
-    0.082,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -2403,7 +2389,7 @@
     8.1,
     0.0,
     1.53,
-    0.082,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -2424,7 +2410,7 @@
     -7.3,
     0.0,
     1.53,
-    0.082,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -2464,7 +2450,7 @@
     8.1,
     0.0,
     1.53,
-    0.572,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -2485,7 +2471,7 @@
     -7.3,
     0.0,
     1.53,
-    0.572,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -2553,7 +2539,7 @@
     8.1,
     0.0,
     1.53,
-    1.227,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -2574,7 +2560,7 @@
     -7.3,
     0.0,
     1.53,
-    1.227,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -3019,6 +3005,22 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 19.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 1500,
+   "durationTime_ms": 100,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 38.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 1500,
+   "durationTime_ms": 100,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.RobotAudioPointData, AnimationTool",
    "audioName": [
     "Play__Wally_Sfx__Tick"
@@ -3069,12 +3071,20 @@
    "Name": "BackpackLightsKeyFrame"
   },
   {
+   "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
+   "radius_mm": "TURN_IN_PLACE",
+   "speed": -35,
+   "triggerTime_ms": 1500,
+   "durationTime_ms": 99,
+   "Name": "BodyMotionKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
+   "faceAngle": -0.05,
+   "faceCenterX": -0.0,
    "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceScaleX": 1.001,
+   "faceScaleY": 0.999,
    "leftEye": [
     8.1,
     0.0,
@@ -3123,11 +3133,11 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -1.06,
+   "faceCenterX": -1.1,
+   "faceCenterY": 1.1,
+   "faceScaleX": 1.016,
+   "faceScaleY": 0.979,
    "leftEye": [
     8.1,
     0.0,
@@ -3176,11 +3186,11 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -1.97,
+   "faceCenterX": -2.0,
+   "faceCenterY": 2.0,
+   "faceScaleX": 1.03,
+   "faceScaleY": 0.961,
    "leftEye": [
     8.1,
     0.0,
@@ -3228,12 +3238,28 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 22.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 1600,
+   "durationTime_ms": 80,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 35.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 1600,
+   "durationTime_ms": 80,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -1.99,
+   "faceCenterX": -2.0,
+   "faceCenterY": 2.0,
+   "faceScaleX": 1.03,
+   "faceScaleY": 0.96,
    "leftEye": [
     8.1,
     0.0,
@@ -3281,12 +3307,20 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
+   "radius_mm": "TURN_IN_PLACE",
+   "speed": 35,
+   "triggerTime_ms": 1632,
+   "durationTime_ms": 99,
+   "Name": "BodyMotionKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -1.76,
+   "faceCenterX": -1.8,
+   "faceCenterY": 1.8,
+   "faceScaleX": 1.026,
+   "faceScaleY": 0.965,
    "leftEye": [
     8.1,
     0.0,
@@ -3370,12 +3404,28 @@
    "Name": "BackpackLightsKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 25.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 1680,
+   "durationTime_ms": 80,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 32.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 1680,
+   "durationTime_ms": 80,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -0.89,
+   "faceCenterX": -0.9,
+   "faceCenterY": 0.9,
+   "faceScaleX": 1.013,
+   "faceScaleY": 0.982,
    "leftEye": [
     8.1,
     0.0,
@@ -3424,11 +3474,11 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -0.17,
+   "faceCenterX": -0.2,
+   "faceCenterY": 0.2,
+   "faceScaleX": 1.002,
+   "faceScaleY": 0.997,
    "leftEye": [
     8.1,
     0.0,
@@ -3477,8 +3527,8 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
+   "faceAngle": -0.0,
+   "faceCenterX": -0.0,
    "faceCenterY": 0.0,
    "faceScaleX": 1.0,
    "faceScaleY": 1.0,
@@ -3527,6 +3577,14 @@
    "triggerTime_ms": 1749,
    "durationTime_ms": 0,
    "Name": "ProceduralFaceKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 25.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 1760,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
@@ -3582,6 +3640,20 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.RobotAudioPointData, AnimationTool",
+   "audioName": [
+    "Play__Robot_Sfx__Scrn_Blink"
+   ],
+   "audioEventId": [
+    2666670780
+   ],
+   "volume": 1.0,
+   "probability": 1.0,
+   "hasAlts": false,
+   "triggerTime_ms": 1782,
+   "Name": "RobotAudioKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -3592,7 +3664,7 @@
     8.1,
     0.0,
     1.53,
-    1.636,
+    0.736,
     0.0,
     0.6,
     0.6,
@@ -3613,7 +3685,7 @@
     -7.3,
     0.0,
     1.53,
-    1.636,
+    0.736,
     0.0,
     0.6,
     0.6,
@@ -3645,7 +3717,7 @@
     8.1,
     0.0,
     1.53,
-    1.636,
+    0.082,
     0.0,
     0.6,
     0.6,
@@ -3666,7 +3738,7 @@
     -7.3,
     0.0,
     1.53,
-    1.636,
+    0.082,
     0.0,
     0.6,
     0.6,
@@ -3688,6 +3760,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.9,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 1865,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -3698,7 +3778,7 @@
     8.1,
     0.0,
     1.53,
-    1.636,
+    0.082,
     0.0,
     0.6,
     0.6,
@@ -3719,7 +3799,7 @@
     -7.3,
     0.0,
     1.53,
-    1.636,
+    0.082,
     0.0,
     0.6,
     0.6,
@@ -3751,7 +3831,7 @@
     8.1,
     0.0,
     1.53,
-    1.636,
+    0.572,
     0.0,
     0.6,
     0.6,
@@ -3772,7 +3852,7 @@
     -7.3,
     0.0,
     1.53,
-    1.636,
+    0.572,
     0.0,
     0.6,
     0.6,
@@ -3804,6 +3884,67 @@
     8.1,
     0.0,
     1.53,
+    1.227,
+    0.0,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rightEye": [
+    -7.3,
+    0.0,
+    1.53,
+    1.227,
+    0.0,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "triggerTime_ms": 1947,
+   "durationTime_ms": 0,
+   "Name": "ProceduralFaceKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.7,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 1971,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
+   "faceAngle": 0.0,
+   "faceCenterX": 0.0,
+   "faceCenterY": 0.0,
+   "faceScaleX": 1.0,
+   "faceScaleY": 1.0,
+   "leftEye": [
+    8.1,
+    0.0,
+    1.53,
     1.636,
     0.0,
     0.6,
@@ -3842,59 +3983,6 @@
     0.0,
     0.0
    ],
-   "triggerTime_ms": 1947,
-   "durationTime_ms": 0,
-   "Name": "ProceduralFaceKeyFrame"
-  },
-  {
-   "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
-   "leftEye": [
-    8.1,
-    0.0,
-    1.529,
-    1.636,
-    0.0,
-    0.6,
-    0.6,
-    0.6,
-    0.6,
-    0.6,
-    0.6,
-    0.6,
-    0.6,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0
-   ],
-   "rightEye": [
-    -7.3,
-    0.0,
-    1.529,
-    1.636,
-    0.0,
-    0.6,
-    0.6,
-    0.6,
-    0.6,
-    0.6,
-    0.6,
-    0.6,
-    0.6,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0
-   ],
    "triggerTime_ms": 1980,
    "durationTime_ms": 0,
    "Name": "ProceduralFaceKeyFrame"
@@ -3909,7 +3997,7 @@
    "leftEye": [
     8.1,
     0.0,
-    1.529,
+    1.53,
     1.636,
     0.0,
     0.6,
@@ -3930,7 +4018,7 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
+    1.53,
     1.636,
     0.0,
     0.6,
@@ -3962,7 +4050,7 @@
    "leftEye": [
     8.1,
     0.0,
-    1.529,
+    1.53,
     1.636,
     0.0,
     0.6,
@@ -3983,7 +4071,7 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
+    1.53,
     1.636,
     0.0,
     0.6,
@@ -4006,6 +4094,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.3,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 2077,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -4015,7 +4111,7 @@
    "leftEye": [
     8.1,
     0.0,
-    1.529,
+    1.53,
     1.636,
     0.0,
     0.6,
@@ -4036,7 +4132,7 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
+    1.53,
     1.636,
     0.0,
     0.6,
@@ -4068,7 +4164,7 @@
    "leftEye": [
     8.1,
     0.0,
-    1.529,
+    1.53,
     1.636,
     0.0,
     0.6,
@@ -4089,7 +4185,7 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
+    1.53,
     1.636,
     0.0,
     0.6,
@@ -4121,7 +4217,7 @@
    "leftEye": [
     8.1,
     0.0,
-    1.529,
+    1.53,
     1.636,
     0.0,
     0.6,
@@ -4142,7 +4238,7 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
+    1.53,
     1.636,
     0.0,
     0.6,
@@ -4174,8 +4270,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4195,8 +4291,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4218,6 +4314,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.1,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 2182,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -4227,8 +4331,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4248,8 +4352,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4280,8 +4384,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4301,8 +4405,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4333,8 +4437,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4354,8 +4458,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4377,6 +4481,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 2288,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -4386,8 +4498,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4407,8 +4519,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4439,8 +4551,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4460,8 +4572,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4492,8 +4604,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4513,8 +4625,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4536,6 +4648,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 2394,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -4545,8 +4665,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4566,8 +4686,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4598,8 +4718,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4619,8 +4739,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4651,8 +4771,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4672,8 +4792,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4693,6 +4813,22 @@
    "triggerTime_ms": 2475,
    "durationTime_ms": 0,
    "Name": "ProceduralFaceKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 18.7,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 2500,
+   "durationTime_ms": 100,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 38.6,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 2500,
+   "durationTime_ms": 100,
+   "Name": "LiftHeightKeyFrame"
   },
   {
    "$type": "AnimationTool.RobotAudioPointData, AnimationTool",
@@ -4745,6 +4881,14 @@
    "Name": "BackpackLightsKeyFrame"
   },
   {
+   "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
+   "radius_mm": "TURN_IN_PLACE",
+   "speed": 38,
+   "triggerTime_ms": 2500,
+   "durationTime_ms": 99,
+   "Name": "BodyMotionKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -4754,8 +4898,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4775,8 +4919,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4799,16 +4943,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 0.55,
+   "faceCenterX": 0.6,
+   "faceCenterY": 0.6,
+   "faceScaleX": 1.008,
+   "faceScaleY": 0.989,
    "leftEye": [
     8.1,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4828,8 +4972,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4852,16 +4996,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 1.86,
+   "faceCenterX": 1.9,
+   "faceCenterY": 2.1,
+   "faceScaleX": 1.028,
+   "faceScaleY": 0.963,
    "leftEye": [
     8.1,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4881,8 +5025,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4904,17 +5048,33 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 21.8,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 2600,
+   "durationTime_ms": 80,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 35.3,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 2600,
+   "durationTime_ms": 80,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 2.0,
+   "faceCenterX": 2.0,
+   "faceCenterY": 2.2,
+   "faceScaleX": 1.03,
+   "faceScaleY": 0.96,
    "leftEye": [
     8.1,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4934,8 +5094,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4957,17 +5117,25 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
+   "radius_mm": "TURN_IN_PLACE",
+   "speed": -38,
+   "triggerTime_ms": 2632,
+   "durationTime_ms": 99,
+   "Name": "BodyMotionKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 1.88,
+   "faceCenterX": 1.9,
+   "faceCenterY": 2.1,
+   "faceScaleX": 1.028,
+   "faceScaleY": 0.962,
    "leftEye": [
     8.1,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -4987,8 +5155,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5047,16 +5215,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 1.24,
+   "faceCenterX": 1.2,
+   "faceCenterY": 1.4,
+   "faceScaleX": 1.019,
+   "faceScaleY": 0.975,
    "leftEye": [
     8.1,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5076,8 +5244,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
-    1.635,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5099,17 +5267,33 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 25.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 2680,
+   "durationTime_ms": 80,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 32.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 2680,
+   "durationTime_ms": 80,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 0.31,
+   "faceCenterX": 0.3,
+   "faceCenterY": 0.3,
+   "faceScaleX": 1.005,
+   "faceScaleY": 0.994,
    "leftEye": [
     8.1,
     0.0,
-    1.529,
-    1.634,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5129,8 +5313,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
-    1.634,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5153,7 +5337,7 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
+   "faceAngle": 0.02,
    "faceCenterX": 0.0,
    "faceCenterY": 0.0,
    "faceScaleX": 1.0,
@@ -5161,8 +5345,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.529,
-    1.634,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5182,8 +5366,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
-    1.634,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5205,6 +5389,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 25.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 2760,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -5214,8 +5406,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.529,
-    1.634,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5235,8 +5427,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
-    1.634,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5267,8 +5459,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.529,
-    1.634,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5288,8 +5480,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
-    1.634,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5320,8 +5512,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.529,
-    1.634,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5341,8 +5533,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
-    1.634,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5364,6 +5556,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.9,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 2865,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -5373,8 +5573,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.529,
-    1.634,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5394,8 +5594,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.529,
-    1.634,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5426,8 +5626,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.528,
-    1.634,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5447,8 +5647,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.528,
-    1.634,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5479,8 +5679,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.528,
-    1.634,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5500,8 +5700,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.528,
-    1.634,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5532,8 +5732,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.528,
-    1.633,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5553,8 +5753,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.528,
-    1.633,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5576,6 +5776,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.7,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 2971,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -5585,8 +5793,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.528,
-    1.633,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5606,8 +5814,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.528,
-    1.633,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5638,8 +5846,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.528,
-    1.633,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5659,8 +5867,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.528,
-    1.633,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5691,8 +5899,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.528,
-    1.633,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5712,8 +5920,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.528,
-    1.633,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5735,6 +5943,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.3,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 3077,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -5744,8 +5960,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.528,
-    1.633,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5765,8 +5981,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.528,
-    1.633,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5797,8 +6013,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.528,
-    1.633,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5818,8 +6034,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.528,
-    1.633,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5850,8 +6066,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.528,
-    1.632,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5871,8 +6087,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.528,
-    1.632,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5894,6 +6110,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.1,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 3182,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -5903,8 +6127,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.528,
-    1.632,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5924,8 +6148,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.528,
-    1.632,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5956,8 +6180,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.527,
-    1.632,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -5977,8 +6201,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.527,
-    1.632,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6009,8 +6233,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.527,
-    1.632,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6030,8 +6254,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.527,
-    1.632,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6053,6 +6277,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 3288,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -6062,8 +6294,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.527,
-    1.632,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6083,8 +6315,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.527,
-    1.632,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6115,8 +6347,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.527,
-    1.631,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6136,8 +6368,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.527,
-    1.631,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6168,8 +6400,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.527,
-    1.631,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6189,8 +6421,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.527,
-    1.631,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6212,6 +6444,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 3394,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -6221,8 +6461,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.527,
-    1.631,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6242,8 +6482,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.527,
-    1.631,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6274,8 +6514,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.527,
-    1.631,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6295,8 +6535,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.527,
-    1.631,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6327,8 +6567,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.526,
-    1.63,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6348,8 +6588,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.526,
-    1.63,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6380,8 +6620,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.526,
-    1.63,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6401,8 +6641,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.526,
-    1.63,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6422,6 +6662,22 @@
    "triggerTime_ms": 3498,
    "durationTime_ms": 0,
    "Name": "ProceduralFaceKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 18.3,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 3500,
+   "durationTime_ms": 100,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 39.1,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 3500,
+   "durationTime_ms": 100,
+   "Name": "LiftHeightKeyFrame"
   },
   {
    "$type": "AnimationTool.RobotAudioPointData, AnimationTool",
@@ -6474,17 +6730,25 @@
    "Name": "BackpackLightsKeyFrame"
   },
   {
+   "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
+   "radius_mm": "TURN_IN_PLACE",
+   "speed": -42,
+   "triggerTime_ms": 3500,
+   "durationTime_ms": 99,
+   "Name": "BodyMotionKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -0.24,
+   "faceCenterX": -0.2,
+   "faceCenterY": 0.3,
+   "faceScaleX": 1.004,
+   "faceScaleY": 0.995,
    "leftEye": [
     8.1,
     0.0,
-    1.526,
-    1.63,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6504,8 +6768,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.526,
-    1.63,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6528,16 +6792,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -1.63,
+   "faceCenterX": -1.6,
+   "faceCenterY": 2.0,
+   "faceScaleX": 1.024,
+   "faceScaleY": 0.967,
    "leftEye": [
     8.1,
     0.0,
-    1.526,
-    1.63,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6557,8 +6821,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.526,
-    1.63,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6581,16 +6845,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -2.0,
+   "faceCenterX": -2.0,
+   "faceCenterY": 2.4,
+   "faceScaleX": 1.03,
+   "faceScaleY": 0.96,
    "leftEye": [
     8.1,
     0.0,
-    1.526,
-    1.629,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6610,8 +6874,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.526,
-    1.629,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6633,17 +6897,33 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 21.7,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 3600,
+   "durationTime_ms": 80,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 35.6,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 3600,
+   "durationTime_ms": 80,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -1.95,
+   "faceCenterX": -1.9,
+   "faceCenterY": 2.4,
+   "faceScaleX": 1.029,
+   "faceScaleY": 0.961,
    "leftEye": [
     8.1,
     0.0,
-    1.526,
-    1.629,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6663,8 +6943,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.526,
-    1.629,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6684,6 +6964,14 @@
    "triggerTime_ms": 3630,
    "durationTime_ms": 0,
    "Name": "ProceduralFaceKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
+   "radius_mm": "TURN_IN_PLACE",
+   "speed": 42,
+   "triggerTime_ms": 3632,
+   "durationTime_ms": 99,
+   "Name": "BodyMotionKeyFrame"
   },
   {
    "$type": "AnimationTool.BackpackLightsPointData, AnimationTool",
@@ -6723,16 +7011,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -1.51,
+   "faceCenterX": -1.5,
+   "faceCenterY": 1.8,
+   "faceScaleX": 1.023,
+   "faceScaleY": 0.97,
    "leftEye": [
     8.1,
     0.0,
-    1.525,
-    1.629,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6752,8 +7040,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.525,
-    1.629,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6775,17 +7063,33 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 25.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 3680,
+   "durationTime_ms": 80,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 32.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 3680,
+   "durationTime_ms": 80,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -0.51,
+   "faceCenterX": -0.5,
+   "faceCenterY": 0.6,
+   "faceScaleX": 1.008,
+   "faceScaleY": 0.99,
    "leftEye": [
     8.1,
     0.0,
-    1.525,
-    1.628,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6805,8 +7109,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.525,
-    1.628,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6829,16 +7133,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -0.06,
+   "faceCenterX": -0.1,
+   "faceCenterY": 0.1,
+   "faceScaleX": 1.001,
+   "faceScaleY": 0.999,
    "leftEye": [
     8.1,
     0.0,
-    1.525,
-    1.628,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6858,8 +7162,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.525,
-    1.628,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6881,6 +7185,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 25.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 3760,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -6890,8 +7202,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.525,
-    1.628,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6911,8 +7223,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.525,
-    1.628,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6943,8 +7255,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.525,
-    1.627,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6964,8 +7276,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.525,
-    1.627,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -6996,8 +7308,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.524,
-    1.627,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7017,8 +7329,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.524,
-    1.627,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7049,8 +7361,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.524,
-    1.626,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7070,8 +7382,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.524,
-    1.626,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7093,6 +7405,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.9,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 3865,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -7102,8 +7422,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.524,
-    1.626,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7123,8 +7443,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.524,
-    1.626,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7155,8 +7475,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.524,
-    1.626,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7176,8 +7496,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.524,
-    1.626,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7208,8 +7528,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.524,
-    1.625,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7229,8 +7549,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.524,
-    1.625,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7252,6 +7572,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.7,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 3971,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -7261,8 +7589,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.523,
-    1.625,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7282,8 +7610,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.523,
-    1.625,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7314,8 +7642,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.523,
-    1.624,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7335,8 +7663,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.523,
-    1.624,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7367,8 +7695,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.523,
-    1.624,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7388,8 +7716,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.523,
-    1.624,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7411,6 +7739,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.3,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 4077,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -7420,8 +7756,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.523,
-    1.623,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7441,8 +7777,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.523,
-    1.623,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7473,8 +7809,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.522,
-    1.623,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7494,8 +7830,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.522,
-    1.623,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7526,8 +7862,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.522,
-    1.622,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7547,8 +7883,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.522,
-    1.622,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7570,6 +7906,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.1,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 4182,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -7579,8 +7923,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.522,
-    1.622,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7600,8 +7944,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.522,
-    1.622,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7632,8 +7976,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.521,
-    1.621,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7653,8 +7997,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.521,
-    1.621,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7685,8 +8029,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.521,
-    1.621,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7706,8 +8050,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.521,
-    1.621,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7729,6 +8073,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 4288,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -7738,8 +8090,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.521,
-    1.62,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7759,8 +8111,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.521,
-    1.62,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7791,8 +8143,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.521,
-    1.62,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7812,8 +8164,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.521,
-    1.62,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7835,20 +8187,6 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
-   "$type": "AnimationTool.RobotAudioPointData, AnimationTool",
-   "audioName": [
-    "Play__Robot_Sfx__Scrn_Blink"
-   ],
-   "audioEventId": [
-    2666670780
-   ],
-   "volume": 1.0,
-   "probability": 1.0,
-   "hasAlts": false,
-   "triggerTime_ms": 4323,
-   "Name": "RobotAudioKeyFrame"
-  },
-  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -7858,8 +8196,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.52,
-    0.729,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7879,8 +8217,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.52,
-    0.729,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7911,8 +8249,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.52,
-    0.081,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7932,8 +8270,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.52,
-    0.081,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7955,6 +8293,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 4394,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -7964,8 +8310,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.52,
-    0.081,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -7985,8 +8331,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.52,
-    0.081,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8017,8 +8363,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.519,
-    0.566,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8038,8 +8384,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.519,
-    0.566,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8070,8 +8416,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.519,
-    1.213,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8091,8 +8437,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.519,
-    1.213,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8112,6 +8458,22 @@
    "triggerTime_ms": 4488,
    "durationTime_ms": 0,
    "Name": "ProceduralFaceKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 18.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 4500,
+   "durationTime_ms": 100,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 39.7,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 4500,
+   "durationTime_ms": 100,
+   "Name": "LiftHeightKeyFrame"
   },
   {
    "$type": "AnimationTool.RobotAudioPointData, AnimationTool",
@@ -8164,17 +8526,25 @@
    "Name": "BackpackLightsKeyFrame"
   },
   {
+   "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
+   "radius_mm": "TURN_IN_PLACE",
+   "speed": 45,
+   "triggerTime_ms": 4500,
+   "durationTime_ms": 99,
+   "Name": "BodyMotionKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 0.07,
+   "faceCenterX": 0.1,
+   "faceCenterY": 0.1,
+   "faceScaleX": 1.001,
+   "faceScaleY": 0.999,
    "leftEye": [
     8.1,
     0.0,
-    1.518,
-    1.616,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8194,8 +8564,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.518,
-    1.616,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8218,16 +8588,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 1.22,
+   "faceCenterX": 1.2,
+   "faceCenterY": 1.6,
+   "faceScaleX": 1.018,
+   "faceScaleY": 0.976,
    "leftEye": [
     8.1,
     0.0,
-    1.518,
-    1.616,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8247,8 +8617,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.518,
-    1.616,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8271,16 +8641,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 1.98,
+   "faceCenterX": 2.0,
+   "faceCenterY": 2.6,
+   "faceScaleX": 1.03,
+   "faceScaleY": 0.96,
    "leftEye": [
     8.1,
     0.0,
-    1.518,
-    1.615,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8300,8 +8670,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.518,
-    1.615,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8323,17 +8693,33 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 21.5,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 4600,
+   "durationTime_ms": 80,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 35.8,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 4600,
+   "durationTime_ms": 80,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 1.98,
+   "faceCenterX": 2.0,
+   "faceCenterY": 2.6,
+   "faceScaleX": 1.03,
+   "faceScaleY": 0.96,
    "leftEye": [
     8.1,
     0.0,
-    1.517,
-    1.614,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8353,8 +8739,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.517,
-    1.614,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8374,6 +8760,14 @@
    "triggerTime_ms": 4620,
    "durationTime_ms": 0,
    "Name": "ProceduralFaceKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
+   "radius_mm": "TURN_IN_PLACE",
+   "speed": -45,
+   "triggerTime_ms": 4632,
+   "durationTime_ms": 99,
+   "Name": "BodyMotionKeyFrame"
   },
   {
    "$type": "AnimationTool.BackpackLightsPointData, AnimationTool",
@@ -8413,16 +8807,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 1.71,
+   "faceCenterX": 1.7,
+   "faceCenterY": 2.3,
+   "faceScaleX": 1.026,
+   "faceScaleY": 0.966,
    "leftEye": [
     8.1,
     0.0,
-    1.517,
-    1.614,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8442,8 +8836,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.517,
-    1.614,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8465,17 +8859,33 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 25.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 4680,
+   "durationTime_ms": 80,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 32.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 4680,
+   "durationTime_ms": 80,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 0.79,
+   "faceCenterX": 0.8,
+   "faceCenterY": 1.1,
+   "faceScaleX": 1.012,
+   "faceScaleY": 0.984,
    "leftEye": [
     8.1,
     0.0,
-    1.517,
-    1.613,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8495,8 +8905,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.517,
-    1.613,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8519,16 +8929,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 0.13,
+   "faceCenterX": 0.1,
+   "faceCenterY": 0.2,
+   "faceScaleX": 1.002,
+   "faceScaleY": 0.997,
    "leftEye": [
     8.1,
     0.0,
-    1.516,
-    1.612,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8548,8 +8958,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.516,
-    1.612,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8580,8 +8990,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.516,
-    1.611,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8601,8 +9011,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.516,
-    1.611,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8624,6 +9034,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 25.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 4760,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -8633,8 +9051,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.515,
-    1.611,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8654,8 +9072,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.515,
-    1.611,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8686,8 +9104,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.515,
-    1.61,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8707,8 +9125,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.515,
-    1.61,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8739,8 +9157,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.514,
-    1.609,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8760,8 +9178,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.514,
-    1.609,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8783,6 +9201,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.9,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 4865,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -8792,8 +9218,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.514,
-    1.608,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8813,8 +9239,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.514,
-    1.608,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8845,8 +9271,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.514,
-    1.608,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8866,8 +9292,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.514,
-    1.608,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8898,8 +9324,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.513,
-    1.607,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8919,8 +9345,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.513,
-    1.607,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8942,6 +9368,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.7,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 4971,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -8951,8 +9385,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.513,
-    1.606,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -8972,8 +9406,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.513,
-    1.606,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9004,8 +9438,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.512,
-    1.605,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9025,8 +9459,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.512,
-    1.605,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9057,8 +9491,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.512,
-    1.604,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9078,8 +9512,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.512,
-    1.604,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9101,6 +9535,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.3,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 5077,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -9110,8 +9552,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.511,
-    1.603,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9131,8 +9573,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.511,
-    1.603,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9154,6 +9596,20 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.RobotAudioPointData, AnimationTool",
+   "audioName": [
+    "Play__Robot_Sfx__Scrn_Blink"
+   ],
+   "audioEventId": [
+    2666670780
+   ],
+   "volume": 1.0,
+   "probability": 1.0,
+   "hasAlts": false,
+   "triggerTime_ms": 5082,
+   "Name": "RobotAudioKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -9163,8 +9619,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.511,
-    1.602,
+    1.53,
+    0.736,
     0.0,
     0.6,
     0.6,
@@ -9184,8 +9640,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.511,
-    1.602,
+    1.53,
+    0.736,
     0.0,
     0.6,
     0.6,
@@ -9216,8 +9672,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.51,
-    1.602,
+    1.53,
+    0.082,
     0.0,
     0.6,
     0.6,
@@ -9237,8 +9693,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.51,
-    1.602,
+    1.53,
+    0.082,
     0.0,
     0.6,
     0.6,
@@ -9269,8 +9725,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.51,
-    1.601,
+    1.53,
+    0.082,
     0.0,
     0.6,
     0.6,
@@ -9290,8 +9746,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.51,
-    1.601,
+    1.53,
+    0.082,
     0.0,
     0.6,
     0.6,
@@ -9313,6 +9769,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.1,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 5182,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -9322,8 +9786,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.509,
-    1.6,
+    1.53,
+    0.572,
     0.0,
     0.6,
     0.6,
@@ -9343,8 +9807,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.509,
-    1.6,
+    1.53,
+    0.572,
     0.0,
     0.6,
     0.6,
@@ -9375,8 +9839,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.508,
-    1.599,
+    1.53,
+    1.227,
     0.0,
     0.6,
     0.6,
@@ -9396,8 +9860,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.508,
-    1.599,
+    1.53,
+    1.227,
     0.0,
     0.6,
     0.6,
@@ -9428,8 +9892,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.508,
-    1.598,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9449,8 +9913,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.508,
-    1.598,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9472,6 +9936,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 5288,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -9481,8 +9953,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.507,
-    1.597,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9502,8 +9974,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.507,
-    1.597,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9534,8 +10006,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.507,
-    1.596,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9555,8 +10027,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.507,
-    1.596,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9587,8 +10059,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.506,
-    1.595,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9608,8 +10080,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.506,
-    1.595,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9631,6 +10103,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 5394,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -9640,8 +10120,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.506,
-    1.594,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9661,8 +10141,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.506,
-    1.594,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9693,8 +10173,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.505,
-    1.592,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9714,8 +10194,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.505,
-    1.592,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9746,8 +10226,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.504,
-    1.591,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9767,8 +10247,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.504,
-    1.591,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9788,6 +10268,22 @@
    "triggerTime_ms": 5478,
    "durationTime_ms": 0,
    "Name": "ProceduralFaceKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 17.7,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 5500,
+   "durationTime_ms": 100,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 40.2,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 5500,
+   "durationTime_ms": 100,
+   "Name": "LiftHeightKeyFrame"
   },
   {
    "$type": "AnimationTool.RobotAudioPointData, AnimationTool",
@@ -9840,17 +10336,25 @@
    "Name": "BackpackLightsKeyFrame"
   },
   {
+   "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
+   "radius_mm": "TURN_IN_PLACE",
+   "speed": -48,
+   "triggerTime_ms": 5500,
+   "durationTime_ms": 99,
+   "Name": "BodyMotionKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
+   "faceAngle": -0.01,
+   "faceCenterX": -0.0,
    "faceCenterY": 0.0,
    "faceScaleX": 1.0,
    "faceScaleY": 1.0,
    "leftEye": [
     8.1,
     0.0,
-    1.504,
-    1.59,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9870,8 +10374,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.504,
-    1.59,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9894,16 +10398,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -0.68,
+   "faceCenterX": -0.7,
+   "faceCenterY": 1.0,
+   "faceScaleX": 1.01,
+   "faceScaleY": 0.986,
    "leftEye": [
     8.1,
     0.0,
-    1.503,
-    1.589,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9923,8 +10427,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.503,
-    1.589,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9947,16 +10451,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -1.9,
+   "faceCenterX": -1.9,
+   "faceCenterY": 2.7,
+   "faceScaleX": 1.029,
+   "faceScaleY": 0.962,
    "leftEye": [
     8.1,
     0.0,
-    1.502,
-    1.588,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9976,8 +10480,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.502,
-    1.588,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -9999,17 +10503,33 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 21.3,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 5600,
+   "durationTime_ms": 80,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 36.1,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 5600,
+   "durationTime_ms": 80,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -2.0,
+   "faceCenterX": -2.0,
+   "faceCenterY": 2.9,
+   "faceScaleX": 1.03,
+   "faceScaleY": 0.96,
    "leftEye": [
     8.1,
     0.0,
-    1.502,
-    1.587,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10029,8 +10549,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.502,
-    1.587,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10052,17 +10572,25 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
+   "radius_mm": "TURN_IN_PLACE",
+   "speed": 48,
+   "triggerTime_ms": 5632,
+   "durationTime_ms": 99,
+   "Name": "BodyMotionKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -1.84,
+   "faceCenterX": -1.8,
+   "faceCenterY": 2.7,
+   "faceScaleX": 1.028,
+   "faceScaleY": 0.963,
    "leftEye": [
     8.1,
     0.0,
-    1.501,
-    1.586,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10082,8 +10610,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.501,
-    1.586,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10142,16 +10670,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -1.14,
+   "faceCenterX": -1.1,
+   "faceCenterY": 1.7,
+   "faceScaleX": 1.017,
+   "faceScaleY": 0.977,
    "leftEye": [
     8.1,
     0.0,
-    1.5,
-    1.584,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10171,8 +10699,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.5,
-    1.584,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10194,17 +10722,33 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 25.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 5680,
+   "durationTime_ms": 80,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 32.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 5680,
+   "durationTime_ms": 80,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -0.26,
+   "faceCenterX": -0.3,
+   "faceCenterY": 0.4,
+   "faceScaleX": 1.004,
+   "faceScaleY": 0.995,
    "leftEye": [
     8.1,
     0.0,
-    1.5,
-    1.583,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10224,8 +10768,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.5,
-    1.583,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10248,16 +10792,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
+   "faceAngle": -0.01,
+   "faceCenterX": -0.0,
    "faceCenterY": 0.0,
    "faceScaleX": 1.0,
    "faceScaleY": 1.0,
    "leftEye": [
     8.1,
     0.0,
-    1.499,
-    1.582,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10277,8 +10821,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.499,
-    1.582,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10300,6 +10844,22 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 25.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 5760,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 32.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 5760,
+   "durationTime_ms": 90,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -10309,8 +10869,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.498,
-    1.581,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10330,8 +10890,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.498,
-    1.581,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10362,8 +10922,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.497,
-    1.579,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10383,8 +10943,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.497,
-    1.579,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10415,8 +10975,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.497,
-    1.578,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10436,8 +10996,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.497,
-    1.578,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10459,6 +11019,22 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 32.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 5850,
+   "durationTime_ms": 140,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.9,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 5865,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -10468,8 +11044,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.496,
-    1.577,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10489,8 +11065,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.496,
-    1.577,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10521,8 +11097,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.495,
-    1.575,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10542,8 +11118,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.495,
-    1.575,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10574,8 +11150,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.494,
-    1.574,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10595,8 +11171,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.494,
-    1.574,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10618,6 +11194,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.7,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 5971,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -10627,8 +11211,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.494,
-    1.573,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10648,8 +11232,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.494,
-    1.573,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10680,8 +11264,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.493,
-    1.571,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10701,8 +11285,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.493,
-    1.571,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10733,8 +11317,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.492,
-    1.57,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10754,8 +11338,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.492,
-    1.57,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10786,8 +11370,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.491,
-    1.568,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10807,8 +11391,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.491,
-    1.568,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10830,6 +11414,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.3,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 6077,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -10839,8 +11431,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.49,
-    1.567,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10860,8 +11452,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.49,
-    1.567,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10892,8 +11484,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.49,
-    1.565,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10913,8 +11505,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.49,
-    1.565,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10945,8 +11537,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.489,
-    1.564,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10966,8 +11558,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.489,
-    1.564,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -10989,6 +11581,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.1,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 6182,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -10998,8 +11598,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.488,
-    1.562,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11019,8 +11619,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.488,
-    1.562,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11051,8 +11651,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.487,
-    1.561,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11072,8 +11672,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.487,
-    1.561,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11104,8 +11704,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.486,
-    1.559,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11125,8 +11725,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.486,
-    1.559,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11148,6 +11748,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 6288,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -11157,8 +11765,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.485,
-    1.558,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11178,8 +11786,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.485,
-    1.558,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11210,8 +11818,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.484,
-    1.556,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11231,8 +11839,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.484,
-    1.556,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11263,8 +11871,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.483,
-    1.554,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11284,8 +11892,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.483,
-    1.554,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11307,6 +11915,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 6394,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -11316,8 +11932,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.482,
-    1.553,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11337,8 +11953,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.482,
-    1.553,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11369,8 +11985,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.481,
-    1.551,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11390,8 +12006,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.481,
-    1.551,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11422,8 +12038,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.48,
-    1.549,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11443,8 +12059,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.48,
-    1.549,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11464,6 +12080,22 @@
    "triggerTime_ms": 6468,
    "durationTime_ms": 0,
    "Name": "ProceduralFaceKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 17.3,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 6500,
+   "durationTime_ms": 100,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 40.8,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 6500,
+   "durationTime_ms": 100,
+   "Name": "LiftHeightKeyFrame"
   },
   {
    "$type": "AnimationTool.RobotAudioPointData, AnimationTool",
@@ -11516,6 +12148,14 @@
    "Name": "BackpackLightsKeyFrame"
   },
   {
+   "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
+   "radius_mm": "TURN_IN_PLACE",
+   "speed": 52,
+   "triggerTime_ms": 6500,
+   "durationTime_ms": 99,
+   "Name": "BodyMotionKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -11525,8 +12165,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.479,
-    1.548,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11546,8 +12186,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.479,
-    1.548,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11570,16 +12210,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 0.31,
+   "faceCenterX": 0.3,
+   "faceCenterY": 0.5,
+   "faceScaleX": 1.005,
+   "faceScaleY": 0.994,
    "leftEye": [
     8.1,
     0.0,
-    1.478,
-    1.546,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11599,8 +12239,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.478,
-    1.546,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11623,16 +12263,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 1.71,
+   "faceCenterX": 1.7,
+   "faceCenterY": 2.7,
+   "faceScaleX": 1.026,
+   "faceScaleY": 0.966,
    "leftEye": [
     8.1,
     0.0,
-    1.477,
-    1.544,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11652,8 +12292,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.477,
-    1.544,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11676,17 +12316,17 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 2,
+   "faceCenterX": 2,
+   "faceCenterY": 3.1,
+   "faceScaleX": 1.03,
+   "faceScaleY": 0.96,
    "leftEye": [
     8.1,
-    0.0,
-    1.476,
-    1.542,
-    0.0,
+    0,
+    1.53,
+    1.636,
+    0,
     0.6,
     0.6,
     0.6,
@@ -11695,19 +12335,19 @@
     0.6,
     0.6,
     0.6,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
    ],
    "rightEye": [
     -7.3,
-    0.0,
-    1.476,
-    1.542,
-    0.0,
+    0,
+    1.53,
+    1.636,
+    0,
     0.6,
     0.6,
     0.6,
@@ -11716,29 +12356,53 @@
     0.6,
     0.6,
     0.6,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
    ],
    "triggerTime_ms": 6600,
    "durationTime_ms": 0,
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 21.2,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 6600,
+   "durationTime_ms": 80,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 36.4,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 6600,
+   "durationTime_ms": 80,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
+   "radius_mm": "TURN_IN_PLACE",
+   "speed": -52,
+   "triggerTime_ms": 6632,
+   "durationTime_ms": 99,
+   "Name": "BodyMotionKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 1.93,
+   "faceCenterX": 1.9,
+   "faceCenterY": 3.0,
+   "faceScaleX": 1.029,
+   "faceScaleY": 0.961,
    "leftEye": [
     8.1,
     0.0,
-    1.475,
-    1.541,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11758,8 +12422,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.475,
-    1.541,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11818,16 +12482,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 1.44,
+   "faceCenterX": 1.4,
+   "faceCenterY": 2.2,
+   "faceScaleX": 1.022,
+   "faceScaleY": 0.971,
    "leftEye": [
     8.1,
     0.0,
-    1.475,
-    1.539,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11847,8 +12511,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.475,
-    1.539,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11870,17 +12534,33 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 25.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 6680,
+   "durationTime_ms": 80,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 32.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 6680,
+   "durationTime_ms": 80,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 0.44,
+   "faceCenterX": 0.4,
+   "faceCenterY": 0.7,
+   "faceScaleX": 1.007,
+   "faceScaleY": 0.991,
    "leftEye": [
     8.1,
     0.0,
-    1.474,
-    1.538,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11900,8 +12580,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.474,
-    1.538,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11924,16 +12604,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
+   "faceAngle": 0.04,
    "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceCenterY": 0.1,
+   "faceScaleX": 1.001,
+   "faceScaleY": 0.999,
    "leftEye": [
     8.1,
     0.0,
-    1.473,
-    1.536,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11953,8 +12633,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.473,
-    1.536,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -11976,6 +12656,22 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 25.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 6760,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 32.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 6760,
+   "durationTime_ms": 90,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -11985,8 +12681,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.472,
-    1.534,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12006,8 +12702,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.472,
-    1.534,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12038,8 +12734,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.471,
-    1.533,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12059,8 +12755,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.471,
-    1.533,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12091,8 +12787,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.47,
-    1.531,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12112,8 +12808,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.47,
-    1.531,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12135,6 +12831,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 32.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 6850,
+   "durationTime_ms": 140,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -12144,8 +12848,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.469,
     1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12165,8 +12869,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.469,
     1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12188,6 +12892,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.9,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 6865,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -12197,8 +12909,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.468,
-    1.528,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12218,8 +12930,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.468,
-    1.528,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12250,8 +12962,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.468,
-    1.527,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12271,8 +12983,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.468,
-    1.527,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12303,8 +13015,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.467,
-    1.525,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12324,8 +13036,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.467,
-    1.525,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12347,6 +13059,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.7,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 6971,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -12356,8 +13076,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.466,
-    1.524,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12377,8 +13097,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.466,
-    1.524,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12409,8 +13129,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.465,
-    1.523,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12430,8 +13150,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.465,
-    1.523,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12462,8 +13182,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.464,
-    1.521,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12483,8 +13203,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.464,
-    1.521,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12506,6 +13226,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.3,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 7077,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -12515,8 +13243,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.464,
-    1.52,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12536,8 +13264,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.464,
-    1.52,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12568,8 +13296,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.463,
-    1.518,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12589,8 +13317,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.463,
-    1.518,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12621,8 +13349,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.462,
-    1.517,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12642,8 +13370,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.462,
-    1.517,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12665,6 +13393,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.1,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 7182,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -12674,8 +13410,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.461,
-    1.516,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12695,8 +13431,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.461,
-    1.516,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12718,20 +13454,6 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
-   "$type": "AnimationTool.RobotAudioPointData, AnimationTool",
-   "audioName": [
-    "Play__Robot_Sfx__Scrn_Blink"
-   ],
-   "audioEventId": [
-    2666670780
-   ],
-   "volume": 1.0,
-   "probability": 1.0,
-   "hasAlts": false,
-   "triggerTime_ms": 7194,
-   "Name": "RobotAudioKeyFrame"
-  },
-  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -12741,8 +13463,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.461,
-    0.682,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12762,8 +13484,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.461,
-    0.682,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12794,8 +13516,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.46,
-    0.076,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12815,8 +13537,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.46,
-    0.076,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12838,6 +13560,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 7288,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -12847,8 +13577,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.459,
-    0.076,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12868,8 +13598,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.459,
-    0.076,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12900,8 +13630,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.458,
-    0.529,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12921,8 +13651,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.458,
-    0.529,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12953,8 +13683,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.458,
-    1.132,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -12974,8 +13704,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.458,
-    1.132,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13006,8 +13736,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.457,
-    1.508,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13027,8 +13757,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.457,
-    1.508,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13050,6 +13780,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 7394,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -13059,8 +13797,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.456,
-    1.507,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13080,8 +13818,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.456,
-    1.507,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13112,8 +13850,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.456,
-    1.506,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13133,8 +13871,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.456,
-    1.506,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13165,8 +13903,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.455,
-    1.505,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13186,8 +13924,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.455,
-    1.505,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13207,6 +13945,22 @@
    "triggerTime_ms": 7491,
    "durationTime_ms": 0,
    "Name": "ProceduralFaceKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 17.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 7500,
+   "durationTime_ms": 100,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 41.3,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 7500,
+   "durationTime_ms": 100,
+   "Name": "LiftHeightKeyFrame"
   },
   {
    "$type": "AnimationTool.RobotAudioPointData, AnimationTool",
@@ -13259,17 +14013,25 @@
    "Name": "BackpackLightsKeyFrame"
   },
   {
+   "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
+   "radius_mm": "TURN_IN_PLACE",
+   "speed": -55,
+   "triggerTime_ms": 7500,
+   "durationTime_ms": 99,
+   "Name": "BodyMotionKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -0.11,
+   "faceCenterX": -0.1,
+   "faceCenterY": 0.2,
+   "faceScaleX": 1.002,
+   "faceScaleY": 0.998,
    "leftEye": [
     8.1,
     0.0,
-    1.454,
-    1.504,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13289,8 +14051,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.454,
-    1.504,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13313,16 +14075,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -1.36,
+   "faceCenterX": -1.4,
+   "faceCenterY": 2.3,
+   "faceScaleX": 1.02,
+   "faceScaleY": 0.973,
    "leftEye": [
     8.1,
     0.0,
-    1.454,
-    1.503,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13342,8 +14104,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.454,
-    1.503,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13366,16 +14128,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -1.99,
+   "faceCenterX": -2.0,
+   "faceCenterY": 3.3,
+   "faceScaleX": 1.03,
+   "faceScaleY": 0.96,
    "leftEye": [
     8.1,
     0.0,
-    1.453,
-    1.502,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13395,8 +14157,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.453,
-    1.502,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13418,17 +14180,33 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 21.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 7600,
+   "durationTime_ms": 80,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 36.7,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 7600,
+   "durationTime_ms": 80,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -1.98,
+   "faceCenterX": -2.0,
+   "faceCenterY": 3.3,
+   "faceScaleX": 1.03,
+   "faceScaleY": 0.96,
    "leftEye": [
     8.1,
     0.0,
-    1.453,
-    1.501,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13448,8 +14226,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.453,
-    1.501,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13469,6 +14247,14 @@
    "triggerTime_ms": 7623,
    "durationTime_ms": 0,
    "Name": "ProceduralFaceKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
+   "radius_mm": "TURN_IN_PLACE",
+   "speed": 55,
+   "triggerTime_ms": 7632,
+   "durationTime_ms": 99,
+   "Name": "BodyMotionKeyFrame"
   },
   {
    "$type": "AnimationTool.BackpackLightsPointData, AnimationTool",
@@ -13508,16 +14294,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -1.66,
+   "faceCenterX": -1.7,
+   "faceCenterY": 2.8,
+   "faceScaleX": 1.025,
+   "faceScaleY": 0.967,
    "leftEye": [
     8.1,
     0.0,
-    1.452,
-    1.5,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13537,8 +14323,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.452,
-    1.5,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13560,17 +14346,33 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 25.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 7680,
+   "durationTime_ms": 80,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 32.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 7680,
+   "durationTime_ms": 80,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -0.7,
+   "faceCenterX": -0.7,
+   "faceCenterY": 1.2,
+   "faceScaleX": 1.01,
+   "faceScaleY": 0.986,
    "leftEye": [
     8.1,
     0.0,
-    1.451,
-    1.499,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13590,8 +14392,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.451,
-    1.499,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13614,16 +14416,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -0.11,
+   "faceCenterX": -0.1,
+   "faceCenterY": 0.2,
+   "faceScaleX": 1.002,
+   "faceScaleY": 0.998,
    "leftEye": [
     8.1,
     0.0,
-    1.451,
-    1.498,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13643,8 +14445,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.451,
-    1.498,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13667,16 +14469,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
+   "faceAngle": -0.0,
+   "faceCenterX": -0.0,
    "faceCenterY": 0.0,
    "faceScaleX": 1.0,
    "faceScaleY": 1.0,
    "leftEye": [
     8.1,
     0.0,
-    1.45,
-    1.497,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13696,8 +14498,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.45,
-    1.497,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13719,6 +14521,22 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 25.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 7760,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 32.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 7760,
+   "durationTime_ms": 90,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -13728,8 +14546,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.45,
-    1.496,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13749,8 +14567,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.45,
-    1.496,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13781,8 +14599,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.449,
-    1.495,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13802,8 +14620,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.449,
-    1.495,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13825,6 +14643,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 32.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 7850,
+   "durationTime_ms": 140,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -13834,8 +14660,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.449,
-    1.494,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13855,8 +14681,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.449,
-    1.494,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13878,6 +14704,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.9,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 7865,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -13887,8 +14721,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.448,
-    1.493,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13908,8 +14742,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.448,
-    1.493,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13940,8 +14774,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.448,
-    1.492,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13961,8 +14795,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.448,
-    1.492,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -13993,8 +14827,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.447,
-    1.491,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14014,8 +14848,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.447,
-    1.491,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14037,6 +14871,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.7,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 7971,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -14046,8 +14888,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.447,
-    1.49,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14067,8 +14909,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.447,
-    1.49,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14099,8 +14941,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.446,
-    1.489,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14120,8 +14962,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.446,
-    1.489,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14152,8 +14994,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.446,
-    1.488,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14173,8 +15015,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.446,
-    1.488,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14196,6 +15038,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.3,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 8077,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -14205,8 +15055,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.445,
-    1.488,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14226,8 +15076,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.445,
-    1.488,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14258,8 +15108,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.445,
-    1.487,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14279,8 +15129,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.445,
-    1.487,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14311,8 +15161,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.444,
-    1.486,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14332,8 +15182,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.444,
-    1.486,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14355,6 +15205,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.1,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 8182,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -14364,8 +15222,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.444,
-    1.485,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14385,8 +15243,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.444,
-    1.485,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14417,8 +15275,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.443,
-    1.484,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14438,8 +15296,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.443,
-    1.484,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14470,8 +15328,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.443,
-    1.484,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14491,8 +15349,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.443,
-    1.484,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14523,8 +15381,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.443,
-    1.483,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14544,8 +15402,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.443,
-    1.483,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14567,6 +15425,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 8288,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -14576,8 +15442,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.442,
-    1.482,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14597,8 +15463,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.442,
-    1.482,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14629,8 +15495,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.442,
-    1.482,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14650,8 +15516,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.442,
-    1.482,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14682,8 +15548,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.441,
-    1.481,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14703,8 +15569,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.441,
-    1.481,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14726,6 +15592,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 8394,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -14735,8 +15609,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.441,
-    1.48,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14756,8 +15630,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.441,
-    1.48,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14788,8 +15662,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.441,
-    1.48,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14809,8 +15683,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.441,
-    1.48,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14841,8 +15715,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.44,
-    1.479,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14862,8 +15736,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.44,
-    1.479,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14883,6 +15757,22 @@
    "triggerTime_ms": 8481,
    "durationTime_ms": 0,
    "Name": "ProceduralFaceKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 16.7,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 8500,
+   "durationTime_ms": 100,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 41.9,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 8500,
+   "durationTime_ms": 100,
+   "Name": "LiftHeightKeyFrame"
   },
   {
    "$type": "AnimationTool.RobotAudioPointData, AnimationTool",
@@ -14935,8 +15825,16 @@
    "Name": "BackpackLightsKeyFrame"
   },
   {
+   "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
+   "radius_mm": "TURN_IN_PLACE",
+   "speed": 58,
+   "triggerTime_ms": 8500,
+   "durationTime_ms": 99,
+   "Name": "BodyMotionKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
+   "faceAngle": 0.02,
    "faceCenterX": 0.0,
    "faceCenterY": 0.0,
    "faceScaleX": 1.0,
@@ -14944,8 +15842,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.44,
-    1.478,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14965,8 +15863,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.44,
-    1.478,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -14988,17 +15886,31 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.RobotAudioPointData, AnimationTool",
+   "audioName": [
+    "Play__Robot_Sfx__Scrn_Blink"
+   ],
+   "audioEventId": [
+    2666670780
+   ],
+   "volume": 1.0,
+   "probability": 1.0,
+   "hasAlts": false,
+   "triggerTime_ms": 8514,
+   "Name": "RobotAudioKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 0.83,
+   "faceCenterX": 0.8,
+   "faceCenterY": 1.5,
+   "faceScaleX": 1.012,
+   "faceScaleY": 0.983,
    "leftEye": [
     8.1,
     0.0,
-    1.44,
-    1.478,
+    1.53,
+    0.736,
     0.0,
     0.6,
     0.6,
@@ -15018,8 +15930,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.44,
-    1.478,
+    1.53,
+    0.736,
     0.0,
     0.6,
     0.6,
@@ -15042,16 +15954,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 1.94,
+   "faceCenterX": 1.9,
+   "faceCenterY": 3.4,
+   "faceScaleX": 1.029,
+   "faceScaleY": 0.961,
    "leftEye": [
     8.1,
     0.0,
-    1.439,
-    1.477,
+    1.53,
+    0.082,
     0.0,
     0.6,
     0.6,
@@ -15071,8 +15983,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.439,
-    1.477,
+    1.53,
+    0.082,
     0.0,
     0.6,
     0.6,
@@ -15094,17 +16006,33 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 20.8,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 8600,
+   "durationTime_ms": 80,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 36.9,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 8600,
+   "durationTime_ms": 80,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 2.0,
+   "faceCenterX": 2.0,
+   "faceCenterY": 3.5,
+   "faceScaleX": 1.03,
+   "faceScaleY": 0.96,
    "leftEye": [
     8.1,
     0.0,
-    1.439,
-    1.477,
+    1.53,
+    0.082,
     0.0,
     0.6,
     0.6,
@@ -15124,8 +16052,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.439,
-    1.477,
+    1.53,
+    0.082,
     0.0,
     0.6,
     0.6,
@@ -15147,17 +16075,25 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
+   "radius_mm": "TURN_IN_PLACE",
+   "speed": -58,
+   "triggerTime_ms": 8632,
+   "durationTime_ms": 99,
+   "Name": "BodyMotionKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 1.81,
+   "faceCenterX": 1.8,
+   "faceCenterY": 3.2,
+   "faceScaleX": 1.027,
+   "faceScaleY": 0.964,
    "leftEye": [
     8.1,
     0.0,
-    1.439,
-    1.476,
+    1.53,
+    0.572,
     0.0,
     0.6,
     0.6,
@@ -15177,8 +16113,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.439,
-    1.476,
+    1.53,
+    0.572,
     0.0,
     0.6,
     0.6,
@@ -15237,16 +16173,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 1.04,
+   "faceCenterX": 1.0,
+   "faceCenterY": 1.8,
+   "faceScaleX": 1.016,
+   "faceScaleY": 0.979,
    "leftEye": [
     8.1,
     0.0,
-    1.438,
-    1.475,
+    1.53,
+    1.227,
     0.0,
     0.6,
     0.6,
@@ -15266,8 +16202,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.438,
-    1.475,
+    1.53,
+    1.227,
     0.0,
     0.6,
     0.6,
@@ -15289,17 +16225,33 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 25.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 8680,
+   "durationTime_ms": 80,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 32.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 8680,
+   "durationTime_ms": 80,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 0.22,
+   "faceCenterX": 0.2,
+   "faceCenterY": 0.4,
+   "faceScaleX": 1.003,
+   "faceScaleY": 0.996,
    "leftEye": [
     8.1,
     0.0,
-    1.438,
-    1.475,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15319,8 +16271,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.438,
-    1.475,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15343,7 +16295,7 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
+   "faceAngle": 0.01,
    "faceCenterX": 0.0,
    "faceCenterY": 0.0,
    "faceScaleX": 1.0,
@@ -15351,8 +16303,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.438,
-    1.474,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15372,8 +16324,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.438,
-    1.474,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15395,6 +16347,22 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 25.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 8760,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 32.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 8760,
+   "durationTime_ms": 90,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -15404,8 +16372,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.437,
-    1.474,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15425,8 +16393,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.437,
-    1.474,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15457,8 +16425,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.437,
-    1.473,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15478,8 +16446,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.437,
-    1.473,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15510,8 +16478,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.437,
-    1.473,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15531,8 +16499,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.437,
-    1.473,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15554,6 +16522,22 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 32.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 8850,
+   "durationTime_ms": 140,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.9,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 8865,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -15563,8 +16547,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.436,
-    1.472,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15584,8 +16568,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.436,
-    1.472,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15616,8 +16600,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.436,
-    1.472,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15637,8 +16621,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.436,
-    1.472,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15669,8 +16653,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.436,
-    1.471,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15690,8 +16674,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.436,
-    1.471,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15713,6 +16697,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.7,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 8971,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -15722,8 +16714,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.436,
-    1.471,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15743,8 +16735,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.436,
-    1.471,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15775,8 +16767,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.435,
-    1.47,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15796,8 +16788,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.435,
-    1.47,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15828,8 +16820,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.435,
-    1.47,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15849,8 +16841,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.435,
-    1.47,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15881,8 +16873,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.435,
-    1.47,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15902,8 +16894,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.435,
-    1.47,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15925,6 +16917,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.3,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 9077,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -15934,8 +16934,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.435,
-    1.469,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15955,8 +16955,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.435,
-    1.469,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -15987,8 +16987,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.435,
-    1.469,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16008,8 +17008,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.435,
-    1.469,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16040,8 +17040,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.434,
-    1.468,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16061,8 +17061,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.434,
-    1.468,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16084,6 +17084,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.1,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 9182,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -16093,8 +17101,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.434,
-    1.468,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16114,8 +17122,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.434,
-    1.468,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16146,8 +17154,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.434,
-    1.468,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16167,8 +17175,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.434,
-    1.468,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16199,8 +17207,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.434,
-    1.467,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16220,8 +17228,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.434,
-    1.467,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16243,6 +17251,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 9288,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -16252,8 +17268,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.433,
-    1.467,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16273,8 +17289,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.433,
-    1.467,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16305,8 +17321,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.433,
-    1.467,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16326,8 +17342,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.433,
-    1.467,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16358,8 +17374,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.433,
-    1.466,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16379,8 +17395,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.433,
-    1.466,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16402,6 +17418,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 9394,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -16411,8 +17435,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.433,
-    1.466,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16432,8 +17456,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.433,
-    1.466,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16464,8 +17488,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.433,
-    1.466,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16485,8 +17509,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.433,
-    1.466,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16517,8 +17541,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.433,
-    1.465,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16538,8 +17562,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.433,
-    1.465,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16559,6 +17583,22 @@
    "triggerTime_ms": 9471,
    "durationTime_ms": 0,
    "Name": "ProceduralFaceKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 16.3,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 9500,
+   "durationTime_ms": 100,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 42.4,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 9500,
+   "durationTime_ms": 100,
+   "Name": "LiftHeightKeyFrame"
   },
   {
    "$type": "AnimationTool.RobotAudioPointData, AnimationTool",
@@ -16611,17 +17651,25 @@
    "Name": "BackpackLightsKeyFrame"
   },
   {
+   "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
+   "radius_mm": "TURN_IN_PLACE",
+   "speed": -62,
+   "triggerTime_ms": 9500,
+   "durationTime_ms": 99,
+   "Name": "BodyMotionKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
+   "faceAngle": -0.0,
+   "faceCenterX": -0.0,
    "faceCenterY": 0.0,
    "faceScaleX": 1.0,
    "faceScaleY": 1.0,
    "leftEye": [
     8.1,
     0.0,
-    1.432,
-    1.465,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16641,8 +17689,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.432,
-    1.465,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16665,16 +17713,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -0.41,
+   "faceCenterX": -0.4,
+   "faceCenterY": 0.8,
+   "faceScaleX": 1.006,
+   "faceScaleY": 0.992,
    "leftEye": [
     8.1,
     0.0,
-    1.432,
-    1.465,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16694,8 +17742,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.432,
-    1.465,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16718,16 +17766,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -1.78,
+   "faceCenterX": -1.8,
+   "faceCenterY": 3.4,
+   "faceScaleX": 1.027,
+   "faceScaleY": 0.964,
    "leftEye": [
     8.1,
     0.0,
-    1.432,
-    1.465,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16747,8 +17795,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.432,
-    1.465,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16770,17 +17818,33 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 20.7,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 9600,
+   "durationTime_ms": 80,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 37.2,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 9600,
+   "durationTime_ms": 80,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -2.0,
+   "faceCenterX": -2.0,
+   "faceCenterY": 3.8,
+   "faceScaleX": 1.03,
+   "faceScaleY": 0.96,
    "leftEye": [
     8.1,
     0.0,
-    1.432,
-    1.464,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16800,8 +17864,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.432,
-    1.464,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16823,17 +17887,25 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
+   "radius_mm": "TURN_IN_PLACE",
+   "speed": 62,
+   "triggerTime_ms": 9632,
+   "durationTime_ms": 99,
+   "Name": "BodyMotionKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -1.91,
+   "faceCenterX": -1.9,
+   "faceCenterY": 3.6,
+   "faceScaleX": 1.029,
+   "faceScaleY": 0.962,
    "leftEye": [
     8.1,
     0.0,
-    1.432,
-    1.464,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16853,8 +17925,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.432,
-    1.464,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16913,16 +17985,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -1.36,
+   "faceCenterX": -1.4,
+   "faceCenterY": 2.6,
+   "faceScaleX": 1.02,
+   "faceScaleY": 0.973,
    "leftEye": [
     8.1,
     0.0,
-    1.432,
-    1.464,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16942,8 +18014,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.432,
-    1.464,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16965,17 +18037,33 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 25.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 9680,
+   "durationTime_ms": 80,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 32.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 9680,
+   "durationTime_ms": 80,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": -0.38,
+   "faceCenterX": -0.4,
+   "faceCenterY": 0.7,
+   "faceScaleX": 1.006,
+   "faceScaleY": 0.992,
    "leftEye": [
     8.1,
     0.0,
-    1.432,
-    1.464,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -16995,8 +18083,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.432,
-    1.464,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17019,16 +18107,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
+   "faceAngle": -0.03,
+   "faceCenterX": -0.0,
+   "faceCenterY": 0.1,
    "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceScaleY": 0.999,
    "leftEye": [
     8.1,
     0.0,
-    1.431,
-    1.463,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17048,8 +18136,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.431,
-    1.463,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17071,6 +18159,22 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 25.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 9760,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 32.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 9760,
+   "durationTime_ms": 90,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -17080,8 +18184,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.431,
-    1.463,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17101,8 +18205,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.431,
-    1.463,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17133,8 +18237,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.431,
-    1.463,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17154,8 +18258,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.431,
-    1.463,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17186,8 +18290,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.431,
-    1.463,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17207,8 +18311,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.431,
-    1.463,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17230,6 +18334,22 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 32.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 9850,
+   "durationTime_ms": 140,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.9,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 9865,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -17239,8 +18359,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.431,
-    1.463,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17260,8 +18380,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.431,
-    1.463,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17292,8 +18412,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.431,
-    1.462,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17313,8 +18433,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.431,
-    1.462,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17345,8 +18465,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.431,
-    1.462,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17366,8 +18486,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.431,
-    1.462,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17398,8 +18518,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.431,
-    1.462,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17419,8 +18539,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.431,
-    1.462,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17442,6 +18562,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.7,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 9971,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -17451,8 +18579,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.431,
-    1.462,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17472,8 +18600,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.431,
-    1.462,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17504,8 +18632,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.431,
-    1.462,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17525,8 +18653,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.431,
-    1.462,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17557,8 +18685,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.43,
-    1.462,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17578,8 +18706,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.43,
-    1.462,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17601,6 +18729,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.3,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 10077,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -17610,8 +18746,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.43,
-    1.462,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17631,8 +18767,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.43,
-    1.462,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17663,8 +18799,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.43,
-    1.461,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17684,8 +18820,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.43,
-    1.461,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17716,8 +18852,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.43,
-    1.461,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17737,8 +18873,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.43,
-    1.461,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17760,6 +18896,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.1,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 10182,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -17769,8 +18913,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.43,
-    1.461,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17790,8 +18934,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.43,
-    1.461,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17822,8 +18966,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.43,
-    1.461,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17843,8 +18987,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.43,
-    1.461,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17875,8 +19019,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.43,
-    1.461,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17896,8 +19040,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.43,
-    1.461,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17919,6 +19063,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 10288,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -17928,8 +19080,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.43,
-    1.461,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17949,8 +19101,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.43,
-    1.461,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -17981,8 +19133,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.43,
-    1.461,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18002,8 +19154,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.43,
-    1.461,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18034,8 +19186,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.43,
-    1.461,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18055,8 +19207,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.43,
-    1.461,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18078,6 +19230,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 10394,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -18087,8 +19247,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.43,
-    1.461,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18108,8 +19268,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.43,
-    1.461,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18140,8 +19300,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.43,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18161,8 +19321,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.43,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18193,8 +19353,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.43,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18214,8 +19374,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.43,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18246,8 +19406,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.43,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18267,8 +19427,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.43,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18288,6 +19448,22 @@
    "triggerTime_ms": 10494,
    "durationTime_ms": 0,
    "Name": "ProceduralFaceKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 16.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 10500,
+   "durationTime_ms": 100,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 43.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 10500,
+   "durationTime_ms": 100,
+   "Name": "LiftHeightKeyFrame"
   },
   {
    "$type": "AnimationTool.RobotAudioPointData, AnimationTool",
@@ -18340,17 +19516,25 @@
    "Name": "BackpackLightsKeyFrame"
   },
   {
+   "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
+   "radius_mm": "TURN_IN_PLACE",
+   "speed": 65,
+   "triggerTime_ms": 10500,
+   "durationTime_ms": 99,
+   "Name": "BodyMotionKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 0.16,
+   "faceCenterX": 0.2,
+   "faceCenterY": 0.3,
+   "faceScaleX": 1.002,
+   "faceScaleY": 0.997,
    "leftEye": [
     8.1,
     0.0,
-    1.43,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18370,8 +19554,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.43,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18394,16 +19578,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 1.49,
+   "faceCenterX": 1.5,
+   "faceCenterY": 3.0,
+   "faceScaleX": 1.022,
+   "faceScaleY": 0.97,
    "leftEye": [
     8.1,
     0.0,
-    1.43,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18423,8 +19607,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.43,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18447,16 +19631,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 2.0,
+   "faceCenterX": 2.0,
+   "faceCenterY": 4.0,
+   "faceScaleX": 1.03,
+   "faceScaleY": 0.96,
    "leftEye": [
     8.1,
     0.0,
-    1.43,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18476,8 +19660,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.43,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18499,17 +19683,33 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 20.5,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 10600,
+   "durationTime_ms": 80,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 37.5,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 10600,
+   "durationTime_ms": 80,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 1.97,
+   "faceCenterX": 2.0,
+   "faceCenterY": 3.9,
+   "faceScaleX": 1.029,
+   "faceScaleY": 0.961,
    "leftEye": [
     8.1,
     0.0,
-    1.43,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18529,8 +19729,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.43,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18550,6 +19750,14 @@
    "triggerTime_ms": 10626,
    "durationTime_ms": 0,
    "Name": "ProceduralFaceKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.BodyMotionPointData, AnimationTool",
+   "radius_mm": "TURN_IN_PLACE",
+   "speed": -65,
+   "triggerTime_ms": 10632,
+   "durationTime_ms": 99,
+   "Name": "BodyMotionKeyFrame"
   },
   {
    "$type": "AnimationTool.BackpackLightsPointData, AnimationTool",
@@ -18589,16 +19797,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 1.6,
+   "faceCenterX": 1.6,
+   "faceCenterY": 3.2,
+   "faceScaleX": 1.024,
+   "faceScaleY": 0.968,
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18618,8 +19826,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18641,17 +19849,33 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 25.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 10680,
+   "durationTime_ms": 80,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 32.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 10680,
+   "durationTime_ms": 80,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 0.61,
+   "faceCenterX": 0.6,
+   "faceCenterY": 1.2,
+   "faceScaleX": 1.009,
+   "faceScaleY": 0.988,
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18671,8 +19895,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18695,16 +19919,16 @@
   },
   {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
-   "faceAngle": 0.0,
-   "faceCenterX": 0.0,
-   "faceCenterY": 0.0,
-   "faceScaleX": 1.0,
-   "faceScaleY": 1.0,
+   "faceAngle": 0.08,
+   "faceCenterX": 0.1,
+   "faceCenterY": 0.2,
+   "faceScaleX": 1.001,
+   "faceScaleY": 0.998,
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18724,8 +19948,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18756,8 +19980,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18777,8 +20001,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18800,6 +20024,22 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 25.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 10760,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 32.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 10760,
+   "durationTime_ms": 90,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -18809,8 +20049,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18830,8 +20070,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    1.46,
+    1.53,
+    1.636,
     0.0,
     0.6,
     0.6,
@@ -18862,8 +20102,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    1.46,
+    1.529,
+    1.635,
     0.0,
     0.6,
     0.6,
@@ -18883,8 +20123,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    1.46,
+    1.529,
+    1.635,
     0.0,
     0.6,
     0.6,
@@ -18906,6 +20146,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.LiftHeightPointData, AnimationTool",
+   "height_mm": 32.0,
+   "heightVariability_mm": 0,
+   "triggerTime_ms": 10850,
+   "durationTime_ms": 140,
+   "Name": "LiftHeightKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -18915,8 +20163,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    1.46,
+    1.529,
+    1.634,
     0.0,
     0.6,
     0.6,
@@ -18936,8 +20184,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    1.46,
+    1.529,
+    1.634,
     0.0,
     0.6,
     0.6,
@@ -18959,6 +20207,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.9,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 10865,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -18968,8 +20224,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    1.46,
+    1.527,
+    1.632,
     0.0,
     0.6,
     0.6,
@@ -18989,8 +20245,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    1.46,
+    1.527,
+    1.632,
     0.0,
     0.6,
     0.6,
@@ -19021,8 +20277,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    1.46,
+    1.525,
+    1.628,
     0.0,
     0.6,
     0.6,
@@ -19042,8 +20298,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    1.46,
+    1.525,
+    1.628,
     0.0,
     0.6,
     0.6,
@@ -19074,8 +20330,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    1.46,
+    1.522,
+    1.623,
     0.0,
     0.6,
     0.6,
@@ -19095,8 +20351,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    1.46,
+    1.522,
+    1.623,
     0.0,
     0.6,
     0.6,
@@ -19118,6 +20374,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.7,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 10971,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -19127,8 +20391,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    1.46,
+    1.518,
+    1.615,
     0.0,
     0.6,
     0.6,
@@ -19148,8 +20412,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    1.46,
+    1.518,
+    1.615,
     0.0,
     0.6,
     0.6,
@@ -19171,20 +20435,6 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
-   "$type": "AnimationTool.RobotAudioPointData, AnimationTool",
-   "audioName": [
-    "Play__Robot_Sfx__Scrn_Blink"
-   ],
-   "audioEventId": [
-    2666670780
-   ],
-   "volume": 1.0,
-   "probability": 1.0,
-   "hasAlts": false,
-   "triggerTime_ms": 10989,
-   "Name": "RobotAudioKeyFrame"
-  },
-  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -19194,8 +20444,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    0.657,
+    1.512,
+    1.604,
     0.0,
     0.6,
     0.6,
@@ -19215,8 +20465,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    0.657,
+    1.512,
+    1.604,
     0.0,
     0.6,
     0.6,
@@ -19247,8 +20497,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    0.073,
+    1.504,
+    1.591,
     0.0,
     0.6,
     0.6,
@@ -19268,8 +20518,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    0.073,
+    1.504,
+    1.591,
     0.0,
     0.6,
     0.6,
@@ -19291,6 +20541,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.3,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 11077,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -19300,8 +20558,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    0.073,
+    1.495,
+    1.574,
     0.0,
     0.6,
     0.6,
@@ -19321,8 +20579,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    0.073,
+    1.495,
+    1.574,
     0.0,
     0.6,
     0.6,
@@ -19353,8 +20611,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    0.511,
+    1.483,
+    1.554,
     0.0,
     0.6,
     0.6,
@@ -19374,8 +20632,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    0.511,
+    1.483,
+    1.554,
     0.0,
     0.6,
     0.6,
@@ -19406,8 +20664,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    1.095,
+    1.47,
+    1.532,
     0.0,
     0.6,
     0.6,
@@ -19427,8 +20685,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    1.095,
+    1.47,
+    1.532,
     0.0,
     0.6,
     0.6,
@@ -19450,6 +20708,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.1,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 11182,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -19459,8 +20725,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.429,
     1.46,
+    1.513,
     0.0,
     0.6,
     0.6,
@@ -19480,8 +20746,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
     1.46,
+    1.513,
     0.0,
     0.6,
     0.6,
@@ -19512,8 +20778,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    1.46,
+    1.451,
+    1.498,
     0.0,
     0.6,
     0.6,
@@ -19533,8 +20799,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    1.46,
+    1.451,
+    1.498,
     0.0,
     0.6,
     0.6,
@@ -19565,8 +20831,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    1.46,
+    1.444,
+    1.486,
     0.0,
     0.6,
     0.6,
@@ -19586,8 +20852,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    1.46,
+    1.444,
+    1.486,
     0.0,
     0.6,
     0.6,
@@ -19618,8 +20884,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    1.46,
+    1.439,
+    1.477,
     0.0,
     0.6,
     0.6,
@@ -19639,8 +20905,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    1.46,
+    1.439,
+    1.477,
     0.0,
     0.6,
     0.6,
@@ -19662,6 +20928,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 11288,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -19671,8 +20945,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    1.46,
+    1.435,
+    1.47,
     0.0,
     0.6,
     0.6,
@@ -19692,8 +20966,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    1.46,
+    1.435,
+    1.47,
     0.0,
     0.6,
     0.6,
@@ -19724,8 +20998,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    1.46,
+    1.432,
+    1.465,
     0.0,
     0.6,
     0.6,
@@ -19745,8 +21019,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    1.46,
+    1.432,
+    1.465,
     0.0,
     0.6,
     0.6,
@@ -19777,8 +21051,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    1.46,
+    1.431,
+    1.462,
     0.0,
     0.6,
     0.6,
@@ -19798,8 +21072,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    1.46,
+    1.431,
+    1.462,
     0.0,
     0.6,
     0.6,
@@ -19821,6 +21095,14 @@
    "Name": "ProceduralFaceKeyFrame"
   },
   {
+   "$type": "AnimationTool.HeadAnglePointData, AnimationTool",
+   "angle_deg": 24.0,
+   "angleVariability_deg": 0,
+   "triggerTime_ms": 11394,
+   "durationTime_ms": 105,
+   "Name": "HeadAngleKeyFrame"
+  },
+  {
    "$type": "AnimationTool.ProceduralFacePointData, AnimationTool",
    "faceAngle": 0.0,
    "faceCenterX": 0.0,
@@ -19830,8 +21112,8 @@
    "leftEye": [
     8.1,
     0.0,
-    1.429,
-    1.46,
+    1.43,
+    1.461,
     0.0,
     0.6,
     0.6,
@@ -19851,8 +21133,8 @@
    "rightEye": [
     -7.3,
     0.0,
-    1.429,
-    1.46,
+    1.43,
+    1.461,
     0.0,
     0.6,
     0.6,

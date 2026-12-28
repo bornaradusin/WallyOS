@@ -35,6 +35,8 @@ Custom firmware for the Anki / Digital Dream Labs **Vector** robot. It turns him
 
 [![WallyOS robot count](https://wallyos-count.pc5-results.workers.dev/v1/card.svg)](https://bornaradusin.github.io/WallyOS/count/)
 
+Questions, ideas or a robot to show off? [**Join our Discord**](https://discord.gg/z4WhFkU2ms).
+
 [What the robot count sends](https://github.com/bornaradusin/WallyOS/wiki#robot-count)
 
 ## Credits & license

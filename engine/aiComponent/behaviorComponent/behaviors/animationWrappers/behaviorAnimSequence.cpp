@@ -20,9 +20,12 @@
 #include "engine/aiComponent/behaviorComponent/behaviorTypesWrapper.h"
 #include "engine/aiComponent/behaviorComponent/userIntentComponent.h"
 #include "engine/aiComponent/behaviorComponent/userIntents.h"
+#include <algorithm>
 #include <cstdio>
+#include <ctime>
 #include "coretech/common/engine/utils/timer.h"
 #include "osState/osState.h"
+#include "osState/wallTime.h"
 #include "util/cladHelpers/cladFromJSONHelpers.h"
 
 namespace Anki {
@@ -41,6 +44,9 @@ const char* kOwnCooldownKey = "ownCooldown_s";
 // WallyOS: tracksToLock only applies while on the charger contacts
 const char* kLockOnChargerOnlyKey = "lockTracksOnChargerOnly";
 const char* kListenAfterKey = "listenAfter";
+// WallyOS: { "fromHour": 9, "toHour": 19 } -> once a day: every day has its own random time between the two hours, and
+// the first chance after it is used. Remembered across restarts (wallyRecall.h). Not while he doesn't know the time.
+const char* kOncePerDayKey = "oncePerDay";
 
 // written by vic-anim when the mics are muted or unmuted (none yet: not muted since boot)
 bool WallyMicMuted()
@@ -115,6 +121,15 @@ BehaviorAnimSequence::BehaviorAnimSequence(const Json::Value& config)
   _iConfig.renderInEyeHue = config.get(kRenderInEyeHue, true).asBool();
   _iConfig.ownCooldown_s = config.get(kOwnCooldownKey, 0.0f).asFloat();
   _iConfig.lockOnChargerOnly = config.get(kLockOnChargerOnlyKey, false).asBool();
+  const Json::Value& daily = config[kOncePerDayKey];
+  if( daily.isObject() ) {
+    _iConfig.oncePerDay  = true;
+    _iConfig.dayFromHour = daily.get("fromHour", _iConfig.dayFromHour).asInt();
+    _iConfig.dayToHour   = daily.get("toHour", _iConfig.dayToHour).asInt();
+    ANKI_VERIFY( _iConfig.dayFromHour >= 0 && _iConfig.dayFromHour < _iConfig.dayToHour && _iConfig.dayToHour <= 24,
+                 "BehaviorAnimSequence.Ctor.BadOncePerDay", "%s: hours %d to %d", GetDebugLabel().c_str(),
+                 _iConfig.dayFromHour, _iConfig.dayToHour );
+  }
   const Json::Value& listen = config[kListenAfterKey];
   if( listen.isObject() ) {
     _iConfig.listenPromptID   = listen.get("prompt", "").asString();
@@ -183,6 +198,7 @@ void BehaviorAnimSequence::GetBehaviorJsonKeys(std::set<const char*>& expectedKe
     kOwnCooldownKey,
     kLockOnChargerOnlyKey,
     kListenAfterKey,
+    kOncePerDayKey,
   };
   expectedKeys.insert( std::begin(list), std::end(list) );
 }
@@ -214,7 +230,49 @@ bool BehaviorAnimSequence::WantsToBeActivatedBehavior() const
       return false;
     }
   }
+  if( _iConfig.oncePerDay && !OncePerDayReady() ) {
+    return false;
+  }
   return hasAnims && WantsToBeActivatedAnimSeqInternal();
+}
+
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+bool BehaviorAnimSequence::OncePerDayReady() const
+{
+  struct tm t;
+  if( !WallTime::getInstance()->GetApproximateLocalTime(t) ) {
+    return false;
+  }
+  // the day's random minute: from the date, his serial number and the behavior, so it is the same after a restart
+  // and different every day, for every robot and for every behavior
+  const std::string seed = std::to_string(t.tm_year) + "/" + std::to_string(t.tm_yday) + "/" +
+                           OSState::getInstance()->GetSerialNumberAsString() + "/" + GetDebugLabel();
+  u32 h = 2166136261u;
+  for( const char c : seed ) { h = (h ^ (u8)c) * 16777619u; }
+  h ^= h >> 16; h *= 0x7feb352du; h ^= h >> 15;
+  const u32 span_min = (u32)std::max(1, (_iConfig.dayToHour - _iConfig.dayFromHour) * 60);
+  const int target_min = _iConfig.dayFromHour * 60 + (int)(h % span_min);
+  if( t.tm_hour * 60 + t.tm_min < target_min ) {
+    return false;
+  }
+  // 0: not done today, > 0: done, < 0: the clock isn't set yet
+  return WallyRecall::Remaining_s( "day/" + GetDebugLabel() ) == 0.0f;
+}
+
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void BehaviorAnimSequence::OncePerDayDone()
+{
+  struct tm t;
+  if( !WallTime::getInstance()->GetApproximateLocalTime(t) ) {
+    return;
+  }
+  // done until midnight (at least two minutes: very short ones are not stored); saved now, once a day
+  const float left_s = (float)( 86400 - (t.tm_hour * 3600 + t.tm_min * 60 + t.tm_sec) );
+  WallyRecall::SetRemaining( "day/" + GetDebugLabel(), std::max(120.0f, left_s) );
+  WallyRecall::Flush();
+  PRINT_NAMED_WARNING("WallyOncePerDay.Start", "%s at %02d:%02d", GetDebugLabel().c_str(), t.tm_hour, t.tm_min);
 }
 
 
@@ -224,6 +282,9 @@ void BehaviorAnimSequence::OnBehaviorActivated()
   if( _iConfig.ownCooldown_s > 0.0f ) {
     _ownUntil_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds() + _iConfig.ownCooldown_s;
     WallyRecall::SetRemaining( "anim/" + GetDebugLabel(), _iConfig.ownCooldown_s );
+  }
+  if( _iConfig.oncePerDay ) {
+    OncePerDayDone();
   }
   StartPlayingAnimations();
 }

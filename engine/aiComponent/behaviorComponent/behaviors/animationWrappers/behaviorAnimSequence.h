@@ -74,6 +74,9 @@ private:
     bool renderInEyeHue;
     float ownCooldown_s = 0.0f;       // WallyOS
     bool  lockOnChargerOnly = false;  // WallyOS
+    // WallyOS 1.4.1 "oncePerDay": once a day, from a random time of the day on (new every day)
+    bool  oncePerDay = false;
+    int   dayFromHour = 9, dayToHour = 19;
     // WallyOS 1.3.5 "listenAfter": after the animations, a short listen without the wake word (prompt behaviour);
     // if the given user intent was heard, the response behaviour runs ("bless you" after a sneeze)
     std::string listenPromptID, listenIntent, listenResponseID;
@@ -105,6 +108,10 @@ private:
   
   // We call our listeners whenever an animation completes
   void CallToListeners();
+
+  // WallyOS: oncePerDay
+  bool OncePerDayReady() const;
+  void OncePerDayDone();
 
   // internal helper to properly handle locking extra tracks if needed
   u8 GetTracksToLock() const;  

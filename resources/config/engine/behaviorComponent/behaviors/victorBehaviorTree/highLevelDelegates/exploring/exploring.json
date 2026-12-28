@@ -5,6 +5,11 @@
   "associatedActiveFeature": "Exploring",
   "behaviors": [
     {
+      // WallyOS 1.4.1: the fart and the ta-da, once a day at a random time (first, so nothing else here cuts it short)
+      "behavior": "WallyFart",
+      "cooldown_s": 0.0
+    },
+    {
       // WallyOS: a laser dot on the floor -> chase it (own cooldowns inside)
       "behavior": "WallyChaseLaser",
       "cooldown_s": 0.0
@@ -55,6 +60,20 @@
     }
   ],
   "anonymousBehaviors": [
+    {
+      "behaviorName": "WallyFart",
+      "behaviorClass": "AnimSequence",
+      "animNames": [ "anim_wally_fart_01" ],
+      "oncePerDay": { "fromHour": 9, "toHour": 19 },
+      // it drives off at the end: only with some battery left, and never at night
+      "wantsToBeActivatedCondition": {
+        "conditionType": "Compound",
+        "and": [
+          { "conditionType": "Compound", "not": { "conditionType": "IsNightTime" } },
+          { "conditionType": "Compound", "not": { "conditionType": "BatteryLevel", "targetBatteryLevel": "Low" } }
+        ]
+      }
+    },
     {
       "behaviorName": "ExploringInternal",
       "behaviorClass": "Exploring",

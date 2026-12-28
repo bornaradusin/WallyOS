@@ -36,7 +36,7 @@ namespace {
 enum class Type : uint8_t {
   Glitch, Tremble, Static, Scatter, PowerOff, Black, Flash, Warning, Countdown, Meter, Viewfinder, Shutter, Sparkle,
   PowerOn, Stars, Effort, Treasure, Polaroid, Bell, Bars, LetterIn, LetterRead, LetterOut,
-  Hearts, Confetti, Sweat, Frost, Speed, SpeedShift
+  Hearts, Confetti, Sweat, Frost, Speed, SpeedShift, Blush
 };
 
 struct Item { Type type; int start; int dur; int param; };
@@ -1147,6 +1147,46 @@ void Sweat(Frame& f, int t, int d, int period)
   Composite(f, layer, kHueIce, 200, alpha);
 }
 
+// embarrassed: glowing pink cheeks under his eyes with three little strokes each; they follow his gaze a bit and glow
+// up in 300 ms and away in 400 ms
+void Blush(Frame& f, int t, int d)
+{
+  const u8 kHueBlush = 244;
+  const float alpha = Clamp01(t / 300.f) * Clamp01((d - t) / 400.f) * (.92f + .08f * std::sin(t / 130.f));
+  Box l, r;
+  FindEyes(f, l, r);
+  const float s = EyeSize() / .9f;                                             // designed at the medium eye size
+  const float gx = (l.x + l.w * .5f + r.x + r.w * .5f) * .5f - 92.f, gy = (l.y + l.h * .5f + r.y + r.h * .5f) * .5f - 48.f;
+  const float cy = 76.f + std::max(-4.f, std::min(3.f, gy * .25f));
+  const float R = 27.f * std::min(1.08f, s), K = .58f;                         // half-width, height / width
+  auto& layer = Layer(f.H, f.W);
+  for(int pass = 0; pass < 2; ++pass) {
+    ClearLayer(layer);
+    for(int k = 0; k < 2; ++k) {
+      const float cx = 92.f + (k ? 52.f : -52.f) * std::min(1.08f, s) + gx * .45f;
+      const int x0 = std::max(0, (int)(cx - R)), x1 = std::min(f.W - 1, (int)(cx + R) + 1);
+      const int y0 = std::max(0, (int)(cy - R * K)), y1 = std::min(f.H - 1, (int)(cy + R * K) + 1);
+      for(int y = y0; y <= y1; ++y) {
+        u8* row = layer.GetRow(y);
+        for(int x = x0; x <= x1; ++x) {
+          const float dx = x + .5f - cx, dy = y + .5f - cy;
+          float v = 0.f;
+          if(pass == 0) {
+            const float q = std::sqrt(dx * dx + dy * dy / (K * K)) / R;        // soft glow
+            v = q < .55f ? Lerp(1.f, .68f, q / .55f) : .68f * Clamp01((1.f - q) / .45f);
+          } else if(std::fabs(dy) <= 5.f) {
+            for(int i = -1; i <= 1; ++i) {                                     // the strokes: / / /
+              v = std::max(v, Clamp01(1.6f - std::fabs(dx - (i * 8.f - dy * .5f))));
+            }
+          }
+          if(v > 0.f) { row[x] = std::max(row[x], (u8)(255.f * v)); }
+        }
+      }
+    }
+    Composite(f, layer, kHueBlush, pass == 0 ? 193 : 66, alpha);
+  }
+}
+
 // frozen: icy frame around the screen with little snowflakes in the corners, eyes tinted cold
 void Frost(Frame& f, int t, int d)
 {
@@ -1455,6 +1495,7 @@ void Apply(const std::string& animName, u32 t_ms, f32 scanlineOpacity, Vision::I
       case Type::Confetti:   Confetti(f, t, item.dur); break;
       case Type::Sweat:      Sweat(f, t, item.dur, item.param); break;
       case Type::Frost:      Frost(f, t, item.dur); break;
+      case Type::Blush:      Blush(f, t, item.dur); break;
       case Type::Speed: {
         bool burst = false; int since = -1;
         for(const auto& sh : *items) {

@@ -452,6 +452,9 @@ SOUNDS["Play__Wally_Sfx__F1_Car"] = lambda: wavfile("f1_car.wav")
 # "how bad are you": the owner's own clip, only converted (mono 48 kHz, trimmed, gentle 120 Hz high-pass), played
 # twice with a 0.5 s pause in the one file
 SOUNDS["Play__Wally_Sfx__How_Bad"] = lambda: wavfile("how_bad.wav")
+# the fart and the ta-da: the owner's own two recordings, trimmed (mono 48 kHz)
+SOUNDS["Play__Wally_Sfx__Fart"] = lambda: wavfile("fart.wav")
+SOUNDS["Play__Wally_Sfx__Tada_Voice"] = lambda: wavfile("tada_voice.wav")
 
 # --- Cozmo's own recordings for events whose sound is missing from every Vector / WireOS / Viccyware pack
 # (from the Cozmo 3.4 app's sound packs, decoded to WAV in wallyos/sounds/cozmo; same event names, levelled like the rest)

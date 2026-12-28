@@ -36,9 +36,25 @@
     "WallySnack",
     "WallyWildWest",
     "WallyFormulaOne",
-    "WallyHowBad"
+    "WallyHowBad",
+    "WallyShowDate",
+    "WallySnakeBest"
   ],
   "anonymousBehaviors": [
+    {
+      // "what's the date?": a calendar on his screen, and he says it
+      "behaviorClass": "WallyCard",
+      "behaviorName": "WallyShowDate",
+      "card": "date",
+      "respondToUserIntents": [{"type": "wally_show_date"}]
+    },
+    {
+      // "what's your best snake score?"
+      "behaviorClass": "WallyCard",
+      "behaviorName": "WallySnakeBest",
+      "card": "snakeBest",
+      "respondToUserIntents": [{"type": "wally_snake_best"}]
+    },
     {
       "behaviorClass": "DispatcherQueue",
       "behaviorName": "WallySing",
@@ -590,12 +606,13 @@
     },
     {
       // "initiate self-destruct": a joke. Warning, 10 s countdown, "It's been real", the screen switches off like an
-      // old TV, boom... and then he peeks out and giggles. No driving: he stays where he is (charger is fine).
+      // old TV, boom... and then he peeks out and giggles. A twitch on every number; he stays where he is (charger is fine).
       "behaviorClass": "WallySayToFace",
       "behaviorName": "WallySelfDestruct",
       "respondToUserIntents": [{"type": "wally_self_destruct"}],
       "requireFace": false,
       "preAnimName": "anim_wally_fx_selfdestruct_01",
+      "lockBodyOnCharger": true,
       "speakAnimName": "anim_wally_fx_selfdestruct_say_01",
       "text": "It's been real.",
       "animName": "anim_wally_fx_selfdestruct_boom_01",

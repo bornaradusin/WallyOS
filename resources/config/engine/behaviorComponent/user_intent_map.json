@@ -566,6 +566,16 @@
       "cloud_intent": "intent_wally_howbad",
       "app_intent": "intent_wally_howbad",
       "user_intent": "wally_how_bad"
+    },
+    {
+      "cloud_intent": "intent_wally_date",
+      "app_intent": "intent_wally_date",
+      "user_intent": "wally_show_date"
+    },
+    {
+      "cloud_intent": "intent_wally_snakebest",
+      "app_intent": "intent_wally_snakebest",
+      "user_intent": "wally_snake_best"
     }
   ],
 

@@ -218,6 +218,9 @@ zone, the two times different) or `sleep_times=off`. Not set = as before (night 
 (power off) or restart animation, writes everything to flash, then powers down (like the back-button power-off) or
 reboots. wire-pod should ask before sending them.
 
+**Date and best snake score** (`features` has `show_date` / `snake_best`, WallyOS 1.4.4): `intent_wally_date` and
+`intent_wally_snakebest` (voice and app, no param). wire-pod matches their phrases only for robots with the feature.
+
 **Update** (`features` has `update`, WallyOS 1.3.7): `intent_wally_setting` with `update=now` (an action, nothing
 is saved). The robot looks for a WallyOS update at once (the hourly check waits a random time up to an hour first),
 installs it into the other slot and restarts by himself to finish. Pressed while the hourly check is downloading, that
@@ -269,7 +272,7 @@ update=idle
 light_custom={"streaming":{"color":"1FE3C3","pattern":"p040"}}     (compact JSON on one line, {} if none)
 version=1.3.7
 os_version=3.0.2.125d
-features=notify,button_press,light_packs,events,habitat,state_push,styles,sleep_times,power,update,scanlines,face_overlay
+features=notify,button_press,light_packs,events,habitat,state_push,styles,sleep_times,power,update,scanlines,face_overlay,startle_wait,show_date,snake_best
 ```
 
 An empty value means the default (`listen`, `wallyos`).

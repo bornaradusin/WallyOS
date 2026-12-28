@@ -1,4 +1,4 @@
-name: Discord downloads
+name: Discord releases
 on:
   workflow_dispatch:
   schedule:
@@ -19,6 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         project: [WallyOS, wire-pod]
+        feed: [downloads, announcements]
     steps:
       - name: Find the latest stable build
         id: release
@@ -35,11 +36,12 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: delivered
-          key: discord-v1-${{ matrix.project }}-${{ steps.release.outputs.id }}
-      - name: Post download links to Discord
+          key: ${{ matrix.feed == 'downloads' && 'discord-v1' || 'announce-v1' }}-${{ matrix.project }}-${{ steps.release.outputs.id }}
+      - name: Post release to Discord
         if: steps.receipt.outputs.cache-hit != 'true'
         env:
-          WEBHOOK: ${{ secrets[format('DISCORD_{0}', matrix.project == 'WallyOS' && 'WALLYOS' || 'WIREPOD')] }}
+          FEED: ${{ matrix.feed }}
+          WEBHOOK: ${{ secrets[matrix.feed == 'announcements' && 'DISCORD_ANNOUNCEMENTS' || (matrix.project == 'WallyOS' && 'DISCORD_WALLYOS' || 'DISCORD_WIREPOD')] }}
           PROJECT: ${{ matrix.project }}
         run: |
           python3 - <<'PY'
@@ -58,6 +60,22 @@ jobs:
                               "url": release["html_url"], "color": 16757540,
                               "description": "**Downloads**\n" + "\n".join(links) +
                               "\n\n[Release notes on GitHub](" + release["html_url"] + ")"}]}
+          if os.environ["FEED"] == "announcements":
+              import re
+              notes = (release.get("body") or "").replace("\r", "")
+              notes = re.sub(r"(?im)^To install or update, see .*$", "", notes)
+              sections = re.split(r"(?m)^#{1,4} +", notes)
+              keep = [s for s in sections[1:] if not re.match(
+                  r"(?i)(install|reporting|what to test|downloads|checksums)", s)]
+              notes = "\n\n".join("**" + s.partition("\n")[0].strip() + "**\n" +
+                                  s.partition("\n")[2].strip() for s in keep).strip() or sections[0].strip()
+              if len(notes) > 3300:
+                  notes = notes[:3300].rsplit("\n", 1)[0].rstrip() + "…"
+              channel = "1587069264320266280" if project == "WallyOS" else "1587069280154026066"
+              embed = body["embeds"][0]
+              embed["title"] = f"{project} {release['tag_name']} — What’s new"
+              embed["description"] = (notes or "See the full release notes below.") + \
+                  f"\n\n[Full release notes]({release['html_url']}) · Downloads in <#{channel}>"
           hook = os.environ["WEBHOOK"]
           if not hook.startswith("https://discord.com/api/webhooks/"):
               raise SystemExit("Missing or invalid Discord webhook")
@@ -77,4 +95,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: delivered
-          key: discord-v1-${{ matrix.project }}-${{ steps.release.outputs.id }}
+          key: ${{ matrix.feed == 'downloads' && 'discord-v1' || 'announce-v1' }}-${{ matrix.project }}-${{ steps.release.outputs.id }}

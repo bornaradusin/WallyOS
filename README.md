@@ -37,16 +37,6 @@ Custom firmware for the Anki / Digital Dream Labs **Vector** robot. It turns him
 
 [What the robot count sends](https://github.com/bornaradusin/WallyOS/wiki#robot-count)
 
-## A note from the heart
-
-WallyOS exists because of love for a small robot. Vector makes people smile, and I wanted to give him new things to do, new ways to be silly, and many more years in the homes of the people who care about him.
-
-I hoped to share that joy with others who feel the same. What I found in many Vector communities was hostility. I have never seen so much hatred towards something that hurts nobody, and it makes me deeply sad. We all love the same little robot. Imagine what we could make for him if we built things together instead of tearing each other down.
-
-To everyone who has shared an idea, reported a bug or simply said something kind: thank you. It means more than you know.
-
-And if you have only heard bad things about this project, see for yourself. Say hello, share an idea or show us your robot on [our Discord](https://discord.gg/z4WhFkU2ms), or [tell me what's broken](https://github.com/bornaradusin/WallyOS/issues/new?template=bug-report.yml). There is room for everyone here. 🧡
-
 ## Credits & license
 
 By [bornaradusin](https://github.com/bornaradusin), based on Anki's Vector source code, with work from [WireOS](https://github.com/os-vector/wire-os-victor), [Viccyware](https://github.com/The-Viccyware-Group/Viccyware), [1.6-claude](https://gitlab.com/gdh/victor-1.6-claude) and the Vector community. [Full credits](https://github.com/bornaradusin/WallyOS/wiki#credits) · [License](LICENSE) · [License notes](LICENSE-README)

@@ -1,0 +1,15 @@
+# WallyOS robot count (see src/index.js). Deploy from this folder with wrangler deploy.
+# Tables: schema.sql (wrangler d1 execute wallyos-count --remote --file schema.sql).
+# Secret, set once: IP_SALT, a long random text (addresses are only used as salted daily hashes).
+name = "wallyos-count"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "wallyos-count"
+database_id = "6dc3cd2a-6c2f-4da0-bb0b-6181a7b53dfb"
+
+# Each night: daily robot codes and address hashes older than two days are deleted.
+[triggers]
+crons = ["23 3 * * *"]

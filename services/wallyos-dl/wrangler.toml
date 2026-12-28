@@ -1,0 +1,13 @@
+# WallyOS downloads over plain http for robots (see src/index.js). Deploy from this folder with wrangler deploy.
+# KV "wallyos-dl-files" holds our copy of Unlock-Prod.ota as pieces unlock-prod/0..8 (20 MiB each), uploaded with
+#   split -b 20971520 -d -a 1 Unlock-Prod.ota part.
+#   wrangler kv key put unlock-prod/<n> --namespace-id <id> --path part.<n> --remote
+# If the file ever changes, update UNLOCK size/sha256 in src/index.js.
+name = "wallyos-dl"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "FILES"
+id = "fd36f4f5a29e4072a678ac2178543d90"

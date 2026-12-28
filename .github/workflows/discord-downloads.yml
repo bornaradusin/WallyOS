@@ -1,0 +1,80 @@
+name: Discord downloads
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: discord-downloads
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [WallyOS, wire-pod]
+    steps:
+      - name: Find the latest stable build
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROJECT: ${{ matrix.project }}
+        run: |
+          set -eu
+          gh api "repos/bornaradusin/$PROJECT/releases/latest" > release.json
+          jq -e '(.draft or .prerelease) == false and (.assets | length > 0) and all(.assets[]; .state == "uploaded")' release.json
+          echo "id=$(jq -r .id release.json)" >> "$GITHUB_OUTPUT"
+      - name: Look for delivery receipt
+        id: receipt
+        uses: actions/cache/restore@v4
+        with:
+          path: delivered
+          key: discord-v1-${{ matrix.project }}-${{ steps.release.outputs.id }}
+      - name: Post download links to Discord
+        if: steps.receipt.outputs.cache-hit != 'true'
+        env:
+          WEBHOOK: ${{ secrets[format('DISCORD_{0}', matrix.project == 'WallyOS' && 'WALLYOS' || 'WIREPOD')] }}
+          PROJECT: ${{ matrix.project }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, urllib.request, urllib.error
+          release = json.loads(pathlib.Path("release.json").read_text())
+          project = os.environ["PROJECT"]
+          base = "https://github.com/bornaradusin/" + project + "/releases/"
+          assert release["html_url"].startswith(base + "tag/")
+          links = []
+          for asset in release["assets"]:
+              url = asset["browser_download_url"]
+              assert url.startswith(base + "download/")
+              links.append(f"[{asset['name']}]({url})")
+          body = {"username": project + " releases", "allowed_mentions": {"parse": []},
+                  "embeds": [{"title": project + " " + release["tag_name"],
+                              "url": release["html_url"], "color": 16757540,
+                              "description": "**Downloads**\n" + "\n".join(links) +
+                              "\n\n[Release notes on GitHub](" + release["html_url"] + ")"}]}
+          hook = os.environ["WEBHOOK"]
+          if not hook.startswith("https://discord.com/api/webhooks/"):
+              raise SystemExit("Missing or invalid Discord webhook")
+          req = urllib.request.Request(hook + "?wait=true", data=json.dumps(body).encode(),
+                 headers={"Content-Type": "application/json", "User-Agent": "WallyOS-Downloads/1.0"})
+          try:
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  message = json.load(response)
+          except urllib.error.HTTPError as error:
+              raise SystemExit(f"Discord returned HTTP {error.code}") from None
+          except Exception:
+              raise SystemExit("Could not confirm delivery. Check Discord before retrying.") from None
+          pathlib.Path("delivered").write_text(message["id"])
+          PY
+      - name: Save delivery receipt
+        if: steps.receipt.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: delivered
+          key: discord-v1-${{ matrix.project }}-${{ steps.release.outputs.id }}

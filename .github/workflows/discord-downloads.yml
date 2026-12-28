@@ -6,6 +6,8 @@ on:
         description: Refresh only the dashboard
         type: boolean
         default: true
+  release:
+    types: [published]   # a new WallyOS is posted at once; the timer below also finds a new wire-pod
   schedule:
     - cron: '3-58/5 * * * *'
     - cron: '17 * * * *'
@@ -19,6 +21,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # a release runs on its tag, where the delivery receipts can't be read: start the job on main instead
+  start:
+    if: github.event_name == 'release' && !github.event.release.prerelease && startsWith(github.event.release.tag_name, 'v')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run discord-downloads.yml -R "$GITHUB_REPOSITORY" --ref main -f dashboard_only=false
+
   publish:
     if: github.ref == 'refs/heads/main' && (github.event.schedule == '17 * * * *' || (github.event_name == 'workflow_dispatch' && !inputs.dashboard_only))
     runs-on: ubuntu-latest

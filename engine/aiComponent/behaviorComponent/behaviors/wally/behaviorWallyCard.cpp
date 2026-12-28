@@ -11,6 +11,7 @@
 #include "coretech/common/engine/colorRGBA.h"
 #include "coretech/common/engine/utils/timer.h"
 #include "coretech/vision/engine/image.h"
+#include "engine/actions/animActions.h"
 #include "engine/actions/basicActions.h"
 #include "engine/actions/compoundActions.h"
 #include "engine/actions/sayTextAction.h"
@@ -35,13 +36,17 @@ namespace {
   const char* kCardKey = "card";
   const char* kBestFile = "/data/data/com.anki.victor/persistent/wally/snake_best";   // behaviorSnakeGame.cpp
 
+  // eyes only, no motors (gen_fx.py): his eyes close before the card comes up, and open again with a smile after it
+  const char* kEyesShut = "anim_wally_card_in_01";
+  const char* kEyesOpen = "anim_wally_card_out_01";
+
   const float kHeadShow_deg = 30.f;
   const float kLiftLow_mm  = 32.f;
   const float kLiftFlick_mm = 45.f;    // well below his screen
   const float kWiggle_deg = 12.f;
 
   // seconds after the start
-  const float kCardIn_s   = 0.3f;
+  const float kCardIn_s   = 0.4f;      // his eyes are shut by then (and stay shut in the clip until the card is up)
   const float kTear_s     = 1.3f;
   const float kTearLen_s  = 0.6f;
   const float kCountFrom_s = 0.6f;
@@ -210,7 +215,10 @@ void BehaviorWallyCard::OnBehaviorActivated()
 
   // screen towards you, then the moves; actions that can't be done (arm held down) don't stop the rest
   auto* moves = new CompoundActionSequential();
-  moves->AddAction(new MoveHeadToAngleAction(DEG_TO_RAD(kHeadShow_deg)), true);
+  auto* start = new CompoundActionParallel();
+  start->AddAction(new PlayAnimationAction(kEyesShut), true);    // the card's first picture ends this clip
+  start->AddAction(new MoveHeadToAngleAction(DEG_TO_RAD(kHeadShow_deg)), true);
+  moves->AddAction(start, true);
 
   if( _iConfig.card == Card::Date ) {
     if( !WallTime::getInstance()->GetApproximateLocalTime(_dVars.today) ) {
@@ -287,10 +295,18 @@ void BehaviorWallyCard::Leave()
       GetBEI().GetRobotAudioClient().PostEvent(GE::Play__Robot_Vic_Sfx__Emote_Happy_Short,
                                                AudioMetaData::GameObjectType::Behavior);
     }
-    auto* down = new CompoundActionSequential();
-    down->AddAction(new WaitAction(kSlide_s), true);
-    down->AddAction(new MoveHeadToAngleAction(0.f), true);
-    DelegateIfInControl(down);
+    DelegateIfInControl(new WaitAction(kSlide_s), [this](ActionResult) {
+      // the screen stays black until the eyes clip takes over, so his eyes never pop in open
+      if( _dVars.image != nullptr ) {
+        std::memset(_dVars.image->GetDataPointer(), 0, _dVars.image->GetNumElements());
+        GetBEI().GetAnimationComponent().DisplayFaceImage(*_dVars.image, 300, true);
+        _dVars.image.reset();
+      }
+      auto* open = new CompoundActionParallel();
+      open->AddAction(new PlayAnimationAction(kEyesOpen), true);
+      open->AddAction(new MoveHeadToAngleAction(0.f), true);
+      DelegateIfInControl(open);
+    });
   });
 }
 
@@ -342,19 +358,15 @@ void BehaviorWallyCard::BehaviorUpdate()
   }
   float slide = 1.f - EaseOut((t - kCardIn_s) / kSlide_s);
   if( _dVars.leave_s >= 0.f ) {
-    const float u = (now - _dVars.leave_s) / kSlide_s;
-    if( (u >= 1.f) || (_iConfig.card == Card::SnakeBest) ) {
-      _dVars.image.reset();         // back to his eyes
-      return;
-    }
-    slide = std::max(0.f, u) * u;
+    const float u = std::min(1.f, std::max(0.f, (now - _dVars.leave_s) / kSlide_s));
+    slide = u * u;                  // gone at 1, then Leave() opens his eyes
   }
 
   auto& img = *_dVars.image;
   std::memset(img.GetDataPointer(), 0, img.GetNumElements());
   if( _iConfig.card == Card::Date ) {
     DrawDate(img, t, slide);
-  } else {
+  } else if( _dVars.leave_s < 0.f ) {
     DrawSnake(img, t);
   }
   GetBEI().GetAnimationComponent().DisplayFaceImage(img, 1, true);

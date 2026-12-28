@@ -152,6 +152,16 @@ for k in range(1, 6):
 WK.append((1700, L(), Rr(), F0, 12, 32))
 anim("anim_wally_fx_selfdestruct_kidding_01", WK, [])
 
+# ======================= the date and best snake score (BehaviorWallyCard): eyes close before the card, open after it =======================
+# eyes only: his head is moved by the behaviour at the same time
+def eyes_only(name, WK): N[name] = face_keyframes(WK, WK[-1][0], blink=False)
+eyes_only("anim_wally_card_in_01", [(0, L(), Rr(), F0, 10, 32), (99, L(sy=.7), Rr(sy=.7), [0, 0, 1, 1, 1], 10, 32),
+                                    (231, L(**SHUT), Rr(**SHUT), [0, 0, 3, 1, 1], 10, 32),
+                                    (990, L(**SHUT), Rr(**SHUT), [0, 0, 3, 1, 1], 10, 32)])
+eyes_only("anim_wally_card_out_01", [(0, L(**SHUT), Rr(**SHUT), [0, 0, 3, 1, 1], 10, 32), (99, L(**SHUT), Rr(**SHUT), [0, 0, 3, 1, 1], 10, 32),
+                                     (297, L(**HAPPY), Rr(**HAPPY), [0, 0, -2, 1.02, 1.02], 10, 32),
+                                     (900, L(**HAPPY), Rr(**HAPPY), [0, 0, -2, 1.02, 1.02], 10, 32), (1200, L(), Rr(), F0, 10, 32)])
+
 # ======================= charge meter after he docks (about 10 s, then it fades) =======================
 # eyes a bit smaller and higher so the meter fits underneath; he looks down at it while it fills, blinks,
 # looks up proud, peeks at it again, a satisfied squint, then it fades out and he is back to normal
@@ -421,6 +431,6 @@ def write_header():
 
 if __name__ == "__main__":
     for a, kf in N.items():
-        write(a, kf, sounds=not a.startswith(("anim_wally_fx_letter_", "anim_wally_announce_", "anim_wally_notify_")))
+        write(a, kf, sounds=not a.startswith(("anim_wally_fx_letter_", "anim_wally_announce_", "anim_wally_notify_", "anim_wally_card_")))
     write_header()
     print(len(N), "animations")

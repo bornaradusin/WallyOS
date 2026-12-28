@@ -5,7 +5,7 @@
 
 Custom firmware for the Anki / Digital Dream Labs **Vector** robot. It turns him into a playful little companion with his own behaviours, moods, games and sounds, and he still listens and answers questions.
 
-[**Set up a robot**](https://bornaradusin.github.io/WallyOS/setup/) · [**Wiki**](https://github.com/bornaradusin/WallyOS/wiki) · [**Voice commands**](https://github.com/bornaradusin/WallyOS/wiki/Voice-commands) · [**Releases**](https://github.com/bornaradusin/WallyOS/releases) · [**Discord**](https://discord.gg/z4WhFkU2ms)
+[**Set up a robot**](https://bornaradusin.github.io/WallyOS/setup/) · [**Wiki**](https://github.com/bornaradusin/WallyOS/wiki) · [**Voice commands**](https://github.com/bornaradusin/WallyOS/wiki/Voice-commands) · [**Releases**](https://github.com/bornaradusin/WallyOS/releases) · [**Discord**](https://discord.gg/z4WhFkU2ms) · [**Log a bug**](https://github.com/bornaradusin/WallyOS/issues/new?template=bug-report.yml)
 
 <p align="right">
   <a href="https://www.buymeacoffee.com/bornaradusin">
@@ -32,10 +32,6 @@ Custom firmware for the Anki / Digital Dream Labs **Vector** robot. It turns him
 [What you need, and other ways to install](https://github.com/bornaradusin/WallyOS/wiki/Install) · [Build it yourself](https://github.com/bornaradusin/WallyOS/wiki/For-developers)
 
 ## Community
-
-[All ideas, including completed](https://github.com/bornaradusin/WallyOS/discussions/categories/ideas?discussions_q=) · [Earlier completed ideas](https://github.com/bornaradusin/WallyOS/issues?q=is%3Aissue+label%3ACompleted)
-
-[Questions and photos](https://github.com/bornaradusin/WallyOS/discussions) · [Report a bug](https://github.com/bornaradusin/WallyOS/issues/new/choose)
 
 [![WallyOS robot count](https://wallyos-count.pc5-results.workers.dev/v1/card.svg)](https://bornaradusin.github.io/WallyOS/count/)
 

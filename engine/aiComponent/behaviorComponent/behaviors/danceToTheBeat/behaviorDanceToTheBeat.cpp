@@ -54,6 +54,7 @@ namespace {
   const char* kGetOutAnim_key    = "getOutAnim";
   const char* kDanceSessions_key = "danceSessions";
   const char* kLightShow_key     = "lightShow";
+  const char* kBeatEyes_key      = "beatEyes";
 
   // light show: bright eye hues around the colour wheel, and back light colours (RGBA)
   const float kBeatEyeHues[] = { 0.00f, 0.08f, 0.16f, 0.33f, 0.50f, 0.62f, 0.75f, 0.88f };
@@ -82,6 +83,7 @@ BehaviorDanceToTheBeat::InstanceConfig::InstanceConfig(const Json::Value& config
   JsonTools::GetCladEnumFromJSON(config, kEyeHoldAnim_key,   eyeHoldAnim,   debugName);
   JsonTools::GetCladEnumFromJSON(config, kGetOutAnim_key,    getOutAnim,    debugName);
   lightShow = config.get(kLightShow_key, false).asBool();
+  beatEyes = lightShow || config.get(kBeatEyes_key, true).asBool();
   
   const auto& danceSessionConfig = config[kDanceSessions_key];
   DEV_ASSERT(!danceSessionConfig.isNull() && danceSessionConfig.isArray() && !danceSessionConfig.empty(),
@@ -121,6 +123,8 @@ void BehaviorDanceToTheBeat::GetBehaviorJsonKeys(std::set<const char*>& expected
     kEyeHoldAnim_key,
     kGetOutAnim_key,
     kDanceSessions_key,
+    kLightShow_key,
+    kBeatEyes_key,
   };
   expectedKeys.insert(std::begin(list), std::end(list));
 }
@@ -182,8 +186,10 @@ void BehaviorDanceToTheBeat::OnBehaviorActivated()
 
   if (_iConfig.lightShow) {
     PRINT_NAMED_WARNING("BehaviorDanceToTheBeat.WallyLightShow", "%s: light show", GetDebugLabel().c_str());
-    SetRandomEyeColor();
     SetRandomBackpackColors();
+  }
+  if (_iConfig.beatEyes) {
+    SetRandomEyeColor();
   }
 
   TransitionToDancing();
@@ -213,7 +219,7 @@ void BehaviorDanceToTheBeat::OnBehaviorDeactivated()
 {
   StopBackpackLights();
   UnregisterOnBeatCallback();
-  if (_iConfig.lightShow) {
+  if (_dVars.lastEyeColor >= 0) {
     GetBEI().GetSettingsManager().RestoreEyeColor();   // his own eye colour back
   }
   
@@ -389,8 +395,10 @@ void BehaviorDanceToTheBeat::OnBeat()
                 _dVars.listeningForBeats ? "" : " NOT",
                 Util::Time::UniversalTime::GetCurrentTimeInSeconds());
 
-  if (_iConfig.lightShow) {
+  if (_iConfig.beatEyes) {
     SetRandomEyeColor();
+  }
+  if (_iConfig.lightShow) {
     SetRandomBackpackColors();
     if (_dVars.beatPeriod_sec > 0.f) {
       _dVars.halfBeatTime_sec = static_cast<float>(Util::Time::UniversalTime::GetCurrentTimeInSeconds()) +

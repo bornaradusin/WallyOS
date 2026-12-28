@@ -60,6 +60,7 @@ private:
     // WallyOS light show (from gdh / 1.6-claude MR 34): new eye colour on every beat, new back light
     // colours on every half-beat
     bool lightShow = false;
+    bool beatEyes = true;    // WallyOS: a new eye colour on every beat (his own colour comes back after the dance)
     
     BackpackAnimationTrigger backpackAnim = BackpackAnimationTrigger::Count;
     

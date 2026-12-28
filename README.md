@@ -33,7 +33,9 @@ Custom firmware for the Anki / Digital Dream Labs **Vector** robot. It turns him
 
 ## Community
 
-[Ideas, questions and photos](https://github.com/bornaradusin/WallyOS/discussions) · [Report a bug](https://github.com/bornaradusin/WallyOS/issues/new/choose)
+[All ideas, including completed](https://github.com/bornaradusin/WallyOS/discussions/categories/ideas?discussions_q=) · [Earlier completed ideas](https://github.com/bornaradusin/WallyOS/issues?q=is%3Aissue+label%3ACompleted)
+
+[Questions and photos](https://github.com/bornaradusin/WallyOS/discussions) · [Report a bug](https://github.com/bornaradusin/WallyOS/issues/new/choose)
 
 [![WallyOS robot count](https://wallyos-count.pc5-results.workers.dev/v1/card.svg)](https://bornaradusin.github.io/WallyOS/count/)
 

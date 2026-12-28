@@ -5,7 +5,7 @@
 
 Custom firmware for the Anki / Digital Dream Labs **Vector** robot. It turns him into a playful little companion with his own behaviours, moods, games and sounds, and he still listens and answers questions.
 
-[**Set up a robot**](https://bornaradusin.github.io/WallyOS/setup/) · [**Wiki**](https://github.com/bornaradusin/WallyOS/wiki) · [**Voice commands**](https://github.com/bornaradusin/WallyOS/wiki/Voice-commands) · [**Releases**](https://github.com/bornaradusin/WallyOS/releases)
+[**Set up a robot**](https://bornaradusin.github.io/WallyOS/setup/) · [**Wiki**](https://github.com/bornaradusin/WallyOS/wiki) · [**Voice commands**](https://github.com/bornaradusin/WallyOS/wiki/Voice-commands) · [**Releases**](https://github.com/bornaradusin/WallyOS/releases) · [**Discord**](https://discord.gg/z4WhFkU2ms)
 
 <p align="right">
   <a href="https://www.buymeacoffee.com/bornaradusin">

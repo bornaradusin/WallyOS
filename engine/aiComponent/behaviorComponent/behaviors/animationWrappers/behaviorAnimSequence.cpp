@@ -20,6 +20,8 @@
 #include "engine/aiComponent/behaviorComponent/behaviorTypesWrapper.h"
 #include "engine/aiComponent/behaviorComponent/userIntentComponent.h"
 #include "engine/aiComponent/behaviorComponent/userIntents.h"
+#include "engine/components/movementComponent.h"
+#include "engine/components/sensors/proxSensorComponent.h"
 #include <algorithm>
 #include <cstdio>
 #include <ctime>
@@ -47,6 +49,9 @@ const char* kListenAfterKey = "listenAfter";
 // WallyOS: { "fromHour": 9, "toHour": 19 } -> once a day: every day has its own random time between the two hours, and
 // the first chance after it is used. Remembered across restarts (wallyRecall.h). Not while he doesn't know the time.
 const char* kOncePerDayKey = "oncePerDay";
+// WallyOS: while the animation drives him forward, stop the wheels when his front sensor sees something closer than this
+// (his face, head and sound carry on)
+const char* kFrontStopKey = "frontStop_mm";
 
 // written by vic-anim when the mics are muted or unmuted (none yet: not muted since boot)
 bool WallyMicMuted()
@@ -121,6 +126,7 @@ BehaviorAnimSequence::BehaviorAnimSequence(const Json::Value& config)
   _iConfig.renderInEyeHue = config.get(kRenderInEyeHue, true).asBool();
   _iConfig.ownCooldown_s = config.get(kOwnCooldownKey, 0.0f).asFloat();
   _iConfig.lockOnChargerOnly = config.get(kLockOnChargerOnlyKey, false).asBool();
+  _iConfig.frontStop_mm = config.get(kFrontStopKey, 0.0f).asFloat();
   const Json::Value& daily = config[kOncePerDayKey];
   if( daily.isObject() ) {
     _iConfig.oncePerDay  = true;
@@ -199,6 +205,7 @@ void BehaviorAnimSequence::GetBehaviorJsonKeys(std::set<const char*>& expectedKe
     kLockOnChargerOnlyKey,
     kListenAfterKey,
     kOncePerDayKey,
+    kFrontStopKey,
   };
   expectedKeys.insert( std::begin(list), std::end(list) );
 }
@@ -393,6 +400,25 @@ void BehaviorAnimSequence::CallToListeners()
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void BehaviorAnimSequence::BehaviorUpdate()
+{
+  if( !IsActivated() || (_iConfig.frontStop_mm <= 0.0f) ) {
+    return;
+  }
+  auto& robot = GetBEI().GetRobotInfo();
+  const float kForward_mmps = 20.0f;   // both wheels: driving forward, not turning
+  if( (robot.GetLeftWheelSpeed() < kForward_mmps) || (robot.GetRightWheelSpeed() < kForward_mmps) ) {
+    return;
+  }
+  const auto& prox = GetBEI().GetComponentWrapper(BEIComponentID::ProxSensor).GetComponent<ProxSensorComponent>().GetLatestProxData();
+  if( prox.foundObject && !prox.isLiftInFOV && (prox.distance_mm < _iConfig.frontStop_mm) ) {
+    // the animation sends its drive command once, so one stop ends this drive
+    robot.GetMoveComponent().StopBody();
+    PRINT_NAMED_WARNING("BehaviorAnimSequence.WallyFrontStop", "%s: something %d mm ahead", GetDebugLabel().c_str(),
+                        (int)prox.distance_mm);
+  }
+}
+
 u8 BehaviorAnimSequence::GetTracksToLock() const
 {
   if( _iConfig.lockOnChargerOnly && !GetBEI().GetRobotInfo().IsOnChargerContacts() ) {

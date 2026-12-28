@@ -108,6 +108,8 @@ public:
   f32                         GetLiftAngle()                          const;
   f32                         GetLiftHeight()                         const;
   MovementComponent&          GetMoveComponent()                      const;
+  f32                         GetLeftWheelSpeed()                     const;   // WallyOS (mm/s)
+  f32                         GetRightWheelSpeed()                    const;
   NVStorageComponent&         GetNVStorageComponent()                 const;
   OffTreadsState              GetOffTreadsState()                     const;
   EngineTimeStamp_t           GetOffTreadsStateLastChangedTime_ms()   const;

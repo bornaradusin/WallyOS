@@ -56,6 +56,7 @@ protected:
   virtual bool WantsToBeActivatedAnimSeqInternal() const { return true;}
   
   virtual void OnBehaviorActivated() override;
+  virtual void BehaviorUpdate() override;
   
   virtual void OnAnimationsComplete() {}
 
@@ -74,6 +75,7 @@ private:
     bool renderInEyeHue;
     float ownCooldown_s = 0.0f;       // WallyOS
     bool  lockOnChargerOnly = false;  // WallyOS
+    float frontStop_mm = 0.0f;        // WallyOS 1.4.4: 0 = off
     // WallyOS 1.4.1 "oncePerDay": once a day, from a random time of the day on (new every day)
     bool  oncePerDay = false;
     int   dayFromHour = 9, dayToHour = 19;

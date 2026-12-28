@@ -161,6 +161,16 @@ MovementComponent& BEIRobotInfo::GetMoveComponent() const
   return _robot.GetMoveComponent();
 }
 
+f32 BEIRobotInfo::GetLeftWheelSpeed() const
+{
+  return _robot.GetLeftWheelSpeed();
+}
+
+f32 BEIRobotInfo::GetRightWheelSpeed() const
+{
+  return _robot.GetRightWheelSpeed();
+}
+
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 OffTreadsState BEIRobotInfo::GetOffTreadsState() const
 {

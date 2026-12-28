@@ -65,6 +65,8 @@
       "behaviorClass": "AnimSequence",
       "animNames": [ "anim_wally_fart_01" ],
       "oncePerDay": { "fromHour": 9, "toHour": 19 },
+      // he runs off at the end: stop before anything his front sensor sees
+      "frontStop_mm": 100,
       // it drives off at the end: only with some battery left, and never at night
       "wantsToBeActivatedCondition": {
         "conditionType": "Compound",

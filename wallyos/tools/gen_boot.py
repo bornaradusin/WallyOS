@@ -1,5 +1,6 @@
 """WallyOS boot screen: solar-charge control panel.
-Writes boot_anim.raw (184x96, RGB565 little-endian, 33 ms/frame, loops while loading)
+Writes boot_anim.raw (Vector 1.0, 184x96) and boot_anim_20.raw beside it (Vector 2.0, 160x80), RGB565
+little-endian, 33 ms/frame, loops while loading,
 and a preview PNG.  Format from animProcess/src/bootAnim/bootAnim.cpp."""
 import os, math, struct, sys, zlib
 
@@ -105,9 +106,21 @@ def draw(f):
     fr.text("WALLY", 96, 72, YEL, 2)
     return fr
 
-def to565(fr):
+W20, H20 = 160, 80              # Vector 2.0's screen
+def shrink(p):
+    # area average of a 184x96 picture at 160x80
+    def spans(n, m):
+        k = n / m
+        return [[(a, min((i + 1) * k, a + 1) - max(i * k, a)) for a in range(int(i * k), min(n, math.ceil((i + 1) * k - 1e-9)))]
+                for i in range(m)]
+    xs, ys, area = spans(W, W20), spans(H, H20), (W / W20) * (H / H20)
+    rows = [[[sum(row[a][c] * w for a, w in sp) for c in range(3)] for sp in xs] for row in p]
+    return [[tuple(min(255, int(sum(rows[b][x][c] * w for b, w in sp) / area + .5)) for c in range(3)) for x in range(W20)]
+            for sp in ys]
+
+def to565(p):
     out = bytearray()
-    for row in fr.p:
+    for row in p:
         for r, g, b in row:
             out += struct.pack('<H', ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3))
     return bytes(out)
@@ -145,7 +158,9 @@ if __name__ == '__main__':
         seq(sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5])); sys.exit()
     out = sys.argv[1] if len(sys.argv) > 1 else 'boot_anim.raw'
     frames = [draw(f) for f in range(N)]
-    open(out, 'wb').write(b''.join(to565(fr) for fr in frames))
+    open(out, 'wb').write(b''.join(to565(fr.p) for fr in frames))
+    out20 = out.replace('.raw', '_20.raw')
+    open(out20, 'wb').write(b''.join(to565(shrink(fr.p)) for fr in frames))
     if len(sys.argv) > 2 and sys.argv[2] == 'preview':
         png([frames[i] for i in (5, 45, 85, 100)], out.replace('.raw', '_preview.png'))
-    print(out, N, 'frames', N * W * H * 2, 'bytes')
+    print(out, N, 'frames', N * W * H * 2, 'bytes;', out20, N * W20 * H20 * 2, 'bytes')

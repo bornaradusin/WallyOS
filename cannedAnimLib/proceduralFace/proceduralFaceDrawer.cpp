@@ -798,12 +798,12 @@ void ProceduralFaceDrawer::LoadCustomEyePNG()
       for( auto whichEye : {WhichEye::Left, WhichEye::Right} ) {
         scaled.SetParameter(whichEye, Parameter::EyeScaleX, faceDataIn.GetParameter(whichEye, Parameter::EyeScaleX) * _wallyEyeScaleX);
         scaled.SetParameter(whichEye, Parameter::EyeScaleY, faceDataIn.GetParameter(whichEye, Parameter::EyeScaleY) * _wallyEyeScaleY);
-        // never bigger than the screen: a resized eye at most 92 px tall and 84 px wide on screen (the clip's own
-        // face scale included), so "large" with wide-eyed clips isn't cut off at the edges
+        // never bigger than the screen: a resized eye at most 92 px tall and 84 px wide on a 184x96 screen (76 x
+        // 73 on a 2.0's 160x80), the clip's own face scale included, so "large" with wide-eyed clips isn't cut off at the edges
         const f32 faceSX = std::max(0.01f, (f32)faceDataIn.GetFaceScale()[0]);
         const f32 faceSY = std::max(0.01f, (f32)faceDataIn.GetFaceScale()[1]);
-        const f32 maxSY = 92.f / (ProceduralFace::NominalEyeHeight * faceSY);
-        const f32 maxSX = 84.f / (ProceduralFace::NominalEyeWidth * faceSX);
+        const f32 maxSY = (FACE_DISPLAY_HEIGHT - 4.f) / (ProceduralFace::NominalEyeHeight * faceSY);
+        const f32 maxSX = (FACE_DISPLAY_WIDTH * 84.f / 184.f) / (ProceduralFace::NominalEyeWidth * faceSX);
         if( scaled.GetParameter(whichEye, Parameter::EyeScaleY) > maxSY ) { scaled.SetParameter(whichEye, Parameter::EyeScaleY, maxSY); }
         if( scaled.GetParameter(whichEye, Parameter::EyeScaleX) > maxSX ) { scaled.SetParameter(whichEye, Parameter::EyeScaleX, maxSX); }
       }

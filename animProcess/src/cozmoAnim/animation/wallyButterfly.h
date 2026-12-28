@@ -18,7 +18,10 @@ namespace WallyButterfly {
 
 constexpr int kIn = 700, kLand = 4100, kOff = 7000, kGone = 9000;     // ms in the clip
 
-// where it is (screen px) and how open its wings are at t ms in the clip
+// the path and sizes are in pixels of Vector 1.0's 184x96 screen; Draw scales them to a 2.0's 160x80
+constexpr float kDesignW = 184.f, kDesignH = 96.f;
+
+// where it is (design px) and how open its wings are at t ms in the clip
 inline bool Fly(float t, float& x, float& y, float& open)
 {
   static const float P[6][2] = { {205, 8}, {140, 70}, {20, -6}, {16, 62}, {88, 10}, {92, 79} };   // last: his nose
@@ -61,11 +64,12 @@ void Draw(float t, int W, int H, Blend blend)
   if(!Fly(t, x, y, open)) { return; }
   const float w = .18f + .82f * open, ang = std::sin(t / 300.f) * .12f, ca = std::cos(ang), sa = std::sin(ang);
   constexpr int N = 3;                                                 // N x N samples per pixel
-  for(int py = std::max(0, (int)y - 21); py <= std::min(H - 1, (int)y + 21); ++py) {
-    for(int px = std::max(0, (int)x - 21); px <= std::min(W - 1, (int)x + 21); ++px) {
+  const float kx = kDesignW / W, ky = kDesignH / H;                    // design px per screen px
+  for(int py = std::max(0, (int)((y - 21.f) / ky)); py <= std::min(H - 1, (int)((y + 21.f) / ky)); ++py) {
+    for(int px = std::max(0, (int)((x - 21.f) / kx)); px <= std::min(W - 1, (int)((x + 21.f) / kx)); ++px) {
       float r = 0, g = 0, b = 0, a = 0, line = 0;
       for(int k = 0; k < N * N; ++k) {
-        const float dx = px + (k % N + .5f) / N - x, dy = py + (k / N + .5f) / N - y;
+        const float dx = (px + (k % N + .5f) / N) * kx - x, dy = (py + (k / N + .5f) / N) * ky - y;
         const float u = dx * ca + dy * sa, v = -dx * sa + dy * ca, au = std::fabs(u);
         if(SegDist(u, v, 0, -4, 0, 6) < 1.1f || SegDist(au, v, 0, -4, 1.4f, -8.4f) < .5f || SegDist(au, v, 1.4f, -8.4f, 4, -11) < .5f) {
           line += 1; continue;                                         // body and feelers

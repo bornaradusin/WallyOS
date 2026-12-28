@@ -2,7 +2,10 @@
  * File: wallyFaceFx.cpp
  *
  * Description: WallyOS screen effects drawn onto his rendered face (see wallyFaceFx.h).
- *              Every effect is short and only touches the 184x96 face picture of the current frame.
+ *              Every effect is short and only touches the face picture of the current frame.
+ *              Two screens: 184x96 (Vector 1.0) and 160x80 (Vector 2.0). Shapes are drawn on a layer in design
+ *              pixels (kW x kH, the 1.0 screen) and Composite fits it to the robot's screen; effects that change the
+ *              face picture itself use its real size (f.W x f.H). Never put 1.0 pixel positions on f.img.
  **/
 
 #include "cozmoAnim/animation/wallyFaceFx.h"
@@ -108,10 +111,41 @@ inline void SetRGB(Vision::PixelRGB565& p, int r, int g, int b)
   p.SetValue((u8)std::min(255, std::max(0, r)), (u8)std::min(255, std::max(0, g)), (u8)std::min(255, std::max(0, b)));
 }
 
+// the size the effects are designed for (Vector 1.0's screen)
+constexpr int kW = 184, kH = 96;
+inline float ToDesignX(const Frame& f, float x) { return x * kW / f.W; }
+inline float ToDesignY(const Frame& f, float y) { return y * kH / f.H; }
+
 // scratch buffers (one effect frame at a time, vic-anim's face thread)
-Vision::Image& Layer(int H, int W)
+Vision::Image& Layer()
 {
-  static Vision::Image s; if(s.GetNumRows() != H || s.GetNumCols() != W) { s.Allocate(H, W); }
+  static Vision::Image s; if(s.GetNumRows() != kH || s.GetNumCols() != kW) { s.Allocate(kH, kW); }
+  return s;
+}
+
+// a design-size layer at the size of his screen: the layer itself on a 1.0, an area average of it on a 2.0
+Vision::Image& Fit(const Frame& f, Vision::Image& layer)
+{
+  if(layer.GetNumRows() == f.H && layer.GetNumCols() == f.W) { return layer; }
+  static Vision::Image s; if(s.GetNumRows() != f.H || s.GetNumCols() != f.W) { s.Allocate(f.H, f.W); }
+  const int LH = layer.GetNumRows(), LW = layer.GetNumCols();
+  const float ky = (float)LH / f.H, kx = (float)LW / f.W;
+  for(int i = 0; i < f.H; ++i) {
+    const float y0 = i * ky, y1 = y0 + ky;
+    u8* row = s.GetRow(i);
+    for(int j = 0; j < f.W; ++j) {
+      const float x0 = j * kx, x1 = x0 + kx;
+      float sum = 0.f;
+      for(int y = (int)y0; y < std::min(LH, (int)std::ceil(y1)); ++y) {
+        const u8* src = layer.GetRow(y);
+        const float wy = std::min(y1, y + 1.f) - std::max(y0, (float)y);
+        for(int x = (int)x0; x < std::min(LW, (int)std::ceil(x1)); ++x) {
+          if(src[x]) { sum += src[x] * wy * (std::min(x1, x + 1.f) - std::max(x0, (float)x)); }
+        }
+      }
+      row[j] = (u8)std::min(255.f, sum / (kx * ky) + .5f);
+    }
+  }
   return s;
 }
 Vision::ImageRGB565& Tinted(int H, int W)
@@ -131,11 +165,12 @@ Vision::ImageRGB565& Copy(const Vision::ImageRGB565& src)
 
 void FillBlack(Frame& f) { f.img.FillWith(Vision::PixelRGB(0, 0, 0)); }
 
-// The value layer (0..255) is drawn like his eyes: scanlines, a little noise, then his hue/saturation, and blended
+// The value layer (0..255, design size) is fitted to his screen and drawn like his eyes: scanlines, a little noise, then his hue/saturation, and blended
 // onto the face (brighter wins), scaled by alpha.
-void Composite(Frame& f, Vision::Image& layer, u8 hue, u8 sat, float alpha)
+void Composite(Frame& f, Vision::Image& design, u8 hue, u8 sat, float alpha)
 {
   if(alpha <= 0.f) { return; }
+  Vision::Image& layer = Fit(f, design);
   Rng rng(f.frame * 131u + 7u);
   for(int i = 0; i < f.H; ++i) {
     const float g = OverlayRowGain(i, f.op) * alpha;
@@ -325,7 +360,7 @@ void PowerOff(Frame& f, int t, int d)
     }
   } else if(t < a + b) {
     const float k = EaseIn((float)(t - a) / b);
-    const float half = 92.f * (1.f - k) * (1.f - k) + 3.f;
+    const float half = cx * (1.f - k) * (1.f - k) + 3.f;
     FillBlack(f);
     for(int y = (int)cy - 1; y <= (int)cy + 1; ++y) {
       const float v = (y == (int)cy) ? 1.f : .45f;
@@ -350,7 +385,7 @@ void PowerOn(Frame& f, int t, int d)
     FillBlack(f); DrawDot(f, cx, cy, 2.5f * EaseOut((float)t / dot) + .5f, .5f + .5f * EaseOut((float)t / dot));
   } else if(t < dot + line) {
     const float k = EaseOut((float)(t - dot) / line);
-    const float half = 92.f * k + 3.f;
+    const float half = cx * k + 3.f;
     FillBlack(f);
     for(int y = (int)cy - 1; y <= (int)cy + 1; ++y) {
       const float v = (y == (int)cy) ? 1.f : .45f;
@@ -407,7 +442,7 @@ void Flash(Frame& f, int t, int d)
 void Warning(Frame& f, int t, int d)
 {
   const bool on = ((t / 250) % 2) == 0;
-  auto& layer = Layer(f.H, f.W);
+  auto& layer = Layer();
   if(on) {
     // dark red screen, bright border, WARNING
     for(int i = 0; i < f.H; ++i) {
@@ -416,25 +451,26 @@ void Warning(Frame& f, int t, int d)
       for(int j = 0; j < f.W; ++j) { SetRGB(row[j], (int)(70 * g), 0, 0); }
     }
     ClearLayer(layer);
-    layer.DrawRect(Rectangle<s32>(2, 2, f.W - 5, f.H - 5), kV255, 3);
+    layer.DrawRect(Rectangle<s32>(2, 2, kW - 5, kH - 5), kV255, 3);
     // warning triangle
-    std::vector<Point2i> tri = { Point2i(f.W / 2, 8), Point2i(f.W / 2 - 13, 31), Point2i(f.W / 2 + 13, 31) };
+    std::vector<Point2i> tri = { Point2i(kW / 2, 8), Point2i(kW / 2 - 13, 31), Point2i(kW / 2 + 13, 31) };
     layer.DrawFilledConvexPolygon(tri, kV255);
     Composite(f, layer, 0, 255, 1.f);
     ClearLayer(layer);
-    layer.DrawFilledRect(Rectangle<s32>(f.W / 2 - 1, 15, 3, 9), kV255);
-    layer.DrawFilledRect(Rectangle<s32>(f.W / 2 - 1, 26, 3, 3), kV255);
+    layer.DrawFilledRect(Rectangle<s32>(kW / 2 - 1, 15, 3, 9), kV255);
+    layer.DrawFilledRect(Rectangle<s32>(kW / 2 - 1, 26, 3, 3), kV255);
+    const auto& cut = Fit(f, layer);
     for(int i = 0; i < f.H; ++i) {   // the "!" is cut out of the triangle
-      const u8* l = layer.GetRow(i); Vision::PixelRGB565* row = f.img.GetRow(i);
-      for(int j = 0; j < f.W; ++j) { if(l[j]) { SetRGB(row[j], 50, 0, 0); } }
+      const u8* l = cut.GetRow(i); Vision::PixelRGB565* row = f.img.GetRow(i);
+      for(int j = 0; j < f.W; ++j) { if(l[j] > 127) { SetRGB(row[j], 50, 0, 0); } }
     }
     ClearLayer(layer);
-    DrawTextCentered(layer, "WARNING", f.W * .5f, 62.f, 1.05f, 2, 255);
-    DrawTextCentered(layer, "SELF-DESTRUCT", f.W * .5f, 84.f, .5f, 1, 230);
+    DrawTextCentered(layer, "WARNING", kW * .5f, 62.f, 1.05f, 2, 255);
+    DrawTextCentered(layer, "SELF-DESTRUCT", kW * .5f, 84.f, .5f, 1, 230);
     Composite(f, layer, 0, 40, 1.f);      // nearly white text
   } else {
     ClearLayer(layer);
-    layer.DrawRect(Rectangle<s32>(2, 2, f.W - 5, f.H - 5), kV255, 2);
+    layer.DrawRect(Rectangle<s32>(2, 2, kW - 5, kH - 5), kV255, 2);
     Composite(f, layer, 0, 255, .8f);
   }
   (void)d;
@@ -450,21 +486,21 @@ void Countdown(Frame& f, int t, int d, int from)
     Vision::PixelRGB565* row = f.img.GetRow(i);
     for(int j = 0; j < f.W; ++j) { int r, g, b; GetRGB(row[j], r, g, b); SetRGB(row[j], (int)(r * eyes), (int)(g * eyes), (int)(b * eyes)); }
   }
-  auto& layer = Layer(f.H, f.W);
+  auto& layer = Layer();
   ClearLayer(layer);
   const float pop = 1.f + .28f * (1.f - EaseOut(local / 160.f));
   const float scale = 2.5f * pop;
   const int thick = 6;
   const std::string s = std::to_string(n);
   const Vec2f sz = Vision::Image::GetTextSize(s, scale, thick);
-  layer.DrawText(Point2f(f.W * .5f - sz.x() * .5f, f.H * .5f + sz.y() * .5f), s, kV255, scale, false, thick);
+  layer.DrawText(Point2f(kW * .5f - sz.x() * .5f, kH * .5f + sz.y() * .5f), s, kV255, scale, false, thick);
   // a ring of ticks that empties through the second
   const int ticks = 12, lit = ticks - (local * ticks) / 1000;
   for(int k = 0; k < lit; ++k) {
     const float ang = -1.5708f + k * 6.2832f / ticks;
     const float r1 = 40.f, r2 = 45.f;
-    layer.DrawLine(Point2f(f.W * .5f + r1 * std::cos(ang), f.H * .5f + r1 * std::sin(ang)),
-                   Point2f(f.W * .5f + r2 * std::cos(ang), f.H * .5f + r2 * std::sin(ang)), V(150), 2);
+    layer.DrawLine(Point2f(kW * .5f + r1 * std::cos(ang), kH * .5f + r1 * std::sin(ang)),
+                   Point2f(kW * .5f + r2 * std::cos(ang), kH * .5f + r2 * std::sin(ang)), V(150), 2);
   }
   const bool red = (n <= 3);
   Composite(f, layer, red ? 0 : f.hue, red ? 255 : f.sat, 1.f);
@@ -474,7 +510,7 @@ void Countdown(Frame& f, int t, int d, int from)
 void Meter(Frame& f, int t, int d, int segs)
 {
   const float alpha = std::min(Clamp01(t / 600.f), Clamp01((d - t) / 800.f));
-  auto& layer = Layer(f.H, f.W);
+  auto& layer = Layer();
   ClearLayer(layer);
   const int x0 = 63, y0 = 77, w = 56, h = 15;
   layer.DrawRect(Rectangle<s32>(x0, y0, w, h), V(210), 2);
@@ -494,10 +530,10 @@ void Meter(Frame& f, int t, int d, int segs)
 
 void Viewfinder(Frame& f, int t)
 {
-  auto& layer = Layer(f.H, f.W);
+  auto& layer = Layer();
   ClearLayer(layer);
   const int in = 5, arm = 16, th = 2;
-  const int L = in, R = f.W - in - 1, T = in, B = f.H - in - 1;
+  const int L = in, R = kW - in - 1, T = in, B = kH - in - 1;
   auto bracket = [&](int x, int y, int dx, int dy) {
     layer.DrawFilledRect(Rectangle<s32>(dx > 0 ? x : x - arm + 1, y, arm, th), kV255);
     layer.DrawFilledRect(Rectangle<s32>(x, dy > 0 ? y : y - arm + 1, th, arm), kV255);
@@ -537,7 +573,7 @@ void Shutter(Frame& f, int t, int d)
   }
 }
 
-// top-right corner of the eye on the right of the screen (follows the eye as it moves)
+// top-right corner of the eye on the right of the screen (follows the eye as it moves), in design pixels
 bool EyeCorner(Frame& f, float& x, float& y)
 {
   int minY = f.H, maxX = -1;
@@ -549,7 +585,7 @@ bool EyeCorner(Frame& f, float& x, float& y)
     }
   }
   if(maxX < 0) { return false; }
-  x = (float)maxX - 4.f; y = (float)minY + 4.f;
+  x = ToDesignX(f, (float)maxX) - 4.f; y = ToDesignY(f, (float)minY) + 4.f;
   return true;
 }
 
@@ -567,15 +603,15 @@ void Star4(Vision::Image& layer, float cx, float cy, float L, float rot, int v)
 
 void Sparkle(Frame& f, int t, int d)
 {
-  float x = f.W * .78f, y = 18.f;
+  float x = kW * .78f, y = 18.f;
   EyeCorner(f, x, y);
-  x = std::min((float)f.W - 10.f, std::max(10.f, x)); y = std::min((float)f.H - 10.f, std::max(10.f, y));
+  x = std::min((float)kW - 10.f, std::max(10.f, x)); y = std::min((float)kH - 10.f, std::max(10.f, y));
   const float u = (float)t / d;
   float s;
   if(u < .28f)      { s = EaseOut(u / .28f); }
   else if(u < .6f)  { s = 1.f + .08f * std::sin((u - .28f) * 40.f); }
   else              { s = 1.f - EaseIn((u - .6f) / .4f); }
-  auto& layer = Layer(f.H, f.W);
+  auto& layer = Layer();
   ClearLayer(layer);
   Star4(layer, x, y, 8.f * s, .35f * u, 255);                          // ~16 px across
   if(u > .3f && u < .8f) {                                             // a second little glint
@@ -588,7 +624,7 @@ void Sparkle(Frame& f, int t, int d)
 void Stars(Frame& f, int t, int d, int count)
 {
   const float alpha = std::min(Clamp01(t / 1500.f), Clamp01((d - t) / 1500.f));
-  auto& layer = Layer(f.H, f.W);
+  auto& layer = Layer();
   ClearLayer(layer);
   const int n = std::max(3, std::min(8, count));
   for(int i = 0; i < n; ++i) {
@@ -609,7 +645,7 @@ void Effort(Frame& f, int t, int d)
   float level = EaseOut(strain) * (.88f + .08f * std::sin(t * .045f) + .04f * std::sin(t * .13f));
   const bool done = t > d * .68f;
   if(done) { level = 1.f; }
-  auto& layer = Layer(f.H, f.W);
+  auto& layer = Layer();
   ClearLayer(layer);
   const int x0 = 167, y0 = 18, w = 9, h = 60;
   layer.DrawRect(Rectangle<s32>(x0, y0, w, h), V(200), 1);
@@ -656,13 +692,13 @@ void Treasure(Frame& f, int t, int d)
   const bool ticked = t >= 700;
   const int n = g_treasureFrom + (ticked ? 1 : 0);
   const float pop = ticked ? 1.f + .3f * (1.f - EaseOut((t - 700) / 220.f)) : 1.f;
-  auto& layer = Layer(f.H, f.W);
+  auto& layer = Layer();
   ClearLayer(layer);
   const std::string s = std::to_string(n);
   const float scale = .85f * pop;
   const Vec2f sz = Vision::Image::GetTextSize(s, scale, 2);
   const float total = 18.f + 5.f + sz.x();
-  const float x0 = f.W * .5f - total * .5f;
+  const float x0 = kW * .5f - total * .5f;
   FiveStar(layer, x0 + 9.f, 82.f, 9.f * (ticked ? pop : 1.f), 255);
   layer.DrawText(Point2f(x0 + 23.f, 82.f + sz.y() * .5f), s, V(235), scale, false, 2);
   Composite(f, layer, f.hue, f.sat, alpha);
@@ -697,12 +733,12 @@ void Polaroid(Frame& f, int t, int d)
   const float alpha = std::min(Clamp01(t / 300.f), Clamp01((d - t) / 500.f));
   const int fw = 50, fh = 44;
   const int fx0 = 124 + (int)std::lround((1.f - in) * 70.f), fy0 = 22 - (int)std::lround(std::sin(t * .004f) * 1.5f);
-  for(int y = 0; y < fh; ++y) {
-    const int sy = fy0 + y; if(sy < 0 || sy >= f.H) { continue; }
+  for(int sy = 0; sy < f.H; ++sy) {                                      // screen pixels; x, y: design pixels in the card
+    const int y = (int)ToDesignY(f, sy + .5f) - fy0; if(y < 0 || y >= fh) { continue; }
     const float g = OverlayRowGain(sy, f.op) * alpha;
     Vision::PixelRGB565* row = f.img.GetRow(sy);
-    for(int x = 0; x < fw; ++x) {
-      const int sx = fx0 + x; if(sx < 0 || sx >= f.W) { continue; }
+    for(int sx = 0; sx < f.W; ++sx) {
+      const int x = (int)ToDesignX(f, sx + .5f) - fx0; if(x < 0 || x >= fw) { continue; }
       int r = 235, gg = 232, b = 222;                                   // the white frame
       const int px = x - 3, py = y - 3;
       if(px >= 0 && px < 44 && py >= 0 && py < 30) {                     // the photo
@@ -722,13 +758,13 @@ void Bell(Frame& f, int t, int d)
   const float alpha = std::min(Clamp01(t / 200.f), Clamp01((d - t) / 300.f));
   const float decay = 1.f - .6f * Clamp01((float)t / d);
   const float ang = .55f * std::sin(t * 6.2832f / 320.f) * decay;
-  const float px = f.W * .5f, py = 2.f;
+  const float px = kW * .5f, py = 2.f;
   auto rot = [&](float x, float y) {
     const float dx = x - px, dy = y - py;
     return Point2i((int)std::lround(px + dx * std::cos(ang) - dy * std::sin(ang)),
                    (int)std::lround(py + dx * std::sin(ang) + dy * std::cos(ang)));
   };
-  auto& layer = Layer(f.H, f.W);
+  auto& layer = Layer();
   ClearLayer(layer);
   // bell body: dome + flared skirt, clapper below
   std::vector<Point2i> body = { rot(px - 5, py + 5), rot(px + 5, py + 5), rot(px + 8, py + 15), rot(px + 11, py + 19),
@@ -755,10 +791,10 @@ void Bell(Frame& f, int t, int d)
 float g_barsAlpha = 0.f;
 void Bars(Frame& f, int t, u32 instance)
 {
-  auto& layer = Layer(f.H, f.W);
+  auto& layer = Layer();
   ClearLayer(layer);
   const int n = 7, bw = 7, gap = 4;
-  const int x0 = (int)(f.W * .5f) - (n * bw + (n - 1) * gap) / 2;
+  const int x0 = (int)(kW * .5f) - (n * bw + (n - 1) * gap) / 2;
   Rng rng(instance * 2246822519u + 9u);
   for(int i = 0; i < n; ++i) {
     const float centre = 1.f - std::abs(i - (n - 1) * .5f) / n;
@@ -836,7 +872,7 @@ void WrapLetter(const std::string& text)
 struct Box { float x, y, w, h; };
 
 // his eyes as they are on this frame (lit pixels in each half), so the letter starts and ends on his real eyes,
-// whatever their size or position
+// whatever their size or position; in design pixels
 void FindEyes(const Frame& f, Box& l, Box& r)
 {
   int x0[2] = { f.W, f.W }, x1[2] = { -1, -1 }, y0[2] = { f.H, f.H }, y1[2] = { -1, -1 };
@@ -855,7 +891,8 @@ void FindEyes(const Frame& f, Box& l, Box& r)
   Box out[2];
   for(int k = 0; k < 2; ++k) {
     const bool ok = x1[k] - x0[k] >= 4 && y1[k] - y0[k] >= 4;
-    out[k] = ok ? Box{ (float)x0[k], (float)y0[k], (float)(x1[k] - x0[k] + 1), (float)(y1[k] - y0[k] + 1) } : def[k];
+    out[k] = ok ? Box{ ToDesignX(f, (float)x0[k]), ToDesignY(f, (float)y0[k]), ToDesignX(f, (float)(x1[k] - x0[k] + 1)),
+                      ToDesignY(f, (float)(y1[k] - y0[k] + 1)) } : def[k];
   }
   l = out[0]; r = out[1];
 }
@@ -931,10 +968,10 @@ TextState LetterText(float e)
 void DrawLetterText(Frame& f, const TextState& s, float alpha, bool cursor)
 {
   if(alpha <= 0.f) { return; }
-  auto& T = TextLayer(f.H, f.W);
+  auto& T = TextLayer(kH, kW);
   T.FillWith(0);
   auto put = [&](int x, int y, int v) {
-    if(x < 0 || x >= f.W || y < kClip0 || y >= kClip1 || v <= 0) { return; }
+    if(x < 0 || x >= kW || y < kClip0 || y >= kClip1 || v <= 0) { return; }
     u8& p = T.GetRow(y)[x];
     p = (u8)std::max<int>(p, std::lround(v * alpha));
   };
@@ -957,10 +994,11 @@ void DrawLetterText(Frame& f, const TextState& s, float alpha, bool cursor)
       for(int x = kTextX + s.curW + 3; x < kTextX + s.curW + 13; ++x) { put(x, y, 255); }
     }
   }
+  const auto& fitted = Fit(f, T);
   auto& tinted = Tinted(f.H, f.W);
-  T.ConvertV2RGB565(f.hue, f.sat, tinted);
-  for(int y = kClip0; y < kClip1; ++y) {
-    const u8* l = T.GetRow(y);
+  fitted.ConvertV2RGB565(f.hue, f.sat, tinted);
+  for(int y = 0; y < f.H; ++y) {
+    const u8* l = fitted.GetRow(y);
     const Vision::PixelRGB565* src = tinted.GetRow(y);
     Vision::PixelRGB565* dst = f.img.GetRow(y);
     for(int x = 0; x < f.W; ++x) {
@@ -988,7 +1026,7 @@ void LetterIn(Frame& f, int t)
   Box le, re; FindEyes(f, le, re);
   g_reading = false;
   FillBlack(f);
-  auto& L = Layer(f.H, f.W); ClearLayer(L);
+  auto& L = Layer(); ClearLayer(L);
   const float T = 900.f + t;
   if(T < 2100.f) {
     DrawTwoEyes(L, le, re, kMerged, EaseInOut(Seg(T, 900.f, 1400.f)));
@@ -1017,7 +1055,7 @@ void LetterRead(Frame& f)
   if(!g_reading) { g_reading = true; g_readStart_ms = now; }
   const float e = (float)(now - g_readStart_ms);
   FillBlack(f);
-  auto& L = Layer(f.H, f.W); ClearLayer(L);
+  auto& L = Layer(); ClearLayer(L);
   Panel(L, Box{ kPanel[0], kPanel[1], kPanel[2], kPanel[3] }, 1.f - EaseInOut(Seg(e, 0.f, kFade)));
   Composite(f, L, f.hue, f.sat, 1.f);
   std::lock_guard<std::mutex> lock(g_letterMutex);
@@ -1031,7 +1069,7 @@ void LetterOut(Frame& f, int t)
   Box le, re; FindEyes(f, le, re);
   g_reading = false;
   FillBlack(f);
-  auto& L = Layer(f.H, f.W); ClearLayer(L);
+  auto& L = Layer(); ClearLayer(L);
   float fill = 1.f;
   if(t < 400) {
     fill = EaseInOut(Seg((float)t, 0.f, 150.f));
@@ -1074,13 +1112,13 @@ void Hearts(Frame& f, int t, int d)
   const float es = EyeSize();
   const float beat = (u > .18f && u < .82f) ? .06f * std::max(0.f, std::sin((t - .18f * d) * 6.2832f / 700.f)) : 0.f;
   const float R = 20.f * es * (.6f + .4f * p) * (1.f + beat);       // heart half-width in px
-  auto& layer = Layer(f.H, f.W);
+  auto& layer = Layer();
   ClearLayer(layer);
   const float cxs[2] = { 92.f - 30.f * es, 92.f + 30.f * es };
   const float cy = 50.f;
   for(int k = 0; k < 2; ++k) {
-    const int x0 = std::max(0, (int)(cxs[k] - R * 1.4f)), x1 = std::min(f.W - 1, (int)(cxs[k] + R * 1.4f));
-    const int y0 = std::max(0, (int)(cy - R * 1.4f)), y1 = std::min(f.H - 1, (int)(cy + R * 1.4f));
+    const int x0 = std::max(0, (int)(cxs[k] - R * 1.4f)), x1 = std::min(kW - 1, (int)(cxs[k] + R * 1.4f));
+    const int y0 = std::max(0, (int)(cy - R * 1.4f)), y1 = std::min(kH - 1, (int)(cy + R * 1.4f));
     for(int y = y0; y <= y1; ++y) {
       u8* row = layer.GetRow(y);
       for(int x = x0; x <= x1; ++x) {
@@ -1106,21 +1144,21 @@ void Confetti(Frame& f, int t, int d)
 {
   const float alpha = std::min(Clamp01(t / 250.f), Clamp01((d - t) / 400.f));
   const u8 hues[5] = { kHuePink, kHueIce, kHueGreen, kHueOrange, 0 };
-  auto& layer = Layer(f.H, f.W);
+  auto& layer = Layer();
   for(int c = 0; c < 5; ++c) {
     ClearLayer(layer);
     for(int i = c; i < 20; i += 5) {
       const u32 h = Hash((u32)i * 2246822519u + 101u);
       const float x0 = 6.f + (h % 172u), speed = 30.f + ((h >> 8) % 40u);   // px per second
-      const float y = std::fmod(((h >> 16) % 96u) + speed * t / 1000.f, (float)f.H + 8.f) - 4.f;
+      const float y = std::fmod(((h >> 16) % 96u) + speed * t / 1000.f, (float)kH + 8.f) - 4.f;
       const float x = x0 + 4.f * std::sin(t / 260.f + (h % 7u));
       const bool flat = ((t / 180 + (int)(h % 3u)) % 2) == 0;                // tumbling
       const float hw = flat ? 2.f : 1.f, hh = flat ? 1.f : 2.f;
       for(int yy = (int)(y - hh); yy <= (int)(y + hh); ++yy) {
-        if(yy < 0 || yy >= f.H) { continue; }
+        if(yy < 0 || yy >= kH) { continue; }
         u8* row = layer.GetRow(yy);
         for(int xx = (int)(x - hw); xx <= (int)(x + hw); ++xx) {
-          if(xx >= 0 && xx < f.W) { row[xx] = 255; }
+          if(xx >= 0 && xx < kW) { row[xx] = 255; }
         }
       }
     }
@@ -1132,13 +1170,13 @@ void Confetti(Frame& f, int t, int d)
 void Sweat(Frame& f, int t, int d, int period)
 {
   if(period <= 0) { period = 1400; }
-  float x = f.W * .78f, y = 18.f;
+  float x = kW * .78f, y = 18.f;
   EyeCorner(f, x, y);
-  x = std::min((float)f.W - 8.f, x + 7.f);
+  x = std::min((float)kW - 8.f, x + 7.f);
   const float u = (float)(t % period) / period;
   const float alpha = std::min(Clamp01(u / .12f), Clamp01((1.f - u) / .2f)) * Clamp01((d - t) / 300.f);
   const float yy = y - 4.f + 22.f * EaseIn(u);
-  auto& layer = Layer(f.H, f.W);
+  auto& layer = Layer();
   ClearLayer(layer);
   layer.DrawFilledCircle(Point2f(x, yy + 3.f), kV255, 3);
   for(int r = 1; r < 5; ++r) {                       // the pointed top
@@ -1160,13 +1198,13 @@ void Blush(Frame& f, int t, int d)
   const float gx = (l.x + l.w * .5f + r.x + r.w * .5f) * .5f - 92.f, gy = (l.y + l.h * .5f + r.y + r.h * .5f) * .5f - 48.f;
   const float cy = 76.f + std::max(-4.f, std::min(3.f, gy * .25f));
   const float R = 27.f * std::min(1.08f, s), K = .58f;                         // half-width, height / width
-  auto& layer = Layer(f.H, f.W);
+  auto& layer = Layer();
   for(int pass = 0; pass < 2; ++pass) {
     ClearLayer(layer);
     for(int k = 0; k < 2; ++k) {
       const float cx = 92.f + (k ? 52.f : -52.f) * std::min(1.08f, s) + gx * .45f;
-      const int x0 = std::max(0, (int)(cx - R)), x1 = std::min(f.W - 1, (int)(cx + R) + 1);
-      const int y0 = std::max(0, (int)(cy - R * K)), y1 = std::min(f.H - 1, (int)(cy + R * K) + 1);
+      const int x0 = std::max(0, (int)(cx - R)), x1 = std::min(kW - 1, (int)(cx + R) + 1);
+      const int y0 = std::max(0, (int)(cy - R * K)), y1 = std::min(kH - 1, (int)(cy + R * K) + 1);
       for(int y = y0; y <= y1; ++y) {
         u8* row = layer.GetRow(y);
         for(int x = x0; x <= x1; ++x) {
@@ -1210,21 +1248,21 @@ void Frost(Frame& f, int t, int d)
       SetRGB(row[j], (int)Lerp((float)r, m * .85f, a), (int)Lerp((float)g, m, a), (int)Lerp((float)b, std::min(255.f, m * 1.35f), a));
     }
   }
-  auto& layer = Layer(f.H, f.W);
+  auto& layer = Layer();
   ClearLayer(layer);
-  for(int x = 3; x < f.W - 3; x += 9) {                // dashed frame
-    const float x2 = (float)std::min(f.W - 3, x + 5);
+  for(int x = 3; x < kW - 3; x += 9) {                // dashed frame
+    const float x2 = (float)std::min(kW - 3, x + 5);
     layer.DrawLine(Point2f((float)x, 2.f), Point2f(x2, 2.f), V(200), 1);
-    layer.DrawLine(Point2f((float)x, (float)f.H - 3.f), Point2f(x2, (float)f.H - 3.f), V(200), 1);
+    layer.DrawLine(Point2f((float)x, (float)kH - 3.f), Point2f(x2, (float)kH - 3.f), V(200), 1);
   }
-  for(int y = 3; y < f.H - 3; y += 9) {
-    const float y2 = (float)std::min(f.H - 3, y + 5);
+  for(int y = 3; y < kH - 3; y += 9) {
+    const float y2 = (float)std::min(kH - 3, y + 5);
     layer.DrawLine(Point2f(2.f, (float)y), Point2f(2.f, y2), V(200), 1);
-    layer.DrawLine(Point2f((float)f.W - 3.f, (float)y), Point2f((float)f.W - 3.f, y2), V(200), 1);
+    layer.DrawLine(Point2f((float)kW - 3.f, (float)y), Point2f((float)kW - 3.f, y2), V(200), 1);
   }
   const float tw = .8f + .2f * std::sin(t / 220.f);
   Star4(layer, 12.f, 12.f, 6.f * tw, .4f, 230);
-  Star4(layer, (float)f.W - 12.f, (float)f.H - 12.f, 6.f * tw, .1f, 230);
+  Star4(layer, (float)kW - 12.f, (float)kH - 12.f, 6.f * tw, .1f, 230);
   Composite(f, layer, kHueIce, 90, alpha);
 }
 
@@ -1264,7 +1302,7 @@ void Speed(Frame& f, int t, int d, int lift, bool burst, int sinceShift, u32 ins
   const float alpha = std::min(Clamp01(t / 300.f), Clamp01((d - t) / 600.f));
   const float sp = speed * (burst ? 1.7f : 1.f);
 
-  auto& layer = Layer(f.H, f.W);
+  auto& layer = Layer();
   ClearLayer(layer);
   for(auto& s : s_streaks) {               // streaks: longer and brighter the further they are from the point
     const float step = .035f * s.k * sp * (.4f + s.r) * dt / 33.f;
@@ -1286,8 +1324,9 @@ void Speed(Frame& f, int t, int d, int lift, bool burst, int sinceShift, u32 ins
   }
   // keep it behind his eyes: nothing where the face is lit (rows next to a lit row count too, his scanlines darken
   // every other row inside the eyes), plus one pixel round them so the edges stay clean
+  auto& fitted = Fit(f, layer);
   for(int i = 0; i < f.H; ++i) {
-    u8* row = layer.GetRow(i);
+    u8* row = fitted.GetRow(i);
     for(int j = 0; j < f.W; ++j) {
       if(!row[j]) { continue; }
       bool eye = false;
@@ -1303,7 +1342,7 @@ void Speed(Frame& f, int t, int d, int lift, bool burst, int sinceShift, u32 ins
       if(eye) { row[j] = 0; }
     }
   }
-  Composite(f, layer, f.hue, f.sat, alpha);
+  Composite(f, fitted, f.hue, f.sat, alpha);
   if(sinceShift >= 0 && sinceShift < 70) {   // the shift: a brief warm flash over the whole screen
     const float a = .18f * (1.f - sinceShift / 70.f);
     for(int i = 0; i < f.H; ++i) {

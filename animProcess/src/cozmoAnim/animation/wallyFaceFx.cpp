@@ -6,6 +6,7 @@
  **/
 
 #include "cozmoAnim/animation/wallyFaceFx.h"
+#include "cozmoAnim/animation/wallyButterfly.h"
 #include "cozmoAnim/animation/wallyLetterFont.h"
 
 #include "cannedAnimLib/proceduralFace/proceduralFace.h"
@@ -36,7 +37,7 @@ namespace {
 enum class Type : uint8_t {
   Glitch, Tremble, Static, Scatter, PowerOff, Black, Flash, Warning, Countdown, Meter, Viewfinder, Shutter, Sparkle,
   PowerOn, Stars, Effort, Treasure, Polaroid, Bell, Bars, LetterIn, LetterRead, LetterOut,
-  Hearts, Confetti, Sweat, Frost, Speed, SpeedShift, Blush
+  Hearts, Confetti, Sweat, Frost, Speed, SpeedShift, Blush, Butterfly
 };
 
 struct Item { Type type; int start; int dur; int param; };
@@ -1187,6 +1188,16 @@ void Blush(Frame& f, int t, int d)
   }
 }
 
+// a butterfly flutters by and lands on his nose (wallyButterfly.h), in its own colours over his face
+void Butterfly(Frame& f, int t)
+{
+  WallyButterfly::Draw(WallyButterfly::kIn + t, f.W, f.H, [&f](int x, int y, float r, float g, float b, float a) {
+    Vision::PixelRGB565& p = f.img.GetRow(y)[x];
+    int r0, g0, b0; GetRGB(p, r0, g0, b0);
+    SetRGB(p, (int)Lerp(r0, r, a), (int)Lerp(g0, g, a), (int)Lerp(b0, b, a));
+  });
+}
+
 // frozen: icy frame around the screen with little snowflakes in the corners, eyes tinted cold
 void Frost(Frame& f, int t, int d)
 {
@@ -1496,6 +1507,7 @@ void Apply(const std::string& animName, u32 t_ms, f32 scanlineOpacity, Vision::I
       case Type::Sweat:      Sweat(f, t, item.dur, item.param); break;
       case Type::Frost:      Frost(f, t, item.dur); break;
       case Type::Blush:      Blush(f, t, item.dur); break;
+      case Type::Butterfly:  Butterfly(f, t); break;
       case Type::Speed: {
         bool burst = false; int since = -1;
         for(const auto& sh : *items) {

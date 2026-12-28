@@ -139,6 +139,12 @@
           "cooldown_s": 2400.0
         },
         {
+          // WallyOS 1.4.1: a butterfly lands on his nose
+          "behavior": "WallyButterfly",
+          "weight": 1.0,
+          "cooldown_s": 5400.0
+        },
+        {
           "behavior": "WallyPatrol",
           "weight": 1.0,
           "cooldown_s": 1800.0
@@ -338,6 +344,13 @@
           "behaviorName": "WallySneak",
           "animNames": [
             "anim_wally_sneak_01"
+          ]
+        },
+        {
+          "behaviorClass": "AnimSequence",
+          "behaviorName": "WallyButterfly",
+          "animNames": [
+            "anim_wally_butterfly_01"
           ]
         },
         {

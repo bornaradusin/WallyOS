@@ -36,7 +36,7 @@ SHY = dict(uLid=.28, lLid=.2, lBend=.3, sy=.86)
 # effect types (same order as WallyFaceFx::Type in the C++ table)
 TYPES = ["Glitch", "Tremble", "Static", "Scatter", "PowerOff", "Black", "Flash", "Warning", "Countdown", "Meter",
          "Viewfinder", "Shutter", "Sparkle", "PowerOn", "Stars", "Effort", "Treasure", "Polaroid", "Bell", "Bars",
-         "LetterIn", "LetterRead", "LetterOut", "Hearts", "Confetti", "Sweat", "Frost", "Speed", "SpeedShift", "Blush"]
+         "LetterIn", "LetterRead", "LetterOut", "Hearts", "Confetti", "Sweat", "Frost", "Speed", "SpeedShift", "Blush", "Butterfly"]
 FX = {}        # clip -> [(type, start_ms, dur_ms, param)]
 N = {}
 
@@ -388,6 +388,9 @@ FX.update(_f1.FX)
 # the fart and the ta-da (gen_fart.py): blushing cheeks
 import gen_fart as _fart
 FX.update(_fart.FX)
+# the butterfly on his nose (gen_butterfly.py)
+import gen_butterfly as _butterfly
+FX.update(_butterfly.FX)
 GROUP_ADDS += _friends.GROUP_ADDS
 NEW_GROUPS.update(_friends.NEW_GROUPS)
 

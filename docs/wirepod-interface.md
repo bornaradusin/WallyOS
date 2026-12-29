@@ -273,14 +273,24 @@ His volume setting isn't changed: it applies again when the ringing ends, and af
 seconds ago (at least 40 s) is dropped. One he already rang is not rung again when it is sent again. After a restart
 without Wi-Fi he can only be on time if his clock kept the time.
 
-**Deep sleep** (`features` has `deep_sleep`, WallyOS 1.4.5): `deep_sleep=on|off`, kept over a restart. On: he closes his
-eyes where he is and stays asleep: no "Hey Wally", no reaction to touch, sound, light or being moved, no stirring, no
-sounds. Off: he wakes up the normal way. While it is on:
+**Deep sleep** (`features` has `deep_sleep`, WallyOS 1.4.5): `deep_sleep=off|sleep|on`, kept over a restart. Not set = off.
+
+`sleep`, an add-on to his normal sleep: when, where and how long he sleeps stays as it is, by day and at night, but while he
+sleeps, sounds, light and touch (also a poke) don't wake him, also during Bedtime, and he doesn't stir. "Hey Wally", his back
+button, a timer, the alarm, the SDK, messages and announcements, being picked up and his wake-up time still wake him, and he
+handles a low battery and the charger as always. He still wakes by himself: every hour (every 4 hours when he fell asleep at
+night) he looks around quietly, and gets up when he sees someone or has slept enough. As a sound or a touch often ended a
+long sleep before that, in this mode he has slept enough after 2 hours, outside the night (21:00-07:00, or Bedtime). So with
+no Bedtime set, the morning look-around that wakes him comes at some time between 7:00 and 11:00; Bedtime sets the exact time.
+
+`on`, a permanent switch: he closes his eyes where he is and stays asleep: no "Hey Wally", no reaction to touch, sound,
+light or being moved, no stirring, no sounds. After a restart he skips his wake-up animation. Any other value: he wakes up the
+normal way. While it is on:
 - an SDK client asking for OVERRIDE_BEHAVIORS gets control, and he sleeps again when it lets go; DEFAULT doesn't;
 - the backup alarm rings; holding his back button still switches him off;
 - with a low battery off the charger he still drives home, and he backs onto the charger again if he loses contact;
 - his own timers, messages and announcements wait until he is awake (a message older than 12 hours is dropped), and
-  other app intents, such as power off and restart, are not carried out: switch Deep sleep off first.
+  other app intents, such as power off and restart, are not carried out: switch it off first.
 
 **Microphones** (`features` has `mic`, WallyOS 1.4.5): `mic=on|off`, a set, not a toggle: the same as the double press on
 his back (sound, back lights, kept over a restart), at once, nothing if they already are. The report shows the real
@@ -305,7 +315,7 @@ scanlines=                                                          (empty = nor
 face_overlay=                                                       (empty = none)
 startle_wait=                                                       (empty = 1.2)
 alarm=none                                                          (none, the stored value, or ringing)
-deep_sleep=off                                                      (on / off)
+deep_sleep=off                                                      (off / sleep / on)
 mic=on                                                              (on / off)
 face_overlay_opacity=                                               (empty = 80)
 update=idle

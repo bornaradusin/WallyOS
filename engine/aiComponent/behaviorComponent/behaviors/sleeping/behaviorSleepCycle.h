@@ -146,6 +146,7 @@ private:
     SleepReactionType reactionState = SleepReactionType::NotReacting;
     bool wasOnChargerContacts = false;
     bool isMuted = false;
+    float fellAsleepTime_s = -1.0f; // WallyOS: when he last went from awake to sleep
     bool sleptAtBedtime = false;   // WallyOS: asleep during bedtime, gets up at the wake-up time
 
 #if ANKI_DEV_CHEATS

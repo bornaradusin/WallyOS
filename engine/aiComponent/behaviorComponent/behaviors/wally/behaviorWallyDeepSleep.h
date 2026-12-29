@@ -1,7 +1,7 @@
 /**
  * File: behaviorWallyDeepSleep.h
  *
- * Description: WallyOS. Deep sleep (setting "deep_sleep" on / off from wire-pod, kept in persistent/wally/deep_sleep):
+ * Description: WallyOS. Deep sleep (setting deep_sleep=on from wire-pod, see wallySleepMode.h):
  *              he sleeps where he is until it is switched off, also after a restart. No wake word, no reaction to
  *              touch, sound, light or being moved, no stirring and no sounds of his own.
  *              Sits in ModeSelector below what must still work: switching him off, the backup alarm, going to his
@@ -27,9 +27,7 @@ public:
   virtual ~BehaviorWallyDeepSleep() override {}
   virtual bool WantsToBeActivatedBehavior() const override { return IsOn(); }
 
-  // the setting (engine main thread only)
   static bool IsOn();
-  static void Set(bool on);
 
 protected:
   virtual void GetBehaviorOperationModifiers(BehaviorOperationModifiers& modifiers) const override {

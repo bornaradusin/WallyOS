@@ -15,6 +15,7 @@
 #include "coretech/common/engine/utils/timer.h"
 #include "engine/actions/animActions.h"
 #include "engine/actions/basicActions.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/wally/wallySleepMode.h"
 #include "engine/aiComponent/behaviorComponent/sleepTracker.h"
 #include "engine/components/backpackLights/engineBackpackLightComponent.h"
 #include "engine/components/visionComponent.h"
@@ -134,8 +135,8 @@ void BehaviorSleeping::TransitionToBoutOfStirring()
 {
   SetDebugStateName("inBout");
 
-  if (GetBEI().GetSleepTracker().IsNightTime()) {
-    // at night: no stirring, straight back to sleep (and nothing else this time)
+  if (GetBEI().GetSleepTracker().IsNightTime() || (WallySleepMode::Get() == WallySleepMode::Mode::Sleep)) {
+    // at night, or with deep_sleep=sleep: no stirring, straight back to sleep (and nothing else this time)
     TransitionToSleeping();
     return;
   }

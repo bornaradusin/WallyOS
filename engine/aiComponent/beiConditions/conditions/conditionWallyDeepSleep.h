@@ -2,7 +2,7 @@
  * File: conditionWallyDeepSleep.h
  *
  *
- * Description: WallyOS. True while Deep sleep is on (behaviorWallyDeepSleep.h)
+ * Description: WallyOS. True while deep_sleep=on (behaviorWallyDeepSleep.h), not with deep_sleep=sleep
  *
  *
  **/

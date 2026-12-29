@@ -35,6 +35,7 @@
 #include "engine/faceWorld.h"
 #include "engine/moodSystem/moodManager.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/wallyNotify.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/wally/wallySleepMode.h"
 #include "engine/sayNameProbabilityTable.h"
 #include "osState/osState.h"
 #include "osState/wallTime.h"
@@ -660,6 +661,7 @@ void BehaviorSleepCycle::BehaviorUpdate()
     if( _dVars.reactionState == SleepReactionType::NotReacting &&
         ShouldReactToSoundInState(_dVars.currState) &&
         !GetBEI().GetSleepTracker().IsBedtime() &&
+        ( WallySleepMode::Get() != WallySleepMode::Mode::Sleep ) &&
         _iConfig.sleepingSoundReactionBehavior->WantsToBeActivated() ) {
       CancelDelegates(false);
       SetReactionState(SleepReactionType::Sound);
@@ -870,6 +872,11 @@ bool BehaviorSleepCycle::WakeIfNeeded(const WakeReason& forReason)
       GetBEI().GetSleepTracker().IsBedtime() ) {
     return false;
   }
+  // WallyOS: with deep_sleep=sleep, light and touch don't wake him at any hour (sounds: see BehaviorUpdate)
+  if( ( forReason == WakeReason::LightsOn || forReason == WakeReason::Touched || forReason == WakeReason::Poked ) &&
+      ( WallySleepMode::Get() == WallySleepMode::Mode::Sleep ) ) {
+    return false;
+  }
   auto conditionIt = _iConfig.wakeConditions.find( forReason );
   if( ANKI_VERIFY( conditionIt != _iConfig.wakeConditions.end() &&
                    conditionIt->second != nullptr ,
@@ -1045,6 +1052,13 @@ void BehaviorSleepCycle::RespondToPersonCheck()
   const bool fromSleep = true;
   if( !sleepTracker.IsSleepy(fromSleep) &&
       !sleepTracker.IsNightTime() ) {
+    WakeUp(WakeReason::NotSleepy, false);
+    return;
+  }
+
+  // WallyOS: with deep_sleep=sleep, sounds, light and touch no longer end a long sleep, so he does it himself
+  const float asleep_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds() - _dVars.fellAsleepTime_s;
+  if( WallySleepMode::SleptEnough( asleep_s, sleepTracker.IsNightTime() ) ) {
     WakeUp(WakeReason::NotSleepy, false);
     return;
   }
@@ -1247,6 +1261,10 @@ void BehaviorSleepCycle::SetState(SleepStateID state)
   SetConditionsActiveForState(_dVars.currState, false);
 
   const bool wasEmergencyMode = _dVars.currState == SleepStateID::EmergencySleep;
+
+  if( _dVars.currState == SleepStateID::Awake && state != SleepStateID::Awake ) {
+    _dVars.fellAsleepTime_s = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+  }
 
   _dVars.currState = state;
   LOG_INFO( "BehaviorSleepCycle.SetState",

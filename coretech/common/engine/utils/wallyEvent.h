@@ -10,9 +10,11 @@
 #ifndef __Coretech_Common_Engine_Utils_WallyEvent_H__
 #define __Coretech_Common_Engine_Utils_WallyEvent_H__
 
+#include <fcntl.h>
 #include <spawn.h>
 #include <string>
 #include <sys/wait.h>
+#include <unistd.h>
 
 extern char** environ;
 
@@ -29,6 +31,18 @@ inline void Post(const std::string& lines)
   if( posix_spawn(&pid, "/bin/sh", nullptr, nullptr, const_cast<char* const*>(argv), environ) == 0 ) {
     int status = 0;
     waitpid(pid, &status, 0);
+  }
+}
+
+// Ask wally-services.sh to send the settings report now instead of within 15 s (alarm, deep_sleep and mic changes).
+// It waits on this pipe; without it nothing happens here and the change goes out with the next report.
+inline void ReportNow()
+{
+  const int fd = open("/tmp/wally_report_now", O_WRONLY | O_NONBLOCK | O_CLOEXEC);
+  if( fd >= 0 ) {
+    const ssize_t n = write(fd, "\n", 1);
+    (void)n;
+    close(fd);
   }
 }
 

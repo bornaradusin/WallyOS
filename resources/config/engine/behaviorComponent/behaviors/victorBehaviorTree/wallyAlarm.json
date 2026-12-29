@@ -1,0 +1,7 @@
+{
+  // WallyOS: rings the backup alarm (setting "alarm" from wire-pod) when wire-pod did not ring it in time
+  "behaviorID": "WallyAlarm",
+  "behaviorClass": "WallyAlarm",
+
+  "associatedActiveFeature": "TimerRinging"
+}

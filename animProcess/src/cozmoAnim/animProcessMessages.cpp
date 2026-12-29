@@ -463,6 +463,15 @@ void Process_wallyFaceText(const Anki::Vector::RobotInterface::WallyFaceText& ms
   WallyFaceFx::SetLetterText(std::string(text, strnlen(text, sizeof(msg.text))));
 }
 
+void Process_wallyMicMute(const Anki::Vector::RobotInterface::WallyMicMute& msg)
+{
+  // WallyOS: a set, not a toggle; the same path as the double press on his back (sound, back lights, saved)
+  auto* micDataSystem = _context->GetMicDataSystem();
+  if( (micDataSystem != nullptr) && (micDataSystem->IsMicMuted() != msg.muted) ) {
+    micDataSystem->ToggleMicMute();
+  }
+}
+
 void Process_resetBeatDetector(const Anki::Vector::RobotInterface::ResetBeatDetector& msg)
 {
   auto* micDataSystem = _context->GetMicDataSystem();

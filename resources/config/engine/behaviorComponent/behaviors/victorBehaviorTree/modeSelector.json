@@ -6,8 +6,10 @@
 
   "behaviors": [
     "SingletonPoweringRobotOff",
+    "WallyAlarm", // WallyOS: the backup alarm, when wire-pod did not ring it
     "EmergencyMode",
     "SDKOverrideAll",
+    "WallyDeepSleep", // WallyOS: setting deep_sleep=on
     "ShutUpMode",
     "QuietMode",
     "SleepCycle"

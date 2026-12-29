@@ -43,6 +43,7 @@
 #include "util/console/consoleInterface.h"
 #include "util/console/consoleFunction.h"
 #include "util/logging/DAS.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyScreen.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/wallyNotify.h"
 #include "webServerProcess/src/webVizSender.h"
 
@@ -1302,6 +1303,24 @@ void UserIntentComponent::OnAppIntent(const ExternalInterface::AppIntent& appInt
   // voice command, so they must not become a pending intent that expires); BehaviorWallyNotify plays them
   if( appIntent.intent == "intent_wally_notify" ) {
     WallyNotify::Push( appIntent.param );
+    return;
+  }
+
+  // WallyOS: settings from wire-pod are taken right here, not through the behaviors: they also have to arrive while he
+  // is in Deep sleep, rings, or an SDK client has control, and they must not wake him or replace a pending intent
+  if( appIntent.intent == "intent_wally_setting" ) {
+    const std::string& setting = appIntent.param;
+    if( setting == "mic=off" || setting == "mic=on" ) {
+      RobotInterface::WallyMicMute msg;
+      msg.muted = (setting == "mic=off");
+      _robot->SendMessage( RobotInterface::EngineToRobot(std::move(msg)) );
+    } else if( setting == "listen=now" ) {
+      // like a single press on his back: he listens (his microphones are switched on first if they were off)
+      RobotInterface::FakeWakeWordFromExternalInterface msg;
+      _robot->SendMessage( RobotInterface::EngineToRobot(std::move(msg)) );
+    } else {
+      BehaviorWallyScreen::ApplySetting( setting );
+    }
     return;
   }
 

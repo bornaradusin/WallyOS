@@ -4,17 +4,25 @@
 
   "associatedActiveFeature": "NoFeature",
 
-  // don't play for overnight automatic reboots
+  // don't play for overnight automatic reboots, or in Deep sleep (WallyOS)
   "wantsToBeActivatedCondition": {
     "conditionType": "Compound",
     "not": {
       "conditionType": "Compound",
-      "and": [
+      "or": [
         {
-          "conditionType": "IsMaintenanceReboot"
+          "conditionType": "WallyDeepSleep"
         },
         {
-          "conditionType": "IsNightTime"
+          "conditionType": "Compound",
+          "and": [
+            {
+              "conditionType": "IsMaintenanceReboot"
+            },
+            {
+              "conditionType": "IsNightTime"
+            }
+          ]
         }
       ]
     }

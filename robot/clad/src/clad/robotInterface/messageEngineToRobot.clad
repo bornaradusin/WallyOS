@@ -614,6 +614,14 @@ message WallyFaceText {
 }
 
 //
+// WallyOS: switch his microphones off or on (setting "mic" from wire-pod), the same mute as the double press on
+// his back. Nothing happens if they already are.
+//
+message WallyMicMute {
+  bool muted
+}
+
+//
 // Sent from engine to robot (anim process) to play a prepared TTS
 //
 message TextToSpeechPlay {
@@ -877,6 +885,7 @@ union EngineToRobot
 
   StartWakeWordlessStreaming    startWakeWordlessStreaming = 0x99,
   SetTriggerWordResponse        setTriggerWordResponse     = 0x9A,
+  WallyMicMute                  wallyMicMute               = 0x9B,
 
   ResetBeatDetector             resetBeatDetector           = 0x9C,
 

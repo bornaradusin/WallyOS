@@ -24,6 +24,10 @@ public:
   virtual ~BehaviorWallyScreen() override {}
   virtual bool WantsToBeActivatedBehavior() const override { return true; }
 
+  // checks and saves one setting ("key=value"). UserIntentComponent calls it the moment wire-pod's app intent arrives,
+  // so settings also arrive while he sleeps, rings or is under SDK control, and never wake him.
+  static void ApplySetting(const std::string& keyValue);
+
 protected:
   virtual void GetBehaviorOperationModifiers(BehaviorOperationModifiers& modifiers) const override {
     modifiers.wantsToBeActivatedWhenOnCharger = true;
@@ -33,8 +37,7 @@ protected:
   virtual void OnBehaviorActivated() override;
 
 private:
-  void ApplySetting(const std::string& keyValue);
-  void ApplyLightCustom(const std::string& value);
+  static void ApplyLightCustom(const std::string& value);
 };
 
 } // namespace Vector

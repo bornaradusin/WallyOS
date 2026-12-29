@@ -285,6 +285,8 @@ enum uint_8 BehaviorClass {
   WallyPower,
   WallyReaction,
   WallyCard,
+  WallyAlarm,
+  WallyDeepSleep,
 }
 
 }

@@ -9,13 +9,16 @@
  *              App intent intent_wally_setting ("key=value", from wire-pod's robot page): the WallyOS settings
  *              kept in persistent/wally/<key> (remote_log, count, net_name, speech_glow, question_len, button_press,
  *              light_pack, habitat, styles, sleep_times, scanlines, face_overlay, face_overlay_opacity, startle_wait; light_custom is
- *              merged into light_custom.json). "update=now" is an action, not a setting: it starts a WallyOS update
+ *              merged into light_custom.json), alarm (wallyAlarm.h) and deep_sleep (behaviorWallyDeepSleep.h). These
+ *              arrive through UserIntentComponent, which also handles mic and listen. "update=now" is an action, not a setting: it starts a WallyOS update
  *              straight away (/anki/bin/wally-update.sh). See docs/wirepod-interface.md.
  **/
 
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyScreen.h"
 
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/behaviorExternalInterface.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyDeepSleep.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/wally/wallyAlarm.h"
 #include "engine/aiComponent/behaviorComponent/userIntentComponent.h"
 #include "engine/aiComponent/behaviorComponent/userIntentData.h"
 #include "engine/components/powerStateManager.h"
@@ -182,6 +185,16 @@ void BehaviorWallyScreen::ApplySetting(const std::string& keyValue)
   if( key == "count" || key == "speech_glow" || key == "habitat" ) {
     value = Lower(value);
     ok = (value == "on" || value == "off");
+  } else if( key == "alarm" ) {
+    // the backup alarm: "none" or "<unix time>;<volume 1-5>;<max seconds>"
+    WallyAlarm::Set(Lower(value));
+    return;
+  } else if( key == "deep_sleep" ) {
+    value = Lower(value);
+    if( value == "on" || value == "off" ) {
+      BehaviorWallyDeepSleep::Set(value == "on");
+    }
+    return;
   } else if( key == "remote_log" ) {
     // "off", or host:port (a name or an address, and a port)
     value = Lower(value);

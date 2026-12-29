@@ -366,6 +366,8 @@ enum uint_16 BehaviorID {
   WallyChargerGrace,
   WallyNotify,
   WallyNotifyReadPrompt,
+  WallyAlarm,
+  WallyDeepSleep,
   WallyChaseLaser,
   WallyBigFright,
   WallyUpsideDown,

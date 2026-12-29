@@ -12,6 +12,7 @@
 */
 
 #include "coretech/messaging/shared/LocalUdpServer.h"
+#include "coretech/common/engine/utils/wallyEvent.h"
 #include "coretech/messaging/shared/socketConstants.h"
 
 #include "audioEngine/audioCallback.h"
@@ -804,6 +805,7 @@ void MicDataSystem::ToggleMicMute()
   } else if( Util::FileUtils::FileExists( muteFile ) ) {
     Util::FileUtils::DeleteFile( muteFile );
   }
+  WallyEvent::ReportNow();   // WallyOS: wire-pod shows it at once
 }
   
 void MicDataSystem::SendUdpMessage(const CloudMic::Message& msg)

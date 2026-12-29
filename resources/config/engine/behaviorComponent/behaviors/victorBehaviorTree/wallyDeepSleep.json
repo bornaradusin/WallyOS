@@ -1,0 +1,7 @@
+{
+  // WallyOS: Deep sleep (setting "deep_sleep" from wire-pod): asleep until it is switched off
+  "behaviorID": "WallyDeepSleep",
+  "behaviorClass": "WallyDeepSleep",
+
+  "associatedActiveFeature": "Sleeping"
+}

@@ -1,4 +1,4 @@
-# WallyOS ↔ wire-pod interface (WallyOS 1.3.4, updated for 1.3.6)
+# WallyOS ↔ wire-pod interface (WallyOS 1.3.4, updated for 1.4.5)
 
 How wire-pod talks to a WallyOS robot for messages and announcements, the back-button option, back-light
 packs and the extra sensors. Everything uses what wire-pod already has: its authenticated SDK/gateway
@@ -255,7 +255,44 @@ a picture shown inside his eyes (the overlays from WireOS: pride flags, a frog, 
 start of "Hey Wally" (then he doesn't startle at all). `0` = no wait. Not set = 1.2. A loud bang still startles him at
 once. Within 5 s, no restart.
 
-**Report** (`wally_report`, existing): sent by the robot when a setting changes (within ~15 s) and every 5 min.
+**When settings arrive** (WallyOS 1.4.5): the engine takes every `intent_wally_setting` the moment it comes in, not
+through his behaviours. So settings also arrive while he is in Deep sleep, rings, or an SDK client has control (OVERRIDE,
+DEFAULT or RESERVE), they never wake him, and they don't replace a voice command that is waiting.
+
+**Backup alarm** (`features` has `alarm`, WallyOS 1.4.5): `alarm=none` or `alarm=<unix time>;<volume 1-5>;<max seconds>`
+(max seconds 1-7200). One alarm, kept over a restart. wire-pod rings alarms itself and sends the next one (or `none`) as
+soon as its own ring has started. If this one is still stored 20 s after its time, he rings by himself: his timer sound
+and animation again and again, at that volume, without driving; also without Wi-Fi, in Deep sleep, in Quiet mode (volume
+muted, control reserved), in low-battery sleep, and while an SDK client has control. It stops when
+- his back is touched or its button pressed, or he hears "Hey Wally" (that works without Wi-Fi, not with his
+  microphones off; he doesn't listen for a command after it);
+- `alarm=none` or an alarm with another time arrives (Stop and Snooze). The same alarm again changes nothing;
+- it has rung for max seconds.
+
+His volume setting isn't changed: it applies again when the ringing ends, and after a restart. An alarm more than max
+seconds ago (at least 40 s) is dropped. One he already rang is not rung again when it is sent again. After a restart
+without Wi-Fi he can only be on time if his clock kept the time.
+
+**Deep sleep** (`features` has `deep_sleep`, WallyOS 1.4.5): `deep_sleep=on|off`, kept over a restart. On: he closes his
+eyes where he is and stays asleep: no "Hey Wally", no reaction to touch, sound, light or being moved, no stirring, no
+sounds. Off: he wakes up the normal way. While it is on:
+- an SDK client asking for OVERRIDE_BEHAVIORS gets control, and he sleeps again when it lets go; DEFAULT doesn't;
+- the backup alarm rings; holding his back button still switches him off;
+- with a low battery off the charger he still drives home, and he backs onto the charger again if he loses contact;
+- his own timers, messages and announcements wait until he is awake (a message older than 12 hours is dropped), and
+  other app intents, such as power off and restart, are not carried out: switch Deep sleep off first.
+
+**Microphones** (`features` has `mic`, WallyOS 1.4.5): `mic=on|off`, a set, not a toggle: the same as the double press on
+his back (sound, back lights, kept over a restart), at once, nothing if they already are. The report shows the real
+state, also after a press on his back.
+
+**Listen** (`features` has `listen`, WallyOS 1.4.5): `listen=now` (an action, nothing is saved): he listens as if he had
+heard "Hey Wally", whatever `button_press` is; microphones that are off are switched on first. It replaces
+`http://<robot>:8889/consolevarset?key=FakeButtonPressType&value=singlePressDetected`: since 1.4.5 the debug web servers
+(8887, 8888, 8889) answer only on the robot itself (127.0.0.1).
+
+**Report** (`wally_report`, existing): sent by the robot when a setting changes (within ~15 s; at once for `alarm`,
+`deep_sleep` and `mic`, also when he starts or stops ringing) and every 5 min.
 New lines in the body:
 
 ```
@@ -267,12 +304,15 @@ sleep_times=                                                        (empty = not
 scanlines=                                                          (empty = normal)
 face_overlay=                                                       (empty = none)
 startle_wait=                                                       (empty = 1.2)
+alarm=none                                                          (none, the stored value, or ringing)
+deep_sleep=off                                                      (on / off)
+mic=on                                                              (on / off)
 face_overlay_opacity=                                               (empty = 80)
 update=idle
 light_custom={"streaming":{"color":"1FE3C3","pattern":"p040"}}     (compact JSON on one line, {} if none)
 version=1.3.7
 os_version=3.0.2.125d
-features=notify,button_press,light_packs,events,habitat,state_push,styles,sleep_times,power,update,scanlines,face_overlay,startle_wait,show_date,snake_best
+features=notify,button_press,light_packs,events,habitat,state_push,styles,sleep_times,power,update,scanlines,face_overlay,startle_wait,show_date,snake_best,alarm,deep_sleep,mic,listen
 ```
 
 An empty value means the default (`listen`, `wallyos`).

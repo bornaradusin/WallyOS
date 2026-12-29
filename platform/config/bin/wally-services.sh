@@ -219,7 +219,11 @@ overlay_fetch() {
 
 # ---------------------------------------------------------------------------------------------------------------
 # settings report: tells wire-pod what is saved here, so its robot page shows the real values. Sent when something
-# changes and every 5 minutes, only to a wire-pod on the local network (a .local name or an address), port 8080.
+# changes (at once for alarm, deep_sleep and mic, see wait_15) and every 5 minutes, only to a wire-pod on the local network (a .local name or an address), port 8080.
+alarm_state() {   # the backup alarm: none, its value, or ringing while he rings it himself
+  [ -e /tmp/wally_alarm_ringing ] && { echo ringing; return; }
+  a=$(get alarm); echo "${a:-none}"
+}
 report_settings() {
   b="brightness=$(get brightness)
 eye_size=$(get eye_size)
@@ -238,11 +242,14 @@ scanlines=$(get scanlines)
 face_overlay=$(get face_overlay)
 face_overlay_opacity=$(get face_overlay_opacity)
 startle_wait=$(get startle_wait)
+alarm=$(alarm_state)
+deep_sleep=$([ "$(get deep_sleep)" = on ] && echo on || echo off)
+mic=$([ -f "${P%/*}/micMuted" ] && echo off || echo on)
 update=$(update_state)
 light_custom=$([ -f "$P/light_custom.json" ] && tr -d '\r\n' < "$P/light_custom.json" || echo '{}')
 version=$(cat /etc/wallyos-version 2> /dev/null)
 os_version=$(cat /etc/os-version 2> /dev/null)
-features=notify,button_press,light_packs,events,habitat,state_push,styles,sleep_times,power,update,scanlines,face_overlay,startle_wait,show_date,snake_best"
+features=notify,button_press,light_packs,events,habitat,state_push,styles,sleep_times,power,update,scanlines,face_overlay,startle_wait,show_date,snake_best,alarm,deep_sleep,mic,listen"
   host=$(wirepod_host); [ -n "$host" ] || return
   sum=$(printf '%s' "$b" | sha256sum | cut -c1-12)
   now=$(date +%s)
@@ -319,6 +326,25 @@ clear_old_no_update() {
 }
 clear_old_no_update
 
+# ---------------------------------------------------------------------------------------------------------------
+# the 15 s pause between rounds. The engine and vic-anim write a line to this pipe when the alarm, Deep sleep or the
+# microphones change (WallyEvent::ReportNow): the settings report then goes out at once.
+NOW=/tmp/wally_report_now
+[ -p "$NOW" ] || { rm -f "$NOW"; mkfifo "$NOW"; }
+chmod 666 "$NOW"
+exec 3<> "$NOW"
+uptime_s() { read -r u _ < /proc/uptime; echo "${u%%.*}"; }
+wait_15() {
+  end=$(( $(uptime_s) + 15 ))
+  while left=$(( end - $(uptime_s) )); [ "$left" -gt 0 ]; do
+    if read -r -t "$left" _ <&3; then
+      report_settings
+    elif [ "$(uptime_s)" -lt $(( end - 1 )) ]; then
+      sleep "$left"
+    fi
+  done
+}
+
 say "started"
 tick=0
 while :; do
@@ -333,5 +359,5 @@ while :; do
     robot_count
   fi
   tick=$(( tick + 1 ))
-  sleep 15
+  wait_15
 done

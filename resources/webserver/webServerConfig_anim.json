@@ -1,5 +1,5 @@
 {
-  "port": "8889",
+  "port": "127.0.0.1:8889",
   "title0": "Cozmo Web Server (vic-anim)",
   "title1": "This web server is running in vic-anim",
   "whichWebServer": 2,

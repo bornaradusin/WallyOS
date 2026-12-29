@@ -364,8 +364,24 @@ void BehaviorSDKInterface::BehaviorUpdate()
     CancelSelf();
   }
 
+  ProcessTriggerWord();
   ProcessWallyLookAtPerson();
   ProcessUserIntents();
+}
+
+// WallyOS: while an SDK client has control no behaviour takes his wake word, and the client was never told. Send it
+// the event at once, so it can let go of him (an alarm that wire-pod rings goes quiet and he listens).
+void BehaviorSDKInterface::ProcessTriggerWord()
+{
+  UserIntentComponent& uic = GetBehaviorComp<UserIntentComponent>();
+  if( !uic.IsTriggerWordPending() || !GetBEI().GetRobotInfo().GetSDKComponent().SDKWantsControl() ) {
+    return;
+  }
+  uic.ClearPendingTriggerWord();
+  auto* gi = GetBEI().GetRobotInfo().GetGatewayInterface();
+  if( gi != nullptr ) {
+    gi->Broadcast( ExternalMessageRouter::Wrap(new external_interface::WakeWordBegin) );
+  }
 }
 
 // WallyOS: "look at the person first" before wire-pod takes a photo

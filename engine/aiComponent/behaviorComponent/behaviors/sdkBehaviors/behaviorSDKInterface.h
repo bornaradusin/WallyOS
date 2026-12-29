@@ -61,6 +61,7 @@ private:
   // behavior is activated and _not_ delegating to another behavior.
   void SetAllowExternalMovementCommands(const bool allow);
   void ProcessUserIntents();
+  void ProcessTriggerWord();
   void ProcessWallyLookAtPerson();
   void SendWallyLookDone();
 

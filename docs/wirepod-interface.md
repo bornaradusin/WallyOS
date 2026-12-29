@@ -301,6 +301,10 @@ heard "Hey Wally", whatever `button_press` is; microphones that are off are swit
 `http://<robot>:8889/consolevarset?key=FakeButtonPressType&value=singlePressDetected`: since 1.4.5 the debug web servers
 (8887, 8888, 8889) answer only on the robot itself (127.0.0.1).
 
+**Wake word under SDK control** (WallyOS 1.4.5): when he hears "Hey Wally" while an SDK client has control, the client
+gets the `wake_word` event (`wake_word_begin`). He does not start listening by himself then: release control and send
+`listen=now`.
+
 **Report** (`wally_report`, existing): sent by the robot when a setting changes (within ~15 s; at once for `alarm`,
 `deep_sleep` and `mic`, also when he starts or stops ringing) and every 5 min.
 New lines in the body:

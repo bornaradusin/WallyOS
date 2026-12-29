@@ -29,10 +29,18 @@ func newConn(ctx context.Context, opts *options) (*conn, error) {
 
 	_ = pool.AppendCertsFromPEM([]byte(escapepodRootPEM))
 
+	// Show the robot's factory certificate, the same one his key requests use, so wire-pod gives his
+	// settings only to him and only lets him change them.
+	creds := credentials.NewClientTLSFromCert(pool, "")
+	if opts.tokener != nil {
+		if ip := opts.tokener.IdentityProvider(); ip != nil {
+			if tc := ip.TransportCredentials(); tc != nil {
+				creds = tc.Clone()
+			}
+		}
+	}
 	dialOpts := []grpc.DialOption{
-		grpc.WithTransportCredentials(
-			credentials.NewClientTLSFromCert(pool, ""),
-		),
+		grpc.WithTransportCredentials(creds),
 	}
 
 	dialOpts = append(dialOpts, util.CommonGRPC()...)

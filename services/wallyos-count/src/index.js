@@ -228,6 +228,29 @@ async function card(env) {
   });
 }
 
+// GitHub's own timers often run hours late, so this one starts the Discord workflow: the status picture every
+// five minutes and, once an hour, also the check for new releases to post. It needs the secret GITHUB_TOKEN.
+const STATUS_CRON = "*/5 * * * *";
+
+async function refreshDiscord(event, env) {
+  if (!env.GITHUB_TOKEN) return console.log("GITHUB_TOKEN is not set: nothing started");
+  const releases = new Date(event.scheduledTime).getUTCMinutes() === 15;
+  const r = await fetch(
+    "https://api.github.com/repos/bornaradusin/WallyOS/actions/workflows/discord-downloads.yml/dispatches",
+    {
+      method: "POST",
+      headers: {
+        authorization: "Bearer " + env.GITHUB_TOKEN,
+        accept: "application/vnd.github+json",
+        "user-agent": "wallyos-count",
+      },
+      body: JSON.stringify({ ref: "main", inputs: { dashboard_only: String(!releases) } }),
+      signal: AbortSignal.timeout(20000),
+    }
+  );
+  if (!r.ok) throw new Error("GitHub answered " + r.status);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -245,9 +268,10 @@ export default {
     return json({ ok: false }, 404);
   },
 
-  // Each night: the per-day robot codes and address hashes are deleted after two days, and the
+  // Every five minutes: the Discord status. Each night: the per-day robot codes and address hashes are deleted after two days, and the
   // daily totals after KEEP_DAYS.
   async scheduled(event, env) {
+    if (event.cron === STATUS_CRON) return refreshDiscord(event, env);
     const keep = dayBefore(today(), 1);
     await env.DB.batch([
       env.DB.prepare("DELETE FROM seen WHERE day < ?").bind(keep),

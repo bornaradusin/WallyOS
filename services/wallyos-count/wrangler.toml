@@ -1,6 +1,7 @@
 # WallyOS robot count (see src/index.js). Deploy from this folder with wrangler deploy.
 # Tables: schema.sql (wrangler d1 execute wallyos-count --remote --file schema.sql).
-# Secret, set once: IP_SALT, a long random text (addresses are only used as salted daily hashes).
+# Secrets, set once: IP_SALT, a long random text (addresses are only used as salted daily hashes), and GITHUB_TOKEN,
+# a fine-grained GitHub token for the WallyOS repository only, with Actions read and write (starts the Discord workflow).
 name = "wallyos-count"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
@@ -10,6 +11,7 @@ binding = "DB"
 database_name = "wallyos-count"
 database_id = "6dc3cd2a-6c2f-4da0-bb0b-6181a7b53dfb"
 
+# Every five minutes: starts the Discord status refresh (the same text as STATUS_CRON in src/index.js).
 # Each night: daily robot codes and address hashes older than two days are deleted.
 [triggers]
-crons = ["23 3 * * *"]
+crons = ["*/5 * * * *", "23 3 * * *"]

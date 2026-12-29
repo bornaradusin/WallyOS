@@ -1,4 +1,6 @@
 name: Discord releases and community
+# GitHub's own timers often run hours late, so Cloudflare starts this (services/wallyos-count): the status every five
+# minutes and, once an hour, also the check for new releases. Only the Monday summary still uses GitHub's timer.
 on:
   workflow_dispatch:
     inputs:
@@ -7,17 +9,15 @@ on:
         type: boolean
         default: true
   release:
-    types: [published]   # a new WallyOS is posted at once; the timer below also finds a new wire-pod
+    types: [published]   # a new WallyOS is posted at once; the hourly check also finds a new wire-pod
   schedule:
-    - cron: '3-58/5 * * * *'
-    - cron: '17 * * * *'
     - cron: '41 9 * * 1'
 
 permissions:
   contents: read
 
 concurrency:
-  group: discord-downloads-${{ github.event.schedule == '3-58/5 * * * *' && 'dashboard' || 'community' }}
+  group: discord-downloads-${{ github.event_name == 'schedule' && 'weekly' || (inputs.dashboard_only && 'dashboard' || 'community') }}
   cancel-in-progress: false
 
 jobs:
@@ -33,7 +33,7 @@ jobs:
         run: gh workflow run discord-downloads.yml -R "$GITHUB_REPOSITORY" --ref main -f dashboard_only=false
 
   publish:
-    if: github.ref == 'refs/heads/main' && (github.event.schedule == '17 * * * *' || (github.event_name == 'workflow_dispatch' && !inputs.dashboard_only))
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && !inputs.dashboard_only
     runs-on: ubuntu-latest
     timeout-minutes: 5
     strategy:
@@ -124,7 +124,7 @@ jobs:
           key: ${{ matrix.feed == 'downloads' && 'discord-v1' || 'announce-v1' }}-${{ matrix.project }}-${{ steps.release.outputs.id }}
 
   status:
-    if: github.ref == 'refs/heads/main' && github.event.schedule != '17 * * * *'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions: {}
     timeout-minutes: 5

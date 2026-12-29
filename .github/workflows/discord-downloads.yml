@@ -1,128 +1,18 @@
-name: Discord releases and community
-# GitHub's own timers often run hours late, so Cloudflare starts this (services/wallyos-count): the status every five
-# minutes and, once an hour, also the check for new releases. Only the Monday summary still uses GitHub's timer.
+name: Discord status picture
+# Draws the project-status picture and edits the pinned message in #project-status. GitHub's own timers often run
+# hours late, so Cloudflare starts this once an hour (services/wallyos-count), which also posts new releases and the
+# Monday summary itself.
 on:
   workflow_dispatch:
-    inputs:
-      dashboard_only:
-        description: Refresh only the dashboard
-        type: boolean
-        default: true
-  release:
-    types: [published]   # a new WallyOS is posted at once; the hourly check also finds a new wire-pod
-  schedule:
-    - cron: '41 9 * * 1'
 
 permissions:
   contents: read
 
 concurrency:
-  group: discord-downloads-${{ github.event_name == 'schedule' && 'weekly' || (inputs.dashboard_only && 'dashboard' || 'community') }}
+  group: discord-status
   cancel-in-progress: false
 
 jobs:
-  # a release runs on its tag, where the delivery receipts can't be read: start the job on main instead
-  start:
-    if: github.event_name == 'release' && !github.event.release.prerelease && startsWith(github.event.release.tag_name, 'v')
-    runs-on: ubuntu-latest
-    permissions:
-      actions: write
-    steps:
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run discord-downloads.yml -R "$GITHUB_REPOSITORY" --ref main -f dashboard_only=false
-
-  publish:
-    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && !inputs.dashboard_only
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    strategy:
-      fail-fast: false
-      matrix:
-        project: [WallyOS, wire-pod]
-        feed: [downloads, announcements]
-    steps:
-      - name: Find the latest stable build
-        id: release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PROJECT: ${{ matrix.project }}
-        run: |
-          set -eu
-          gh api "repos/bornaradusin/$PROJECT/releases/latest" > release.json
-          jq -e '(.draft or .prerelease) == false and (.assets | length > 0) and all(.assets[]; .state == "uploaded")' release.json
-          echo "id=$(jq -r .id release.json)" >> "$GITHUB_OUTPUT"
-      - name: Look for delivery receipt
-        id: receipt
-        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
-        with:
-          path: delivered
-          key: ${{ matrix.feed == 'downloads' && 'discord-v1' || 'announce-v1' }}-${{ matrix.project }}-${{ steps.release.outputs.id }}
-      - name: Post release to Discord
-        if: steps.receipt.outputs.cache-hit != 'true'
-        env:
-          FEED: ${{ matrix.feed }}
-          WEBHOOK: ${{ secrets[matrix.feed == 'announcements' && 'DISCORD_ANNOUNCEMENTS' || (matrix.project == 'WallyOS' && 'DISCORD_WALLYOS' || 'DISCORD_WIREPOD')] }}
-          PROJECT: ${{ matrix.project }}
-        run: |
-          python3 - <<'PY'
-          import json, os, pathlib, urllib.request, urllib.error
-          release = json.loads(pathlib.Path("release.json").read_text())
-          project = os.environ["PROJECT"]
-          base = "https://github.com/bornaradusin/" + project + "/releases/"
-          assert release["html_url"].startswith(base + "tag/")
-          links = []
-          for asset in release["assets"]:
-              url = asset["browser_download_url"]
-              assert url.startswith(base + "download/")
-              links.append(f"[{asset['name']}]({url})")
-          body = {"username": project + " releases", "allowed_mentions": {"parse": []},
-                  "embeds": [{"title": project + " " + release["tag_name"],
-                              "url": release["html_url"], "color": 16757540,
-                              "description": "**Downloads**\n" + "\n".join(links) +
-                              "\n\n[Release notes on GitHub](" + release["html_url"] + ")"}]}
-          if os.environ["FEED"] == "announcements":
-              import re, datetime as dt
-              published = dt.datetime.fromisoformat(release["published_at"].replace("Z", "+00:00"))
-              if dt.datetime.now(dt.timezone.utc) - published < dt.timedelta(hours=24):
-                  role = "1587076949686222981" if project == "WallyOS" else "1587077010696437810"
-                  body["content"] = f"<@&{role}>"
-                  body["allowed_mentions"] = {"parse": [], "roles": [role]}
-              notes = (release.get("body") or "").replace("\r", "")
-              notes = re.sub(r"(?im)^To install or update, see .*$", "", notes)
-              sections = re.split(r"(?m)^#{1,4} +", notes)
-              keep = [s for s in sections[1:] if not re.match(
-                  r"(?i)(install|reporting|what to test|downloads|checksums)", s)]
-              notes = "\n\n".join("**" + s.partition("\n")[0].strip() + "**\n" +
-                                  s.partition("\n")[2].strip() for s in keep).strip() or sections[0].strip()
-              if len(notes) > 3300:
-                  notes = notes[:3300].rsplit("\n", 1)[0].rstrip() + "…"
-              channel = "1587069264320266280" if project == "WallyOS" else "1587069280154026066"
-              embed = body["embeds"][0]
-              embed["title"] = f"{project} {release['tag_name']} — What’s new"
-              embed["description"] = (notes or "See the full release notes below.") + \
-                  f"\n\n[Full release notes]({release['html_url']}) · Downloads in <#{channel}>"
-          hook = os.environ["WEBHOOK"]
-          if not hook.startswith("https://discord.com/api/webhooks/"):
-              raise SystemExit("Missing or invalid Discord webhook")
-          req = urllib.request.Request(hook + "?wait=true", data=json.dumps(body).encode(),
-                 headers={"Content-Type": "application/json", "User-Agent": "WallyOS-Downloads/1.0"})
-          try:
-              with urllib.request.urlopen(req, timeout=30) as response:
-                  message = json.load(response)
-          except urllib.error.HTTPError as error:
-              raise SystemExit(f"Discord returned HTTP {error.code}") from None
-          except Exception:
-              raise SystemExit("Could not confirm delivery. Check Discord before retrying.") from None
-          pathlib.Path("delivered").write_text(message["id"])
-          PY
-      - name: Save delivery receipt
-        if: steps.receipt.outputs.cache-hit != 'true'
-        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
-        with:
-          path: delivered
-          key: ${{ matrix.feed == 'downloads' && 'discord-v1' || 'announce-v1' }}-${{ matrix.project }}-${{ steps.release.outputs.id }}
-
   status:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -130,18 +20,16 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Check system image rendering packages
-        if: github.event.schedule != '41 9 * * 1'
         run: |
           /usr/bin/python3 -c "from PIL import Image, ImageFont; ImageFont.truetype('DejaVuSans-Bold.ttf', 20)" || {
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends python3-pil fonts-dejavu-core
           }
-      - name: Refresh project status or publish the Monday digest
+      - name: Refresh project status
         env:
           STATUS_HOOK: ${{ secrets.DISCORD_STATUS }}
           MESSAGE_ID: ${{ vars.DISCORD_STATUS_ID }}
           PUBLIC_API_TOKEN: ${{ github.token }}
-          WEEKLY: ${{ github.event.schedule == '41 9 * * 1' }}
         run: |
           /usr/bin/python3 - <<'PY'
           import datetime as dt, json, os, re, urllib.request as http
@@ -149,11 +37,6 @@ jobs:
 
           # Read public data only. Do not copy user text or identity into Discord.
           now = dt.datetime.now(dt.timezone.utc)
-          end = (now - dt.timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
-          start = end - dt.timedelta(days=7)
-          def iso(t):
-              return t.strftime("%Y-%m-%dT%H:%M:%SZ")
-
           def fetch(url):
               req = http.Request(url, headers={"User-Agent": "WallyOS-community/1.0"})
               if url.startswith('https://api.github.com/'):
@@ -169,26 +52,6 @@ jobs:
               if data["incomplete_results"]:
                   raise SystemExit("Incomplete GitHub search, keeping last snapshot")
               return int(data["total_count"]), [int(i["number"]) for i in data["items"]]
-
-          def send(title, text, mid=""):
-              hook = os.environ["STATUS_HOOK"]
-              if not re.fullmatch(r"https://discord\.com/api/webhooks/\d+/[\w-]+", hook):
-                  raise SystemExit("Invalid webhook configuration")
-              if mid and not re.fullmatch(r"\d{17,20}", mid):
-                  raise SystemExit("Invalid message ID")
-              payload = {"allowed_mentions": {"parse": []}, "embeds": [{
-                  "title": title, "description": text, "timestamp": iso(now), "color": 16757540}]}
-              url = hook + ("/messages/" + mid if mid else "?wait=true")
-              try:
-                  req = http.Request(url, data=json.dumps(payload).encode(),
-                      headers={"Content-Type":"application/json","User-Agent":"WallyOS-community/1.0"},
-                      method="PATCH" if mid else "POST")
-                  with http.urlopen(req, timeout=20) as res:
-                      response = json.load(res)
-                  assert response["channel_id"] == "1587077649761697991"
-                  return int(response["id"])
-              except Exception:
-                  raise SystemExit("Discord delivery failed. Check project-status before retrying.") from None
 
           def dashboard(data, projects):
               from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -314,30 +177,5 @@ jobs:
                   raise SystemExit("Could not verify the Discord dashboard edit") from None
               print(alt)
 
-          if os.environ["WEEKLY"] != "true":
-              update_dashboard(os.getenv("MESSAGE_ID", ""))
-              raise SystemExit(0)
-          parts = []
-          for project in ("WallyOS", "wire-pod"):
-              url = "https://github.com/bornaradusin/" + project
-              window = start.date().isoformat() + ".." + (end.date()-dt.timedelta(days=1)).isoformat()
-              opened, _ = search(project, "created:" + window)
-              closed, numbers = search(project, "closed:" + window)
-              api = "https://api.github.com/repos/bornaradusin/" + project
-              releases = [x["tag_name"] for x in fetch(api+"/releases?per_page=100")
-                          if not x["draft"] and not x["prerelease"] and iso(start) <= x["published_at"] < iso(end)
-                          and re.fullmatch(r"v?[\d.]+", x["tag_name"])]
-              changes = fetch(api+"/commits?" + urlencode({"since":iso(start),"until":iso(end-dt.timedelta(seconds=1)),"per_page":100}))
-              if changes or opened or closed or releases:
-                  lines = [f"**{project}**"]
-                  if releases:
-                      lines.append("Released " + " · ".join(f"[{v}]({url}/releases/tag/{v})" for v in releases[:8]))
-                  if changes:
-                      lines.append(f"[{len(changes)}{'+' if len(changes)==100 else ''} commits]({url}/commits/main/?since={iso(start)}&until={iso(end)})")
-                  lines.append(f"Issues opened {opened} • Closed {closed}")
-                  if numbers:
-                      lines.append("Closed " + " · ".join(f"[#{n}]({url}/issues/{n})" for n in numbers))
-                  parts.append("\n".join(lines))
-          if parts:
-              send(f"Development summary • {start:%d %b} – {end-dt.timedelta(days=1):%d %b %Y}", "\n\n".join(parts))
+          update_dashboard(os.getenv("MESSAGE_ID", ""))
           PY

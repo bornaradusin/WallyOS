@@ -13,6 +13,7 @@ const HOLD_HOURS = 12;         // "robots running WallyOS" keeps yesterday's num
 const KEEP_DAYS = 365;         // daily totals, for the history chart
 
 import { MAP, MAP_W } from "./map.js";
+import { everyFiveMinutes, weeklySummary } from "./discord.js";
 
 const COUNTRY = new Intl.DisplayNames(["en"], { type: "region" });
 
@@ -228,28 +229,11 @@ async function card(env) {
   });
 }
 
-// GitHub's own timers often run hours late, so this one starts the Discord workflow: the status picture every
-// five minutes and, once an hour, also the check for new releases to post. It needs the secret GITHUB_TOKEN.
+// Discord posts (src/discord.js): new releases every five minutes (and the hourly start of the status picture
+// workflow on GitHub), the summary on Mondays.
+// These must be the same texts as the crons in wrangler.toml.
 const STATUS_CRON = "*/5 * * * *";
-
-async function refreshDiscord(event, env) {
-  if (!env.GITHUB_TOKEN) return console.log("GITHUB_TOKEN is not set: nothing started");
-  const releases = new Date(event.scheduledTime).getUTCMinutes() === 15;
-  const r = await fetch(
-    "https://api.github.com/repos/bornaradusin/WallyOS/actions/workflows/discord-downloads.yml/dispatches",
-    {
-      method: "POST",
-      headers: {
-        authorization: "Bearer " + env.GITHUB_TOKEN,
-        accept: "application/vnd.github+json",
-        "user-agent": "wallyos-count",
-      },
-      body: JSON.stringify({ ref: "main", inputs: { dashboard_only: String(!releases) } }),
-      signal: AbortSignal.timeout(20000),
-    }
-  );
-  if (!r.ok) throw new Error("GitHub answered " + r.status);
-}
+const WEEKLY_CRON = "41 9 * * 1";
 
 export default {
   async fetch(request, env) {
@@ -268,10 +252,11 @@ export default {
     return json({ ok: false }, 404);
   },
 
-  // Every five minutes: the Discord status. Each night: the per-day robot codes and address hashes are deleted after two days, and the
-  // daily totals after KEEP_DAYS.
+  // Every five minutes: Discord releases (hourly: the status picture). Monday morning: the Discord summary. Each night: the per-day robot codes
+  // and address hashes are deleted after two days, and the daily totals after KEEP_DAYS.
   async scheduled(event, env) {
-    if (event.cron === STATUS_CRON) return refreshDiscord(event, env);
+    if (event.cron === STATUS_CRON) return everyFiveMinutes(event, env);
+    if (event.cron === WEEKLY_CRON) return weeklySummary(env);
     const keep = dayBefore(today(), 1);
     await env.DB.batch([
       env.DB.prepare("DELETE FROM seen WHERE day < ?").bind(keep),

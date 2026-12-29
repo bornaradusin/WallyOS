@@ -256,7 +256,7 @@ void BehaviorWallyScreen::ApplySetting(const std::string& keyValue)
     const int o = std::atoi(value.c_str());
     ok = allOf("0123456789") && value.size() <= 3 && o >= 10 && o <= 100;
   } else if( key == "styles" ) {
-    // style switches: the groups that are on, any of wireos, viccyware (wallyos is always on, there is no switch
+    // style switches: the groups that are on, any of the three (only viccyware can be off, there is no switch
     // for it); read by vic-engine and vic-anim within a second (coretech/common/engine/utils/wallyStyles.h)
     value = Lower(value);
     bool on[3] = {false, false, false};
@@ -275,7 +275,7 @@ void BehaviorWallyScreen::ApplySetting(const std::string& keyValue)
       start = end + 1;
     }
     if( ok ) {
-      on[2] = true;  // Wally's own is always on
+      on[0] = on[2] = true;  // WireOS (Vector's own) and Wally's own are always on
       value.clear();
       for( int i = 0; i < 3; ++i ) {
         if( on[i] ) { value += (value.empty() ? "" : ",") + std::string(names[i]); }

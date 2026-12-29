@@ -190,8 +190,9 @@ habitat mode, white lines on the floor are the edge he doesn't drive over; nothi
 `sleep_times` (WallyOS 1.3.6, below). Bad values are ignored and logged (`BehaviorWallyScreen.BadSetting`).
 
 **Style switches** (`features` has `styles`): `styles=<groups>`, the groups that are on, comma-separated, any of
-`wireos`, `viccyware`, `wallyos` (saved in canonical order). `wireos` (Vector's own) is always on and has no switch:
-it is added if missing, so only Viccyware and WallyOS can be turned off. Not set = all on (how he always was).
+`wireos`, `viccyware`, `wallyos` (saved in canonical order). `wallyos` is always on and has no switch:
+it is added if missing, so only WireOS (with Vector's own) and Viccyware can be turned off. `features` has
+`style_wireos` when that is so (WallyOS 1.4.5); before, `wireos` was the one that was always on. Not set = all on (how he always was).
 Every clip and sound on the robot belongs to the group it came from (`config/engine/wally_styles.json`, made at build
 time by `wallyos/tools/style_map.py`; nothing is shipped twice, so turning a group off brings nothing back):
 - an animation group doesn't pick a clip whose group is off, as long as it has another clip (for that mood) whose
@@ -326,7 +327,7 @@ update=idle
 light_custom={"streaming":{"color":"1FE3C3","pattern":"p040"}}     (compact JSON on one line, {} if none)
 version=1.3.7
 os_version=3.0.2.125d
-features=notify,button_press,light_packs,events,habitat,state_push,styles,sleep_times,power,update,scanlines,face_overlay,startle_wait,show_date,snake_best,alarm,deep_sleep,mic,listen
+features=notify,button_press,light_packs,events,habitat,state_push,styles,sleep_times,power,update,scanlines,face_overlay,startle_wait,show_date,snake_best,alarm,deep_sleep,mic,listen,style_wireos
 ```
 
 An empty value means the default (`listen`, `wallyos`).

@@ -1,10 +1,10 @@
 /**
  * File: wallyStyles.h
  *
- * Description: WallyOS style switches: Viccyware and WallyOS (WireOS, Vector's own, is always on). Each shipped clip and sound belongs to the
- *              group it came from (config/engine/wally_styles.json, written at build time by
+ * Description: WallyOS style switches: WireOS (with Vector's own) and Viccyware; Wally's own is always on. Each
+ *              shipped clip and sound belongs to the group it came from (config/engine/wally_styles.json, written at build time by
  *              wallyos/tools/style_map.py; nothing is shipped twice). persistent/wally/styles lists the groups
- *              that are on, e.g. "wireos,wallyos" (no file = all on, today's behaviour; wireos is always on).
+ *              that are on, e.g. "wireos,wallyos" (no file = all on, today's behaviour; wallyos is always on).
  *              A clip or sound of a group that is off isn't picked where there is a choice: an animation group
  *              (vic-engine) or the choices of one sound moment in a clip (vic-anim). The setting file is checked at
  *              most once a second, so a change applies without a restart. Header only: used by vic-engine and
@@ -33,10 +33,10 @@ enum : uint8_t { kWireOS = 1, kViccyware = 2, kWallyOS = 4, kAll = 7 };
 constexpr const char* kSettingFile = "/data/data/com.anki.victor/persistent/wally/styles";
 constexpr const char* kMapFile     = "/anki/data/assets/cozmo_resources/config/engine/wally_styles.json";
 
-// "wireos,viccyware,wallyos" -> bits; anything unknown is ignored; WireOS is always on (no switch for it); nothing valid = all on
+// "wireos,viccyware,wallyos" -> bits; anything unknown is ignored; WallyOS is always on (no switch for it); nothing valid = all on
 inline uint8_t Parse(const std::string& text)
 {
-  uint8_t on = kWireOS;
+  uint8_t on = kWallyOS;
   bool any = false;
   size_t start = 0;
   while( start <= text.size() ) {

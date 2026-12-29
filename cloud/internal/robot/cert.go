@@ -29,6 +29,10 @@ const (
 	KeysFilename = "AnkiRobotDeviceKeys.pem"
 )
 
+// WallyOS: the company names found in factory certificates. Some robots have "Anki LLC"; only "Anki Inc." was accepted,
+// which stopped vic-cloud on them with fault code 850 (issue 27).
+var factoryOrganizations = map[string]bool{"Anki Inc.": true, "Anki LLC": true}
+
 // CheckFactoryCloudFiles checks that the factory-programmed "Cloud" directory
 // has been populated with the expected files, and checks that the information
 // in those files looks correct and is consistent with the robot's Electronic
@@ -41,7 +45,6 @@ const (
 // 14680082.
 func CheckFactoryCloudFiles(cloudDir, canonicalESN string) error {
 	expCommonName := fmt.Sprintf("vic:%s", canonicalESN)
-	expOrganization := "Anki Inc."
 
 	infoFile := filepath.Join(cloudDir, fmt.Sprintf("Info%s.json", canonicalESN))
 	if bytes, err := ioutil.ReadFile(infoFile); err != nil {
@@ -90,8 +93,8 @@ func CheckFactoryCloudFiles(cloudDir, canonicalESN string) error {
 			if gotNumOrgs != expNumOrgs {
 				return fmt.Errorf("Wrong number of Organizations in cert file %s. Exp=%d, Got=%d", certFile, expNumOrgs, gotNumOrgs)
 			}
-			if cert.Subject.Organization[0] != expOrganization {
-				return fmt.Errorf("Organization mismatch in file %s. Exp=%s, Got=%s", certFile, expOrganization, cert.Subject.Organization[0])
+			if org := cert.Subject.Organization[0]; !factoryOrganizations[org] {
+				return fmt.Errorf("Organization mismatch in file %s. Exp=Anki Inc. or Anki LLC, Got=%s", certFile, org)
 			}
 			invalidTooSoon, _ := time.Parse("2006/01/02", "2100/01/01")
 			if !cert.NotAfter.After(invalidTooSoon) {

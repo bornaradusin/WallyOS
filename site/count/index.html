@@ -49,19 +49,19 @@
   <header>
     <img src="banner-v2.png" alt="WallyOS — A little robot. A lot of personality.">
     <h1>How many robots run WallyOS?</h1>
-    <p class="sub">Each WallyOS robot is counted once a day. Times are UTC.</p>
+    <p class="sub">Each WallyOS robot is counted once a day. A new day's count shows from 12:00 UTC, once most robots have checked in, or sooner if it passes the day before.</p>
   </header>
 
   <section class="tiles" aria-label="Totals">
-    <div class="tile"><div class="n" id="t-today">–</div><div class="l">robots today (so far)</div></div>
-    <div class="tile"><div class="n" id="t-yesterday">–</div><div class="l">robots yesterday</div></div>
+    <div class="tile"><div class="n" id="t-today">–</div><div class="l">robots running WallyOS</div></div>
+    <div class="tile"><div class="n" id="t-yesterday">–</div><div class="l" id="l-yesterday">robots yesterday</div></div>
     <div class="tile"><div class="n" id="t-countries">–</div><div class="l">countries (today and yesterday)</div></div>
   </section>
 
   <section class="card">
     <h2>Where they are</h2>
-    <div id="map" role="img" aria-label="World map shaded by robots per country today"></div>
-    <div class="legend"><span>fewer</span><span class="ramp"></span><span>more robots today</span></div>
+    <div id="map" role="img" aria-label="World map shaded by robots per country"></div>
+    <div class="legend"><span>fewer</span><span class="ramp"></span><span>more robots</span></div>
   </section>
 
   <section class="card">
@@ -116,7 +116,7 @@ const fmt = d3.format(",");
 
 function table(el, rows, head) {
   if (!rows.length) { el.innerHTML = '<div class="empty">No robots counted yet.</div>'; return; }
-  el.innerHTML = "<table><thead><tr><th>" + head + '</th><th class="num">Today</th><th class="num">Yesterday</th></tr></thead><tbody>' +
+  el.innerHTML = "<table><thead><tr><th>" + head + '</th><th class="num">Now</th><th class="num">Yesterday</th></tr></thead><tbody>' +
     rows.map(r => "<tr><td>" + r.name + '</td><td class="num">' + fmt(r.today) + '</td><td class="num">' + fmt(r.yesterday) + "</td></tr>").join("") +
     "</tbody></table>";
 }
@@ -181,7 +181,7 @@ async function drawMap(counts, info) {
       .attr("fill", f => { const n = counts[numToA2[f.id]] || 0; return n ? color(n) : "var(--map-empty)"; })
       .on("mousemove", (e, f) => {
         const a2 = numToA2[f.id], n = counts[a2] || 0;
-        showTip(e, `<b>${countryName(a2, info) || f.properties.name}</b><br>${fmt(n)} robot${n === 1 ? "" : "s"} today`);
+        showTip(e, `<b>${countryName(a2, info) || f.properties.name}</b><br>${fmt(n)} robot${n === 1 ? "" : "s"}`);
       })
       .on("mouseleave", hideTip);
   } catch (_) {
@@ -198,17 +198,17 @@ async function drawMap(counts, info) {
     document.querySelector(".sub").textContent = "The count couldn't be loaded just now. Try again in a minute.";
   }
   const today = data.today || {}, yest = data.yesterday || {}, info = data.countryInfo || {};
-  const both = merge(today.countries, yest.countries);
-  document.getElementById("t-today").textContent = fmt(today.total || 0);
-  document.getElementById("t-yesterday").textContent = fmt(yest.total || 0);
-  document.getElementById("t-countries").textContent = fmt(both.filter(r => r.key !== "??").length);
+  const now = data.now || today;   // yesterday's count until 12:00 UTC, unless today's is higher already (worker wallyos-count)
+  const both = merge(now.countries, yest.countries);
+  document.getElementById("t-today").textContent = fmt(now.total || 0);
+  document.getElementById("t-yesterday").textContent = fmt((now.held ? today.total : yest.total) || 0);
+  if (now.held) document.getElementById("l-yesterday").textContent = "checked in today so far";
+  document.getElementById("t-countries").textContent = fmt(merge(today.countries, yest.countries).filter(r => r.key !== "??").length);
   table(document.getElementById("countries"), both.map(r => ({ ...r, name: countryName(r.key, info) })), "Country");
-  table(document.getElementById("versions"), merge(today.versions, yest.versions).map(r => ({ ...r, name: r.key }))
+  table(document.getElementById("versions"), merge(now.versions, yest.versions).map(r => ({ ...r, name: r.key }))
     .sort((x, y) => y.key.localeCompare(x.key, "en", { numeric: true })), "Version");
   drawChart(data.days || []);
-  const counts = {};
-  for (const r of both) counts[r.key] = Math.max(r.today, r.yesterday);  // a robot seen on both days counts once
-  drawMap(today.countries || {}, info);   // the map shows today only
+  drawMap(now.countries || {}, info);   // the same day as the number
 })();
 </script>
 </body>

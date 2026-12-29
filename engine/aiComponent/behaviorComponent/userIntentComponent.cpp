@@ -59,6 +59,7 @@ namespace {
 
 static const size_t kMaxTicksToClear = 6;  // WallyOS: was 3; a little more time for a behaviour to take the wake word
 static const size_t kMaxTicksToClear_Extended = 120;
+static const size_t kMaxTicksToClear_SDK = 25; // WallyOS: about 1.5 s for an SDK client to let go of him
 static const float kTimeToClearWaitingForTriggerWordGetIn_s = 3.0f;
 static const char* kCloudIntentJsonKey = "intent";
 static const char* kParamsKey = "params";
@@ -146,6 +147,11 @@ void UserIntentComponent::ClearPendingTriggerWord()
   else {
     _pendingTrigger = false;
   }
+}
+
+void UserIntentComponent::HoldPendingTriggerWord()
+{
+  _pendingTriggerTimeout = BaseStationTimer::getInstance()->GetTickCount() + kMaxTicksToClear_SDK;
 }
 
 void UserIntentComponent::SetTriggerWordPending(const bool willOpenStream, const bool muteEdgeCase)

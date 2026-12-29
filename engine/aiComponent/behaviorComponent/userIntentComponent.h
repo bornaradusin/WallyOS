@@ -149,6 +149,9 @@ public:
   // Clear the pending trigger word. All subsequent calls to IsTriggerWordPending will return false until
   // another trigger word comes in.
   void ClearPendingTriggerWord();
+
+  // WallyOS: keep the pending wake word until an SDK client has let go of him
+  void HoldPendingTriggerWord();
   
   // Sets the trigger word as pending if there is an engine response.
   // muteEdgeCase: if the trigger word started from mute, then the behavior stack will be in Wait,

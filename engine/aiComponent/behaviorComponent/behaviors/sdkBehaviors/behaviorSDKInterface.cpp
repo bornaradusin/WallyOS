@@ -11,6 +11,8 @@
  **/
 
 
+#include "audioEngine/multiplexer/audioCladMessageHelper.h"
+#include "clad/types/animationTrigger.h"
 #include "coretech/common/engine/utils/timer.h"
 #include "engine/aiComponent/behaviorComponent/behaviorContainer.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/sdkBehaviors/behaviorSDKInterface.h"
@@ -257,6 +259,16 @@ void BehaviorSDKInterface::OnBehaviorActivated()
   // Tell the robot component that the SDK has been activated
   auto& sdkComponent = robotInfo.GetSDKComponent();
   sdkComponent.SDKBehaviorActivation(true);
+
+  if( _iConfig.behaviorControlLevel == external_interface::ControlRequest_Priority_OVERRIDE_BEHAVIORS ) {
+    // WallyOS: the behaviour that normally answers his wake word is out of reach here, so without this most wake
+    // words were ignored (see ProcessTriggerWord). Goes away by itself when the client lets go of him.
+    namespace AECH = AudioEngine::Multiplexer::CladMessageHelper;
+    const auto earCon = AudioMetaData::GameEvent::GenericEvent::Play__Robot_Vo__Shared_Curious_Short;
+    SmartPushResponseToTriggerWord(AnimationTrigger::Count,
+                                   AECH::CreatePostAudioEvent(earCon, AudioMetaData::GameObjectType::Behavior, 0),
+                                   StreamAndLightEffect::StreamingEnabled);
+  }
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -369,15 +381,21 @@ void BehaviorSDKInterface::BehaviorUpdate()
   ProcessUserIntents();
 }
 
-// WallyOS: while an SDK client has control no behaviour takes his wake word, and the client was never told. Send it
-// the event at once, so it can let go of him (an alarm that wire-pod rings goes quiet and he listens).
+// WallyOS: he hears his wake word while an SDK client has control and starts listening, but no behaviour can take it.
+// Tell the client at once, so it can let go of him, and keep the wake word a moment longer: once he is free, the
+// normal behaviour takes it and carries out the command (an alarm that wire-pod rings: "Hey Wally, stop").
 void BehaviorSDKInterface::ProcessTriggerWord()
 {
   UserIntentComponent& uic = GetBehaviorComp<UserIntentComponent>();
-  if( !uic.IsTriggerWordPending() || !GetBEI().GetRobotInfo().GetSDKComponent().SDKWantsControl() ) {
+  if( !uic.IsTriggerWordPending() ) {
+    _dVars.toldTriggerWord = false;
     return;
   }
-  uic.ClearPendingTriggerWord();
+  if( _dVars.toldTriggerWord || !GetBEI().GetRobotInfo().GetSDKComponent().SDKWantsControl() ) {
+    return;
+  }
+  _dVars.toldTriggerWord = true;
+  uic.HoldPendingTriggerWord();
   auto* gi = GetBEI().GetRobotInfo().GetGatewayInterface();
   if( gi != nullptr ) {
     gi->Broadcast( ExternalMessageRouter::Wrap(new external_interface::WakeWordBegin) );

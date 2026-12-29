@@ -89,7 +89,7 @@ private:
 
   struct DynamicVariables {
     DynamicVariables();
-    // TODO: put member variables here
+    bool toldTriggerWord = false; // the client knows about the wake word that is pending
   };
 
   InstanceConfig _iConfig;

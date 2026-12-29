@@ -9,7 +9,7 @@
 // GET  /v1/card.svg   a summary picture for the README
 
 const MAX_PER_IP = 100;          // robots one connection can add per day
-const HOLD_HOURS = 12;         // the new day's count is shown from this hour (UTC), or once it passes yesterday's
+const HOLD_HOURS = 12;         // "robots running WallyOS" keeps yesterday's number until this hour (UTC)
 const KEEP_DAYS = 365;         // daily totals, for the history chart
 
 import { MAP, MAP_W } from "./map.js";
@@ -97,13 +97,10 @@ function dayTotals(rows) {
   return out;
 }
 
-// What to show as "running WallyOS". Every count starts at 0 at midnight and climbs as the robots check in again, so
-// yesterday's stays up until HOLD_HOURS, or until today's is at least as high. Always one whole day, never a mix: the
-// codes change every day, so a robot counted on both days can't be recognised and would count twice.
-function current(t, y, hour) {
-  const held = hour < HOLD_HOURS && y.total > t.total;
-  const d = held ? y : t;
-  return { total: d.total, countries: d.countries, versions: d.versions, held };
+// The one number "robots running WallyOS": every count starts at 0 at midnight and climbs as the robots check in again,
+// so yesterday's stays up until HOLD_HOURS, unless today's is higher. Everything else shows today and yesterday as they are.
+function running(t, y, hour) {
+  return hour < HOLD_HOURS ? Math.max(t.total, y.total) : t.total;
 }
 
 async function summary(env) {
@@ -132,7 +129,7 @@ async function summary(env) {
       countryInfo[c] = { name: c === "??" ? "Unknown" : COUNTRY.of(c) || c };
 
   return {
-    now: current(t, y, now.getUTCHours()),
+    running: running(t, y, now.getUTCHours()),
     today: { total: t.total, countries: t.countries, versions: t.versions },
     yesterday: { total: y.total, countries: y.countries, versions: y.versions },
     days: days.map((x) => ({ date: x.date, total: x.total })),
@@ -156,17 +153,19 @@ async function card(env) {
   const box = (x, y, w, h) => o.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${panel}" stroke="${line}"/>`);
   const t = (x, y, size, fill, str, extra = "") => o.push(`<text x="${x}" y="${y}" ${font} font-size="${size}" fill="${fill}" ${extra}>${esc(str)}</text>`);
 
-  const counts = s.now.countries; // map and top countries: the same day as the number
-  const nCountries = new Set([...Object.keys(s.today.countries), ...Object.keys(s.yesterday.countries)].filter((c) => c !== "??")).size;
+  // countries over today and yesterday, as on the page: a robot seen on both days counts once (the larger day, not the sum)
+  const counts = {};
+  for (const x of [s.today, s.yesterday]) for (const [c, n] of Object.entries(x.countries)) counts[c] = Math.max(counts[c] || 0, n);
+  const nCountries = Object.keys(counts).filter((c) => c !== "??").length;
 
-  o.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="WallyOS robots: ${s.now.total}, ${nCountries} countries">`);
+  o.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="WallyOS robots: ${s.running} running WallyOS, ${s.yesterday.total} yesterday, ${nCountries} countries">`);
   o.push(`<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="14" fill="${bg}" stroke="${line}"/>`);
   t(24, 46, 24, gold, "How many robots run WallyOS?", 'font-weight="700"');
   t(W - 24, 46, 13, muted, "live · counted once a day per robot · UTC", 'text-anchor="end"');
 
   // tiles
   const tw = (W - 48 - 32) / 3;
-  [[s.now.total, "robots running WallyOS"], s.now.held ? [s.today.total, "checked in today so far"] : [s.yesterday.total, "robots yesterday"], [nCountries, "countries (today and yesterday)"]].forEach(([n, l], i) => {
+  [[s.running, "robots running WallyOS"], [s.yesterday.total, "robots yesterday"], [nCountries, "countries (today and yesterday)"]].forEach(([n, l], i) => {
     const x = 24 + i * (tw + 16);
     box(x, 70, tw, 84);
     t(x + 18, 120, 36, text, n, 'font-weight="700"');

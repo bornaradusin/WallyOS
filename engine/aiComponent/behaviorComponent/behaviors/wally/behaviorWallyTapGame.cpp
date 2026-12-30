@@ -215,8 +215,9 @@ void BehaviorWallyTapGame::StartGame()
   _dVars.pauseUntil_ms = now + 1200; // "get ready": the lights go dark, then the first colours
   // say how to play; the first round waits until he has finished speaking
   DelegateIfInControl(new SayTextAction("Tap the cube when all four lights match!"), [this]() {
-    _dVars.pauseUntil_ms = BaseStationTimer::getInstance()->GetCurrentTimeStamp() + 800;
-    _dVars.lastPlayerTap_ms = _dVars.pauseUntil_ms;
+    const auto t = BaseStationTimer::getInstance()->GetCurrentTimeStamp();
+    _dVars.pauseUntil_ms = t + 800;
+    _dVars.lastPlayerTap_ms = t;
   });
 }
 
@@ -370,9 +371,13 @@ void BehaviorWallyTapGame::BehaviorUpdate()
     SayAndStop("My battery is low. Let's play later.");
     return;
   }
-  if( now - _dVars.lastPlayerTap_ms > kIdleEnd_ms ) {
+  if( now > _dVars.lastPlayerTap_ms && now - _dVars.lastPlayerTap_ms > kIdleEnd_ms ) {
     LOG_WARNING("BehaviorWallyTapGame.Idle", "nobody tapped for 3 minutes");
-    EndGame();
+    if( _dVars.scorePlayer == 0 && _dVars.scoreWally == 0 ) {
+      SayAndStop("Okay, let's play later.");
+    } else {
+      EndGame();
+    }
     return;
   }
 

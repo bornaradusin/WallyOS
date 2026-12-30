@@ -51,6 +51,7 @@ namespace {
   const float kPreActionAngleTol_deg = 15.0f;
   const float kMaxDistanceFromCube_mm = kDistanceFromMarker_mm + 20.0f;
   const u32 kSearch_ms = 30000;
+  const int kApproachTries = 3;
   const u32 kSnapWindow_ms = 1600;
   const u32 kPlainMin_ms = 800;
   const u32 kPlainMax_ms = 1300;
@@ -158,6 +159,15 @@ void BehaviorWallyTapGame::TransitionToApproach()
   }), [this](ActionResult result) {
     if( result == ActionResult::SUCCESS && InPosition() ) {
       StartGame();
+    } else if( ++_dVars.approachTries < kApproachTries ) {
+      // his map often shifts just after he leaves the charger (the cube gets a new place): look it up again
+      LOG_WARNING("BehaviorWallyTapGame.ApproachRetry", "try %d failed", _dVars.approachTries);
+      _dVars.cube.UnSet();
+      if( CubeKnown() ) {
+        TransitionToApproach();
+      } else {
+        TransitionToSearch();
+      }
     } else {
       SayAndStop("I can't reach my cube.");
     }

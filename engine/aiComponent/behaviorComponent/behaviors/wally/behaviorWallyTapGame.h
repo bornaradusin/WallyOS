@@ -78,6 +78,7 @@ private:
     EngineTimeStamp_t pauseUntil_ms = 0;
     EngineTimeStamp_t lastPlayerTap_ms = 0;
     bool roundDecided = false;
+    int approachTries = 0;
   };
 
   InstanceConfig _iConfig;

@@ -209,6 +209,11 @@ void BehaviorWallyTapGame::StartGame()
   _dVars.lastPlayerTap_ms = now;
   ShowLights({{ kOff, kOff, kOff, kOff }}, 1200);
   _dVars.pauseUntil_ms = now + 1200; // "get ready": the lights go dark, then the first colours
+  // say how to play; the first round waits until he has finished speaking
+  DelegateIfInControl(new SayTextAction("Tap the cube when all four lights match!"), [this]() {
+    _dVars.pauseUntil_ms = BaseStationTimer::getInstance()->GetCurrentTimeStamp() + 800;
+    _dVars.lastPlayerTap_ms = _dVars.pauseUntil_ms;
+  });
 }
 
 void BehaviorWallyTapGame::NextRound(EngineTimeStamp_t now_ms)
@@ -267,7 +272,7 @@ void BehaviorWallyTapGame::WallyTaps(EngineTimeStamp_t now_ms)
 {
   _dVars.wallyTapAt_ms = 0;
   _dVars.wallyLands_ms = now_ms + kWallyTapGameLiftLand_ms;
-  _dVars.ignoreTapsUntil_ms = _dVars.wallyLands_ms + kIgnoreOwnTap_ms;
+  _dVars.ignoreTapsUntil_ms = _dVars.wallyLands_ms + kIgnoreOwnTap_ms; // from now: any cube tap is his own
   DelegateIfInControl(new PlayAnimationAction(kTapAnim));
 }
 
@@ -344,7 +349,7 @@ void BehaviorWallyTapGame::BehaviorUpdate()
   }
 
   if( _dVars.stage == Stage::Ready || _dVars.stage == Stage::Point ) {
-    if( now >= _dVars.pauseUntil_ms ) {
+    if( now >= _dVars.pauseUntil_ms && !(_dVars.stage == Stage::Ready && IsControlDelegated()) ) {
       _dVars.stage = Stage::Play;
       NextRound(now);
     }
@@ -375,9 +380,14 @@ void BehaviorWallyTapGame::HandleWhileActivated(const EngineToGameEvent& event)
     return;
   }
   const auto now = BaseStationTimer::getInstance()->GetCurrentTimeStamp();
-  if( _dVars.wallyLands_ms == 0 && now < _dVars.ignoreTapsUntil_ms ) {
-    return; // his own lift from the last round
+  if( now < _dVars.ignoreTapsUntil_ms ) {
+    // his own lift: from the moment his tap starts (the lift reaches the cube sooner than the cube's report
+    // arrives) until it has settled
+    LOG_WARNING("BehaviorWallyTapGame.Tap", "his own tap, ignored");
+    return;
   }
+  LOG_WARNING("BehaviorWallyTapGame.Tap", "player tap (%s round)",
+              _dVars.round == Round::Snap ? "snap" : (_dVars.round == Round::Fake ? "fake" : "plain"));
   _dVars.lastPlayerTap_ms = now;
   // the player was first: a point on a snap, the other way round on a fake or plain round
   Point(_dVars.round == Round::Snap, now);

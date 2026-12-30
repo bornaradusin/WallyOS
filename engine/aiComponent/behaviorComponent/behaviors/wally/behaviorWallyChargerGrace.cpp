@@ -7,6 +7,7 @@
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyChargerGrace.h"
 
 #include "coretech/common/engine/utils/timer.h"
+#include "coretech/common/engine/utils/wallyEvent.h"
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/behaviorExternalInterface.h"
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/beiRobotInfo.h"
 #include "engine/aiComponent/behaviorComponent/userIntentComponent.h"
@@ -84,6 +85,9 @@ void BehaviorWallyChargerGrace::BehaviorUpdate()
       if( IsActivated() ) {
         LOG_WARNING("BehaviorWallyChargerGrace.ContactBack", "contact back after %.1f s", now_s - _graceStart_s);
       }
+      // a real flicker (he sat still and charging, the contact came back by itself): wire-pod counts them for the
+      // Battery card. Once per drop, only when it happens.
+      WallyEvent::Post("charger_flicker=1");
       _graceStart_s = -1.0f;
       if( IsActivated() ) {
         CancelSelf();

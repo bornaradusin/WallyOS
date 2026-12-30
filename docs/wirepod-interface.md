@@ -364,6 +364,7 @@ New, sent by the robot as `wally_event` lines:
 | all lines together | at start-up, whenever any temperature moves by 2 °C or more (checked every 15 s), and every 5 min, so wire-pod has values after its own restart. A temperature that can't be read is left out |
 | `touched=on/off`, `picked_up=on/off`, `charging=on/off`, `on_charger=on/off` (all four together) | WallyOS 1.3.5+ (`features` has `state_push`): whenever one changes, and every 60 s. Touched stays on 1.5 s after the last touch, picked up 1 s after the last picked-up/held flag (the same debounce wire-pod used on `robot_state`). wire-pod then keeps no `robot_state` stream open for that robot (that stream costs vic-cloud ~15% of a core); it reads the stream again if these stop for 3 min |
 | `button=home_assistant` / `button=time_weather` | single press, when that option is set |
+| `charger_flicker=1` | the charger contact dropped while he sat still and charging, and came back within the grace minute (WallyChargerGrace). Not sent when he drives off, is picked up or is full. wire-pod counts them on the robot page's Battery card (once a minute at most) |
 | `notify=<kind>:<result>` | see section 1 |
 
 Example body: `asleep=off\ntemp_c=31\ncpu_temp_c=61\nhead_temp_c=40`. Name them in Home Assistant as Battery temperature, CPU temperature and Head temperature.

@@ -568,6 +568,11 @@
       "user_intent": "wally_how_bad"
     },
     {
+      "cloud_intent": "intent_wally_tapgame",
+      "app_intent": "intent_wally_tapgame",
+      "user_intent": "wally_tap_game"
+    },
+    {
       "cloud_intent": "intent_wally_date",
       "app_intent": "intent_wally_date",
       "user_intent": "wally_show_date"

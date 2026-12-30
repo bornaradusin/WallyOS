@@ -38,7 +38,8 @@
     "WallyFormulaOne",
     "WallyHowBad",
     "WallyShowDate",
-    "WallySnakeBest"
+    "WallySnakeBest",
+    "WallyTapGameVoice"
   ],
   "anonymousBehaviors": [
     {
@@ -47,6 +48,35 @@
       "behaviorName": "WallyShowDate",
       "card": "date",
       "respondToUserIntents": [{"type": "wally_show_date"}]
+    },
+    {
+      // WallyOS 1.4.7 "let's play the tap game": off the charger if needed, park with the cube under his lift, then
+      // the cube's lights change; all four the same colour = tap before his lift comes down. First to 5.
+      "behaviorClass": "DispatcherQueue",
+      "behaviorName": "WallyTapGameVoice",
+      "respondToUserIntents": [{"type": "wally_tap_game"}],
+      "wantsToBeActivatedCondition": {
+        "conditionType": "Compound",
+        "or": [
+          {
+            "conditionType": "OffTreadsState",
+            "targetState": "OnTreads"
+          },
+          {
+            "conditionType": "OnCharger"
+          }
+        ]
+      },
+      "behaviors": [
+        "DriveOffChargerFace",
+        "WallyTapGameInternal"
+      ],
+      "anonymousBehaviors": [
+        {
+          "behaviorClass": "WallyTapGame",
+          "behaviorName": "WallyTapGameInternal"
+        }
+      ]
     },
     {
       // "what's your best snake score?"

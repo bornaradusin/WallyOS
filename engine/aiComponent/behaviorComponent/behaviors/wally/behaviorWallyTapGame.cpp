@@ -40,8 +40,8 @@ namespace Vector {
 namespace {
 #define CONSOLE_GROUP "Wally.TapGame"
   CONSOLE_VAR(int, kWallyTapGamePointsToWin, CONSOLE_GROUP, 5);
-  CONSOLE_VAR(int, kWallyTapGameReactMin_ms, CONSOLE_GROUP, 450);
-  CONSOLE_VAR(int, kWallyTapGameReactMax_ms, CONSOLE_GROUP, 750);
+  CONSOLE_VAR(int, kWallyTapGameReactMin_ms, CONSOLE_GROUP, 700);
+  CONSOLE_VAR(int, kWallyTapGameReactMax_ms, CONSOLE_GROUP, 1200);
   CONSOLE_VAR(int, kWallyTapGameEasePerPoint_ms, CONSOLE_GROUP, 90); // slower per point he is ahead
   CONSOLE_VAR(float, kWallyTapGameFallForFake, CONSOLE_GROUP, 0.17f);
   CONSOLE_VAR(int, kWallyTapGameLiftLand_ms, CONSOLE_GROUP, 250);    // from the start of his tap to the cube
@@ -59,10 +59,13 @@ namespace {
   const float kMaxDistanceFromCube_mm = kDistanceFromMarker_mm + 20.0f;
   const u32 kSearch_ms = 45000;
   const int kApproachTries = 3;
-  const u32 kSnapWindow_ms = 1600;
-  const u32 kPlainMin_ms = 800;
-  const u32 kPlainMax_ms = 1300;
-  const u32 kPointPause_ms = 1400;
+  const u32 kSnapWindow_ms = 2400;
+  const u32 kPlainMin_ms = 1200;
+  const u32 kPlainMax_ms = 1900;
+  const u32 kPointPause_ms = 2200;
+  const float kHesitateOdds = 0.12f;  // now and then he hesitates, like a person would
+  const int kHesitateMin_ms = 250;
+  const int kHesitateMax_ms = 500;
   const u32 kIgnoreOwnTap_ms = 1200;
   const u32 kIdleEnd_ms = 3 * 60 * 1000;       // nobody tapped for 3 minutes: the game ends
   const float kSnapOdds = 0.22f;
@@ -273,11 +276,26 @@ void BehaviorWallyTapGame::NextRound(EngineTimeStamp_t now_ms)
   _dVars.wallyLands_ms = 0;
   const int ahead = std::max(0, _dVars.scoreWally - _dVars.scorePlayer);
   if( _dVars.round == Round::Snap ) {
-    _dVars.wallyTapAt_ms = now_ms + rng.RandIntInRange(kWallyTapGameReactMin_ms, kWallyTapGameReactMax_ms) +
-                           ahead * kWallyTapGameEasePerPoint_ms;
+    int react = rng.RandIntInRange(kWallyTapGameReactMin_ms, kWallyTapGameReactMax_ms) + ahead * kWallyTapGameEasePerPoint_ms;
+    if( rng.RandDbl() < kHesitateOdds ) {
+      react += rng.RandIntInRange(kHesitateMin_ms, kHesitateMax_ms);
+    }
+    _dVars.wallyTapAt_ms = now_ms + react;
   } else if( _dVars.round == Round::Fake && rng.RandDbl() < kWallyTapGameFallForFake ) {
-    _dVars.wallyTapAt_ms = now_ms + rng.RandIntInRange(400, 650); // he falls for it
+    _dVars.wallyTapAt_ms = now_ms + rng.RandIntInRange(650, 1000); // he falls for it
   }
+}
+
+void BehaviorWallyTapGame::LiftBackUp(EngineTimeStamp_t now_ms)
+{
+  if( _dVars.liftUpAt_ms == 0 || now_ms < _dVars.liftUpAt_ms ) {
+    return;
+  }
+  _dVars.liftUpAt_ms = 0;
+  CancelDelegates(false);
+  auto* up = new MoveLiftToHeightAction(LIFT_HEIGHT_HIGHDOCK, 4.f);
+  up->SetDuration(kWallyTapGameTapUp_s);
+  DelegateIfInControl(up);
 }
 
 void BehaviorWallyTapGame::Fidget(EngineTimeStamp_t now_ms)
@@ -310,12 +328,14 @@ void BehaviorWallyTapGame::WallyTaps(EngineTimeStamp_t now_ms)
   _dVars.wallyLands_ms = now_ms + kWallyTapGameLiftLand_ms;
   _dVars.ignoreTapsUntil_ms = _dVars.wallyLands_ms + kIgnoreOwnTap_ms; // from now: any cube tap is his own
   // a gentle tap of his own (Anki's anim_spinner_tap_01 slams the cube and knocks it or him out of place)
+  // Down, then up after a fixed time: the lift stops on the cube before it reaches the down height, so waiting for
+  // the down move to finish would leave it pressing on the cube (it did: he never lifted again)
   auto* down = new MoveLiftToHeightAction(kWallyTapGameTapHeight_mm, 4.f);
   down->SetDuration(kWallyTapGameTapDown_s);
-  auto* up = new MoveLiftToHeightAction(LIFT_HEIGHT_HIGHDOCK, 4.f);
-  up->SetDuration(kWallyTapGameTapUp_s);
   _dVars.fidgeting = false;
-  DelegateIfInControl(new CompoundActionSequential({ down, up }));
+  CancelDelegates(false);
+  DelegateIfInControl(down);
+  _dVars.liftUpAt_ms = now_ms + (u32)(kWallyTapGameTapDown_s * 1000.f) + 120;
 }
 
 void BehaviorWallyTapGame::Point(bool toPlayer, EngineTimeStamp_t now_ms)
@@ -393,6 +413,8 @@ void BehaviorWallyTapGame::BehaviorUpdate()
     }
     return;
   }
+
+  LiftBackUp(now); // also during the pause after a point (his point is decided while the lift is down)
 
   if( _dVars.stage == Stage::Ready || _dVars.stage == Stage::Point ) {
     if( now >= _dVars.pauseUntil_ms && !(_dVars.stage == Stage::Ready && IsControlDelegated()) ) {

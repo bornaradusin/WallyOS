@@ -107,10 +107,17 @@ void BehaviorWallyTapGame::OnBehaviorDeactivated()
   }
 }
 
+const ObservableObject* BehaviorWallyTapGame::ClosestCube() const
+{
+  // only his cube: the charger is a located object too, and a plain filter would send him to park at it
+  BlockWorldFilter filter;
+  filter.AddFilterFcn(&BlockWorldFilter::IsLightCubeFilter);
+  return GetBEI().GetBlockWorld().FindLocatedObjectClosestTo(GetBEI().GetRobotInfo().GetPose(), filter);
+}
+
 bool BehaviorWallyTapGame::CubeKnown() const
 {
-  const auto& robotPose = GetBEI().GetRobotInfo().GetPose();
-  return GetBEI().GetBlockWorld().FindLocatedObjectClosestTo(robotPose, BlockWorldFilter()) != nullptr;
+  return ClosestCube() != nullptr;
 }
 
 bool BehaviorWallyTapGame::InPosition() const
@@ -136,8 +143,7 @@ void BehaviorWallyTapGame::TransitionToSearch()
 
 void BehaviorWallyTapGame::TransitionToApproach()
 {
-  const auto& robotPose = GetBEI().GetRobotInfo().GetPose();
-  const auto* obj = GetBEI().GetBlockWorld().FindLocatedObjectClosestTo(robotPose, BlockWorldFilter());
+  const auto* obj = ClosestCube();
   if( obj == nullptr ) {
     TransitionToSearch();
     return;

@@ -18,6 +18,8 @@
 namespace Anki {
 namespace Vector {
 
+class ObservableObject;
+
 class BehaviorWallyTapGame : public ICozmoBehavior
 {
 protected:
@@ -52,6 +54,7 @@ private:
   void Point(bool toPlayer, EngineTimeStamp_t now_ms);
   void EndGame();
   void ShowLights(const std::array<u32, 4>& colors, u32 duration_ms);
+  const ObservableObject* ClosestCube() const;
   bool CubeKnown() const;
   bool InPosition() const;
   void SayAndStop(const std::string& line);

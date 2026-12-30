@@ -51,7 +51,7 @@ namespace {
   const float kDistanceFromMarker_mm = 30.0f;
   const float kPreActionAngleTol_deg = 15.0f;
   const float kMaxDistanceFromCube_mm = kDistanceFromMarker_mm + 20.0f;
-  const u32 kSearch_ms = 30000;
+  const u32 kSearch_ms = 45000;
   const int kApproachTries = 3;
   const u32 kSnapWindow_ms = 1600;
   const u32 kPlainMin_ms = 800;
@@ -88,7 +88,9 @@ void BehaviorWallyTapGame::GetAllDelegates(std::set<IBehavior*>& delegates) cons
 
 void BehaviorWallyTapGame::InitBehavior()
 {
-  _iConfig.searchBehavior = GetBEI().GetBehaviorContainer().FindBehaviorByID(BEHAVIOR_ID(CubeSpinnerLookAroundInPlace));
+  // Anki's "find your cube" search: checks where the cube was last seen, looks straight ahead, backs up and
+  // looks again (the cube can be too close to see right after he drives off the charger), then search turns
+  _iConfig.searchBehavior = GetBEI().GetBehaviorContainer().FindBehaviorByID(BEHAVIOR_ID(FindCube));
 }
 
 void BehaviorWallyTapGame::OnBehaviorActivated()

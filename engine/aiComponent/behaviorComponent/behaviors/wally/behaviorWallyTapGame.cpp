@@ -9,14 +9,17 @@
  **/
 
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyTapGame.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/wally/wallyPixelText.h"
 
 #include <algorithm>
 #include <array>
 
 #include "clad/externalInterface/messageEngineToGame.h"
+#include "clad/audio/audioEventTypes.h"
 #include "clad/types/animationTrigger.h"
 #include "clad/types/cubeAnimationTrigger.h"
 #include "anki/cozmo/shared/cozmoConfig.h"
+#include "coretech/common/engine/colorRGBA.h"
 #include "coretech/common/engine/utils/timer.h"
 #include "engine/actions/animActions.h"
 #include "engine/actions/basicActions.h"
@@ -27,6 +30,8 @@
 #include "engine/aiComponent/behaviorComponent/behaviorExternalInterface/beiRobotInfo.h"
 #include "engine/blockWorld/blockWorld.h"
 #include "engine/blockWorld/blockWorldFilter.h"
+#include "engine/audio/engineRobotAudioClient.h"
+#include "engine/components/animationComponent.h"
 #include "engine/components/battery/batteryComponent.h"
 #include "engine/components/cubes/cubeLights/cubeLightAnimation.h"
 #include "util/console/consoleInterface.h"
@@ -72,6 +77,11 @@ namespace {
   const u32 kIdleEnd_ms = 30 * 1000;           // nobody tapped for 30 s: the game ends (saves the cube battery)
   const float kSnapOdds = 0.22f;
   const float kFakeOdds = 0.14f;
+
+  using GE = AudioMetaData::GameEvent::GenericEvent;
+  const u32 kBoard_ms = 1500;      // scoreboard on his screen after a point (the pause is longer)
+  const u32 kBoardFlash_ms = 900;  // the side that scored flashes this long
+  const u32 kFinal_ms = 2000;      // "YOU WIN" / "WALLY WINS" before his win or sulk
 
   const u32 kOff = 0x00000000;
   const std::array<u32, 4> kColors = {{ 0xFF0000FF, 0x00FF00FF, 0x0000FFFF, 0xFFFF00FF }}; // red green blue yellow
@@ -225,6 +235,8 @@ void BehaviorWallyTapGame::StartGame()
   _dVars.lastPlayerTap_ms = now;
   ShowLights({{ kOff, kOff, kOff, kOff }}, 1200);
   _dVars.pauseUntil_ms = now + 1200; // "get ready": the lights go dark, then the first colours
+  ShowBoard(Board::Score, 0, now);
+  GetBEI().GetRobotAudioClient().PostEvent(GE::Play__Robot_Vic_Sfx__Blackjack_Getin, AudioMetaData::GameObjectType::Behavior);
   // say how to play; the first round waits until he has finished speaking
   DelegateIfInControl(new SayTextAction("Tap the cube when all four lights match!"), [this]() {
     const auto t = BaseStationTimer::getInstance()->GetCurrentTimeStamp();
@@ -300,6 +312,54 @@ void BehaviorWallyTapGame::LiftBackUp(EngineTimeStamp_t now_ms)
   DelegateIfInControl(up);
 }
 
+void BehaviorWallyTapGame::ShowBoard(Board board, int flash, EngineTimeStamp_t now_ms)
+{
+  _dVars.board = board;
+  _dVars.boardFlash = flash;
+  _dVars.boardStart_ms = now_ms;
+  _dVars.boardUntil_ms = now_ms + ((board == Board::Score) ? kBoard_ms : kFinal_ms);
+}
+
+void BehaviorWallyTapGame::DrawBoard(EngineTimeStamp_t now_ms)
+{
+  // the scoreboard on his screen, in his eye colour (his scan lines are added by the face drawer); his normal
+  // eyes come back when it stops being sent. One small picture per tick, only in the pauses.
+  if( _dVars.board == Board::None ) {
+    return;
+  }
+  if( now_ms >= _dVars.boardUntil_ms ) {
+    _dVars.board = Board::None;
+    return;
+  }
+  using WallyPixelText::Box;
+  using WallyPixelText::Text;
+  Vision::Image img(FACE_DISPLAY_HEIGHT, FACE_DISPLAY_WIDTH, NamedColors::BLACK);
+  const u8 on = 255;
+  const int w = FACE_DISPLAY_WIDTH;
+  const int h = FACE_DISPLAY_HEIGHT;
+  if( _dVars.board == Board::Score ) {
+    const u32 t = (u32)(now_ms - _dVars.boardStart_ms);
+    const bool blinkOff = (t < kBoardFlash_ms) && ((t / 150) % 2 == 1);
+    const int left = w / 4;
+    const int right = w * 3 / 4;
+    Text(img, "YOU", left, 8, 2, on);
+    Text(img, "WALLY", right, 8, 2, on);
+    if( !(blinkOff && _dVars.boardFlash == 1) ) {
+      Text(img, std::to_string(_dVars.scorePlayer), left, 30, 7, on);
+    }
+    if( !(blinkOff && _dVars.boardFlash == 2) ) {
+      Text(img, std::to_string(_dVars.scoreWally), right, 30, 7, on);
+    }
+    Box(img, w / 2 - 3, 42, 6, 6, on); // the colon
+    Box(img, w / 2 - 3, 62, 6, 6, on);
+  } else {
+    const bool you = (_dVars.board == Board::YouWin);
+    Text(img, you ? "YOU" : "WALLY", w / 2, h / 2 - 32, 4, on);
+    Text(img, you ? "WIN" : "WINS", w / 2, h / 2 + 4, 4, on);
+  }
+  GetBEI().GetAnimationComponent().DisplayFaceImage(img, 1, true);
+}
+
 void BehaviorWallyTapGame::Fidget(EngineTimeStamp_t now_ms)
 {
   // while he waits for the next round: a small lift bob or head tilt every couple of seconds, so he doesn't
@@ -351,6 +411,13 @@ void BehaviorWallyTapGame::Point(bool toPlayer, EngineTimeStamp_t now_ms)
               _dVars.scorePlayer, _dVars.scoreWally);
   const u32 g = kColors[1], rd = kColors[0];
   ShowLights(toPlayer ? std::array<u32, 4>{{ g, kOff, g, kOff }} : std::array<u32, 4>{{ kOff, rd, kOff, rd }}, kPointPause_ms);
+  const bool gameOver = (_dVars.scorePlayer >= kWallyTapGamePointsToWin || _dVars.scoreWally >= kWallyTapGamePointsToWin);
+  if( !gameOver ) {
+    ShowBoard(Board::Score, toPlayer ? 1 : 2, now_ms);
+    GetBEI().GetRobotAudioClient().PostEvent(toPlayer ? GE::Play__Robot_Vic_Sfx__Concentrate_Success
+                                                      : GE::Play__Robot_Vic_Sfx__Scan_Face_Success,
+                                             AudioMetaData::GameObjectType::Behavior);
+  }
   if( _dVars.scorePlayer >= kWallyTapGamePointsToWin || _dVars.scoreWally >= kWallyTapGamePointsToWin ) {
     EndGame();
     return;
@@ -374,9 +441,16 @@ void BehaviorWallyTapGame::EndGame()
       wallyWon ? CubeAnimationTrigger::SpeedTapWin : CubeAnimationTrigger::SpeedTapLose);
   }
   CancelDelegates(false);
-  DelegateIfInControl(new TriggerAnimationAction(wallyWon ? AnimationTrigger::BlackJack_VictorWin
-                                                          : AnimationTrigger::BlackJack_VictorLose),
-                      [this]() { CancelSelf(); });
+  const auto now = BaseStationTimer::getInstance()->GetCurrentTimeStamp();
+  ShowBoard(wallyWon ? Board::WallyWins : Board::YouWin, 0, now);
+  GetBEI().GetRobotAudioClient().PostEvent(wallyWon ? GE::Play__Robot_Vic_Sfx__Blackjack_Win
+                                                    : GE::Play__Robot_Vic_Sfx__Blackjack_Lose,
+                                           AudioMetaData::GameObjectType::Behavior);
+  DelegateIfInControl(new WaitAction(kFinal_ms / 1000.f), [this, wallyWon]() {
+    DelegateIfInControl(new TriggerAnimationAction(wallyWon ? AnimationTrigger::BlackJack_VictorWin
+                                                            : AnimationTrigger::BlackJack_VictorLose),
+                        [this]() { CancelSelf(); });
+  });
 }
 
 void BehaviorWallyTapGame::BehaviorUpdate()
@@ -385,6 +459,7 @@ void BehaviorWallyTapGame::BehaviorUpdate()
     return;
   }
   const auto now = BaseStationTimer::getInstance()->GetCurrentTimeStamp();
+  DrawBoard(now);
 
   switch( _dVars.stage ) {
     case Stage::Search:

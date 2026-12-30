@@ -45,6 +45,7 @@ protected:
 
 private:
   enum class Stage : uint8_t { Search, Approach, Ready, Play, Point, End };
+  enum class Board : uint8_t { None, Score, YouWin, WallyWins };
 
   void TransitionToSearch();
   void TransitionToApproach();
@@ -52,6 +53,8 @@ private:
   void NextRound(EngineTimeStamp_t now_ms);
   void WallyTaps(EngineTimeStamp_t now_ms);
   void Fidget(EngineTimeStamp_t now_ms);
+  void ShowBoard(Board board, int flash, EngineTimeStamp_t now_ms);
+  void DrawBoard(EngineTimeStamp_t now_ms);
   void LiftBackUp(EngineTimeStamp_t now_ms);
   void Point(bool toPlayer, EngineTimeStamp_t now_ms);
   void EndGame();
@@ -83,6 +86,10 @@ private:
     bool roundDecided = false;
     int approachTries = 0;
     bool fidgeting = false;
+    Board board = Board::None;
+    int boardFlash = 0;                     // 1: the player's number flashes, 2: his
+    EngineTimeStamp_t boardStart_ms = 0;
+    EngineTimeStamp_t boardUntil_ms = 0;
     EngineTimeStamp_t liftUpAt_ms = 0;     // when his lift goes back up after a tap (0: not tapping)
     EngineTimeStamp_t nextFidget_ms = 0;
   };

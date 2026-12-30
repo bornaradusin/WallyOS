@@ -159,6 +159,8 @@ async function card(env) {
   const t = (x, y, size, fill, str, extra = "") => o.push(`<text x="${x}" y="${y}" ${font} font-size="${size}" fill="${fill}" ${extra}>${esc(str)}</text>`);
 
   const nCountries = s.countries;
+  // the map and top countries: the same day as "robots running WallyOS" (summary's shown day)
+  const counts = s.running === s.today.total ? s.today.countries : s.yesterday.countries;
 
   o.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="WallyOS robots: ${s.running} running WallyOS, ${s.yesterday.total} yesterday, ${nCountries} countries">`);
   o.push(`<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="14" fill="${bg}" stroke="${line}"/>`);

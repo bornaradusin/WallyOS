@@ -45,9 +45,13 @@ namespace {
   CONSOLE_VAR(int, kWallyTapGameEasePerPoint_ms, CONSOLE_GROUP, 90); // slower per point he is ahead
   CONSOLE_VAR(float, kWallyTapGameFallForFake, CONSOLE_GROUP, 0.17f);
   CONSOLE_VAR(int, kWallyTapGameLiftLand_ms, CONSOLE_GROUP, 250);    // from the start of his tap to the cube
+  // his gentle tap: the lift drops from HIGH_DOCK (76 mm) to just touch the top of the cube and goes back up.
+  // Lower = harder. Adjustable live on the robot (engine console), so it can be tuned without a rebuild.
+  CONSOLE_VAR(float, kWallyTapGameTapHeight_mm, CONSOLE_GROUP, 58.f);
+  CONSOLE_VAR(float, kWallyTapGameTapDown_s, CONSOLE_GROUP, 0.18f);
+  CONSOLE_VAR(float, kWallyTapGameTapUp_s, CONSOLE_GROUP, 0.25f);
 #undef CONSOLE_GROUP
 
-  const char* kTapAnim = "anim_spinner_tap_01";
   const float kDistanceFromMarker_mm = 30.0f;
   const float kPreActionAngleTol_deg = 15.0f;
   const float kMaxDistanceFromCube_mm = kDistanceFromMarker_mm + 20.0f;
@@ -302,7 +306,13 @@ void BehaviorWallyTapGame::WallyTaps(EngineTimeStamp_t now_ms)
   _dVars.wallyTapAt_ms = 0;
   _dVars.wallyLands_ms = now_ms + kWallyTapGameLiftLand_ms;
   _dVars.ignoreTapsUntil_ms = _dVars.wallyLands_ms + kIgnoreOwnTap_ms; // from now: any cube tap is his own
-  DelegateIfInControl(new PlayAnimationAction(kTapAnim));
+  // a gentle tap of his own (Anki's anim_spinner_tap_01 slams the cube and knocks it or him out of place)
+  auto* down = new MoveLiftToHeightAction(kWallyTapGameTapHeight_mm, 4.f);
+  down->SetDuration(kWallyTapGameTapDown_s);
+  auto* up = new MoveLiftToHeightAction(LIFT_HEIGHT_HIGHDOCK, 4.f);
+  up->SetDuration(kWallyTapGameTapUp_s);
+  _dVars.fidgeting = false;
+  DelegateIfInControl(new CompoundActionSequential({ down, up }));
 }
 
 void BehaviorWallyTapGame::Point(bool toPlayer, EngineTimeStamp_t now_ms)

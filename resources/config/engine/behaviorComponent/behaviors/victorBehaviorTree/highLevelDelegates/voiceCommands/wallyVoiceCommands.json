@@ -68,7 +68,7 @@
         ]
       },
       "behaviors": [
-        "DriveOffChargerFace",
+        "DriveOffChargerCube",
         "WallyTapGameConnect"
       ],
       "anonymousBehaviors": [

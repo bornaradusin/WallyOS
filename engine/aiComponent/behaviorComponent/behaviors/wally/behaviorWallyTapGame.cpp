@@ -48,6 +48,8 @@ namespace {
   // his gentle tap: the lift drops from HIGH_DOCK (76 mm) to just touch the top of the cube and goes back up.
   // Lower = harder. Adjustable live on the robot (engine console), so it can be tuned without a rebuild.
   CONSOLE_VAR(float, kWallyTapGameTapHeight_mm, CONSOLE_GROUP, 58.f);
+  // after parking (lift already up) he rolls this far forward so the lift is over the top of the cube
+  CONSOLE_VAR(float, kWallyTapGameNudge_mm, CONSOLE_GROUP, 25.f);
   CONSOLE_VAR(float, kWallyTapGameTapDown_s, CONSOLE_GROUP, 0.18f);
   CONSOLE_VAR(float, kWallyTapGameTapUp_s, CONSOLE_GROUP, 0.25f);
 #undef CONSOLE_GROUP
@@ -166,7 +168,8 @@ void BehaviorWallyTapGame::TransitionToApproach()
     drive
   }), [this](ActionResult result) {
     if( result == ActionResult::SUCCESS && InPosition() ) {
-      StartGame();
+      // Anki's tap animation leaned him forward onto the cube; the gentle tap doesn't, so park closer instead
+      DelegateIfInControl(new DriveStraightAction(kWallyTapGameNudge_mm, 30.f, false), [this]() { StartGame(); });
     } else if( ++_dVars.approachTries < kApproachTries ) {
       // his map often shifts just after he leaves the charger (the cube gets a new place): look it up again
       LOG_WARNING("BehaviorWallyTapGame.ApproachRetry", "try %d failed", _dVars.approachTries);

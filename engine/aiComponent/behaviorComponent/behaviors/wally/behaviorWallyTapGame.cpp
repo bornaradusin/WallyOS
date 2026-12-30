@@ -16,6 +16,7 @@
 #include "clad/externalInterface/messageEngineToGame.h"
 #include "clad/types/animationTrigger.h"
 #include "clad/types/cubeAnimationTrigger.h"
+#include "anki/cozmo/shared/cozmoConfig.h"
 #include "coretech/common/engine/utils/timer.h"
 #include "engine/actions/animActions.h"
 #include "engine/actions/basicActions.h"
@@ -153,9 +154,10 @@ void BehaviorWallyTapGame::TransitionToApproach()
   _dVars.stage = Stage::Approach;
   auto* drive = new DriveToAlignWithObjectAction(_dVars.cube, kDistanceFromMarker_mm);
   drive->SetPreActionPoseAngleTolerance(DEG_TO_RAD(kPreActionAngleTol_deg));
+  // drive with the lift down, raise it once parked (no "high five" while driving)
   DelegateIfInControl(new CompoundActionSequential({
-    new MoveLiftToHeightAction(MoveLiftToHeightAction::Preset::HIGH_DOCK),
-    drive
+    drive,
+    new MoveLiftToHeightAction(MoveLiftToHeightAction::Preset::HIGH_DOCK)
   }), [this](ActionResult result) {
     if( result == ActionResult::SUCCESS && InPosition() ) {
       StartGame();
@@ -268,6 +270,30 @@ void BehaviorWallyTapGame::NextRound(EngineTimeStamp_t now_ms)
   }
 }
 
+void BehaviorWallyTapGame::Fidget(EngineTimeStamp_t now_ms)
+{
+  // while he waits for the next round: a small lift bob or head tilt every couple of seconds, so he doesn't
+  // look frozen with his lift up. Only when no tap of his is coming soon.
+  if( IsControlDelegated() || now_ms < _dVars.nextFidget_ms || _dVars.wallyLands_ms != 0 ||
+      (_dVars.wallyTapAt_ms != 0 && _dVars.wallyTapAt_ms < now_ms + 700) ) {
+    return;
+  }
+  auto& rng = GetBEI().GetRobotInfo().GetRNG();
+  _dVars.nextFidget_ms = now_ms + rng.RandIntInRange(1500, 3000);
+  IActionRunner* move = nullptr;
+  if( rng.RandDbl() < 0.5 ) {
+    const float dip = (float)rng.RandIntInRange(6, 12);
+    move = new CompoundActionSequential({
+      new MoveLiftToHeightAction(LIFT_HEIGHT_HIGHDOCK - dip, 3.f),
+      new MoveLiftToHeightAction(LIFT_HEIGHT_HIGHDOCK, 3.f)
+    });
+  } else {
+    move = new MoveHeadToAngleAction(DEG_TO_RAD((float)rng.RandIntInRange(-8, 12)));
+  }
+  _dVars.fidgeting = true;
+  DelegateIfInControl(move, [this]() { _dVars.fidgeting = false; });
+}
+
 void BehaviorWallyTapGame::WallyTaps(EngineTimeStamp_t now_ms)
 {
   _dVars.wallyTapAt_ms = 0;
@@ -357,9 +383,16 @@ void BehaviorWallyTapGame::BehaviorUpdate()
   }
 
   // Stage::Play
-  if( !_dVars.roundDecided && _dVars.wallyTapAt_ms != 0 && now >= _dVars.wallyTapAt_ms && !IsControlDelegated() ) {
-    WallyTaps(now);
+  if( !_dVars.roundDecided && _dVars.wallyTapAt_ms != 0 && now >= _dVars.wallyTapAt_ms ) {
+    if( _dVars.fidgeting && IsControlDelegated() ) {
+      CancelDelegates(false); // a small wait move never delays his tap
+      _dVars.fidgeting = false;
+    }
+    if( !IsControlDelegated() ) {
+      WallyTaps(now);
+    }
   }
+  Fidget(now);
   if( !_dVars.roundDecided && _dVars.wallyLands_ms != 0 && now >= _dVars.wallyLands_ms ) {
     // his lift reached the cube first: his point on a snap, the player's on a fake or plain round
     Point(_dVars.round != Round::Snap, now);

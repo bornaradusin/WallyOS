@@ -51,6 +51,7 @@ private:
   void StartGame();
   void NextRound(EngineTimeStamp_t now_ms);
   void WallyTaps(EngineTimeStamp_t now_ms);
+  void Fidget(EngineTimeStamp_t now_ms);
   void Point(bool toPlayer, EngineTimeStamp_t now_ms);
   void EndGame();
   void ShowLights(const std::array<u32, 4>& colors, u32 duration_ms);
@@ -79,6 +80,8 @@ private:
     EngineTimeStamp_t lastPlayerTap_ms = 0;
     bool roundDecided = false;
     int approachTries = 0;
+    bool fidgeting = false;
+    EngineTimeStamp_t nextFidget_ms = 0;
   };
 
   InstanceConfig _iConfig;

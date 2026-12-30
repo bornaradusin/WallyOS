@@ -156,10 +156,10 @@ void BehaviorWallyTapGame::TransitionToApproach()
   _dVars.stage = Stage::Approach;
   auto* drive = new DriveToAlignWithObjectAction(_dVars.cube, kDistanceFromMarker_mm);
   drive->SetPreActionPoseAngleTolerance(DEG_TO_RAD(kPreActionAngleTol_deg));
-  // drive with the lift down, raise it once parked (no "high five" while driving)
+  // lift up before driving in (as Anki's Cube Spinner): raised after parking, the lift catches on the cube
   DelegateIfInControl(new CompoundActionSequential({
-    drive,
-    new MoveLiftToHeightAction(MoveLiftToHeightAction::Preset::HIGH_DOCK)
+    new MoveLiftToHeightAction(MoveLiftToHeightAction::Preset::HIGH_DOCK),
+    drive
   }), [this](ActionResult result) {
     if( result == ActionResult::SUCCESS && InPosition() ) {
       StartGame();

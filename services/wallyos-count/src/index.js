@@ -4,7 +4,7 @@
 // serials or IP addresses. Addresses are only used as salted hashes for the day, to limit how many
 // robots one internet connection can add, and those rows are deleted after two days.
 //
-// POST /v1/ping       {"v":"1.3.2","c":"IE","id":"<16 hex>"}
+// POST /v1/ping       {"v":"1.3.2","c":"IE","id":"<16 hex>","w":"<16 hex>","m":"<16 hex>"}   (w, m: week and month codes, WallyOS 1.4.7+)
 // GET  /v1/data.json  daily totals for the public page
 // GET  /v1/card.svg   a summary picture for the README
 
@@ -24,6 +24,9 @@ const json = (data, status = 200, extra = {}) =>
   });
 
 const today = () => new Date().toISOString().slice(0, 10);
+// The week (from Monday, UTC) and month a moment belongs to; the robot changes its week and month codes at the same moments.
+const weekOf = (ms = Date.now()) => String(Math.floor((Math.floor(ms / 86400000) + 3) / 7));
+const monthOf = (ms = Date.now()) => new Date(ms).toISOString().slice(0, 7);
 const dayBefore = (d, n = 1) => new Date(Date.parse(d) - n * 86400000).toISOString().slice(0, 10);
 
 async function sha256hex(text) {
@@ -46,6 +49,13 @@ async function ping(request, env) {
   const id = String(body.id || "").toLowerCase();
   if (!/^\d+\.\d+\.\d+$/.test(v) || !/^([A-Z]{2}|\?\?)$/.test(c) || !/^[0-9a-f]{16}$/.test(id))
     return json({ ok: false }, 400);
+  // week and month codes (robots before 1.4.7 send none): each robot counts once a week and once a month
+  const periodCodes = [];
+  for (const [kind, code, period] of [["week", body.w, weekOf()], ["month", body.m, monthOf()]]) {
+    const x = String(code || "").toLowerCase();
+    if (/^[0-9a-f]{16}$/.test(x)) periodCodes.push(
+      env.DB.prepare("INSERT OR IGNORE INTO period_seen (kind, period, id) VALUES (?, ?, ?)").bind(kind, period, x));
+  }
 
   const day = today();
   const ip = request.headers.get("cf-connecting-ip") || "";
@@ -55,6 +65,7 @@ async function ping(request, env) {
   // newer version (it updated since its last ping) or connects from another country, it moves to that row.
   const seen = await env.DB.prepare("SELECT country, version FROM seen WHERE day = ? AND id = ?").bind(day, id).first();
   if (seen) {
+    if (periodCodes.length) await env.DB.batch(periodCodes);
     if (seen.version && (seen.version !== v || seen.country !== c)) {
       await env.DB.batch([
         env.DB.prepare("UPDATE counts SET n = n - 1 WHERE day = ? AND country = ? AND version = ? AND n > 0")
@@ -76,6 +87,7 @@ async function ping(request, env) {
   if (row && row.n >= MAX_PER_IP) return json({ ok: true });
 
   await env.DB.batch([
+    ...periodCodes,
     env.DB.prepare("INSERT INTO seen (day, id, country, version) VALUES (?, ?, ?, ?)").bind(day, id, c, v),
     env.DB.prepare(
       "INSERT INTO ips (day, ip, n) VALUES (?, ?, 1) ON CONFLICT (day, ip) DO UPDATE SET n = n + 1"
@@ -129,8 +141,17 @@ async function summary(env) {
     for (const c of Object.keys(x.countries))
       countryInfo[c] = { name: c === "??" ? "Unknown" : COUNTRY.of(c) || c };
 
+  // "this week" and "this month": different codes since Monday / the 1st
+  const period = async (kind, p) =>
+    (await env.DB.prepare("SELECT COUNT(*) AS n FROM period_seen WHERE kind = ? AND period = ?").bind(kind, p).first()).n;
+  // countries: where the robots in "running WallyOS" are (the same day that number shows)
+  const shown = running(t, y, now.getUTCHours()) === t.total ? t : y;
+
   return {
     running: running(t, y, now.getUTCHours()),
+    week: await period("week", weekOf(now.getTime())),
+    month: await period("month", monthOf(now.getTime())),
+    countries: Object.keys(shown.countries).filter((c) => c !== "??").length,
     today: { total: t.total, countries: t.countries, versions: t.versions },
     yesterday: { total: y.total, countries: y.countries, versions: y.versions },
     days: days.map((x) => ({ date: x.date, total: x.total })),
@@ -154,10 +175,7 @@ async function card(env) {
   const box = (x, y, w, h) => o.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${panel}" stroke="${line}"/>`);
   const t = (x, y, size, fill, str, extra = "") => o.push(`<text x="${x}" y="${y}" ${font} font-size="${size}" fill="${fill}" ${extra}>${esc(str)}</text>`);
 
-  // countries over today and yesterday, as on the page: a robot seen on both days counts once (the larger day, not the sum)
-  const counts = {};
-  for (const x of [s.today, s.yesterday]) for (const [c, n] of Object.entries(x.countries)) counts[c] = Math.max(counts[c] || 0, n);
-  const nCountries = Object.keys(counts).filter((c) => c !== "??").length;
+  const nCountries = s.countries;
 
   o.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="WallyOS robots: ${s.running} running WallyOS, ${s.yesterday.total} yesterday, ${nCountries} countries">`);
   o.push(`<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="14" fill="${bg}" stroke="${line}"/>`);
@@ -166,7 +184,7 @@ async function card(env) {
 
   // tiles
   const tw = (W - 48 - 32) / 3;
-  [[s.running, "robots running WallyOS"], [s.yesterday.total, "robots yesterday"], [nCountries, "countries (today and yesterday)"]].forEach(([n, l], i) => {
+  [[s.running, "robots running WallyOS"], [s.yesterday.total, "robots yesterday"], [nCountries, "countries"]].forEach(([n, l], i) => {
     const x = 24 + i * (tw + 16);
     box(x, 70, tw, 84);
     t(x + 18, 120, 36, text, n, 'font-weight="700"');
@@ -262,6 +280,13 @@ export default {
       env.DB.prepare("DELETE FROM seen WHERE day < ?").bind(keep),
       env.DB.prepare("DELETE FROM ips WHERE day < ?").bind(keep),
       env.DB.prepare("DELETE FROM counts WHERE day < ?").bind(dayBefore(today(), KEEP_DAYS)),
+      // a finished week or month keeps only its total; its codes are deleted
+      env.DB.prepare(
+        "INSERT OR REPLACE INTO period_totals (kind, period, n) SELECT kind, period, COUNT(*) FROM period_seen " +
+          "WHERE (kind = 'week' AND period <> ?) OR (kind = 'month' AND period <> ?) GROUP BY kind, period"
+      ).bind(weekOf(), monthOf()),
+      env.DB.prepare("DELETE FROM period_seen WHERE (kind = 'week' AND period <> ?) OR (kind = 'month' AND period <> ?)")
+        .bind(weekOf(), monthOf()),
     ]);
   },
 };

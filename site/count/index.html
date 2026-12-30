@@ -17,7 +17,7 @@
   h1 { font-size: 26px; margin: 8px 0 4px; color: var(--gold); }
   h2 { font-size: 17px; margin: 0 0 12px; color: var(--gold); }
   .sub { color: var(--muted); margin: 0 0 24px; }
-  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
   .tile, .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
   .tile .n { font-size: 38px; font-weight: 700; color: var(--text); line-height: 1.1; font-variant-numeric: tabular-nums; }
   .tile .l { color: var(--muted); font-size: 13px; }
@@ -49,13 +49,15 @@
   <header>
     <img src="banner-v2.png" alt="WallyOS — A little robot. A lot of personality.">
     <h1>How many robots run WallyOS?</h1>
-    <p class="sub">Each WallyOS robot is counted once a day. Times are UTC. The first number changes to the new day at 12:00, once most robots have checked in.</p>
+    <p class="sub">Each WallyOS robot is counted once a day, once a week and once a month. Times are UTC. The first number changes to the new day at 12:00, once most robots have checked in.</p>
   </header>
 
   <section class="tiles" aria-label="Totals">
     <div class="tile"><div class="n" id="t-today">–</div><div class="l">robots running WallyOS</div></div>
     <div class="tile"><div class="n" id="t-sofar">–</div><div class="l">robots checked in so far</div></div>
-    <div class="tile"><div class="n" id="t-countries">–</div><div class="l">countries (today and yesterday)</div></div>
+    <div class="tile"><div class="n" id="t-week">–</div><div class="l">robots this week</div></div>
+    <div class="tile"><div class="n" id="t-month">–</div><div class="l">robots this month</div></div>
+    <div class="tile"><div class="n" id="t-countries">–</div><div class="l">countries</div></div>
   </section>
 
   <section class="card">
@@ -81,9 +83,10 @@
       <li>the WallyOS version, for example 1.3.9</li>
       <li>a country guessed from its time zone, used only if Cloudflare can't look up the country of its internet connection</li>
       <li>a code that changes every day, so a robot is counted once a day</li>
+      <li>a code that changes every week and one that changes every month, so a robot is counted once a week and once a month</li>
     </ul>
-    <p>The robot's name, serial number and IP address are not stored. The code is made from the serial number,
-      the date and, from WallyOS 1.4.0, a random secret that never leaves the robot, so it can't be traced back to him. Codes and salted hashes of addresses, which stop fake counts, are deleted within about two days. For the
+    <p>The robot's name, serial number and IP address are not stored. The codes are made from the serial number,
+      the date and, from WallyOS 1.4.0, a random secret that never leaves the robot, so they can't be traced back to him or linked from one day, week or month to the next. Day codes and salted hashes of addresses, which stop fake counts, are deleted within about two days, and week and month codes when the week or month is over. For the
       history chart, we keep how many robots there were each day, per country and version, for one year.</p>
     <p class="note">WallyOS on <a href="https://github.com/bornaradusin/WallyOS">GitHub</a>. Come and say hello on <a href="https://discord.gg/z4WhFkU2ms">Discord</a>. The idea for this
       page comes from gdh's 1.6-claude robot count.</p>
@@ -201,7 +204,9 @@ async function drawMap(counts, info) {
   const both = merge(today.countries, yest.countries);
   document.getElementById("t-today").textContent = fmt(data.running ?? today.total ?? 0);   // yesterday's until 12:00 UTC
   document.getElementById("t-sofar").textContent = fmt(today.total || 0);
-  document.getElementById("t-countries").textContent = fmt(both.filter(r => r.key !== "??").length);
+  document.getElementById("t-week").textContent = fmt(data.week || 0);     // since Monday
+  document.getElementById("t-month").textContent = fmt(data.month || 0);   // since the 1st
+  document.getElementById("t-countries").textContent = fmt(data.countries ?? both.filter(r => r.key !== "??").length);
   table(document.getElementById("countries"), both.map(r => ({ ...r, name: countryName(r.key, info) })), "Country");
   table(document.getElementById("versions"), merge(today.versions, yest.versions).map(r => ({ ...r, name: r.key }))
     .sort((x, y) => y.key.localeCompare(x.key, "en", { numeric: true })), "Version");

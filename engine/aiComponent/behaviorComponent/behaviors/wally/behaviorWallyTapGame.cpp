@@ -45,6 +45,9 @@ namespace {
   CONSOLE_VAR(int, kWallyTapGameEasePerPoint_ms, CONSOLE_GROUP, 90); // slower per point he is ahead
   CONSOLE_VAR(float, kWallyTapGameFallForFake, CONSOLE_GROUP, 0.17f);
   CONSOLE_VAR(int, kWallyTapGameLiftLand_ms, CONSOLE_GROUP, 250);    // from the start of his tap to the cube
+  // a cube tap that arrives sooner than this after his tap starts can't be his own lift (it hasn't reached the
+  // cube yet, and the cube's report takes a moment to arrive): it's the player's
+  CONSOLE_VAR(int, kWallyTapGameOwnTapEarliest_ms, CONSOLE_GROUP, 150);
   // his gentle tap, Anki's anim_spinner_tap_01 heights (rest 92 mm, tap 81 mm, from the Cube Spinner parking spot)
   // but a slower drop than its 66 ms. Lower = harder. Adjustable live on the robot (engine console).
   CONSOLE_VAR(float, kWallyTapGameRestHeight_mm, CONSOLE_GROUP, 92.f);
@@ -324,6 +327,7 @@ void BehaviorWallyTapGame::Fidget(EngineTimeStamp_t now_ms)
 void BehaviorWallyTapGame::WallyTaps(EngineTimeStamp_t now_ms)
 {
   _dVars.wallyTapAt_ms = 0;
+  _dVars.wallyTapStart_ms = now_ms;
   _dVars.wallyLands_ms = now_ms + kWallyTapGameLiftLand_ms;
   _dVars.ignoreTapsUntil_ms = _dVars.wallyLands_ms + kIgnoreOwnTap_ms; // from now: any cube tap is his own
   // a gentle tap of his own (Anki's anim_spinner_tap_01 slams the cube and knocks it or him out of place)
@@ -454,7 +458,9 @@ void BehaviorWallyTapGame::HandleWhileActivated(const EngineToGameEvent& event)
     return;
   }
   const auto now = BaseStationTimer::getInstance()->GetCurrentTimeStamp();
-  if( now < _dVars.ignoreTapsUntil_ms ) {
+  const bool tooSoonToBeHis = (_dVars.wallyLands_ms != 0) &&
+                              (now < _dVars.wallyTapStart_ms + kWallyTapGameOwnTapEarliest_ms);
+  if( now < _dVars.ignoreTapsUntil_ms && !tooSoonToBeHis ) {
     // his own lift: from the moment his tap starts (the lift reaches the cube sooner than the cube's report
     // arrives) until it has settled
     LOG_WARNING("BehaviorWallyTapGame.Tap", "his own tap, ignored");

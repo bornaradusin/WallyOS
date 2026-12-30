@@ -76,6 +76,7 @@ private:
     EngineTimeStamp_t nextChange_ms = 0;   // next colour change
     EngineTimeStamp_t wallyTapAt_ms = 0;   // when he starts his lift tap this round (0: he won't)
     EngineTimeStamp_t wallyLands_ms = 0;   // when his lift reaches the cube (0: not tapping)
+    EngineTimeStamp_t wallyTapStart_ms = 0; // when his last tap started
     EngineTimeStamp_t ignoreTapsUntil_ms = 0; // the cube feels his own lift: not a player's tap
     EngineTimeStamp_t pauseUntil_ms = 0;
     EngineTimeStamp_t lastPlayerTap_ms = 0;

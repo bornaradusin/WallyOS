@@ -55,6 +55,7 @@
   <section class="tiles" aria-label="Totals">
     <div class="tile"><div class="n" id="t-today">–</div><div class="l">robots running WallyOS</div></div>
     <div class="tile"><div class="n" id="t-sofar">–</div><div class="l">robots checked in so far</div></div>
+    <div class="tile"><div class="n" id="t-yesterday">–</div><div class="l">robots yesterday</div></div>
     <div class="tile"><div class="n" id="t-countries">–</div><div class="l">countries</div></div>
   </section>
 
@@ -201,6 +202,7 @@ async function drawMap(counts, info) {
   const both = merge(today.countries, yest.countries);
   document.getElementById("t-today").textContent = fmt(data.running ?? today.total ?? 0);   // yesterday's until 12:00 UTC
   document.getElementById("t-sofar").textContent = fmt(today.total || 0);
+  document.getElementById("t-yesterday").textContent = fmt(yest.total || 0);
   document.getElementById("t-countries").textContent = fmt(data.countries ?? both.filter(r => r.key !== "??").length);
   table(document.getElementById("countries"), both.map(r => ({ ...r, name: countryName(r.key, info) })), "Country");
   table(document.getElementById("versions"), merge(today.versions, yest.versions).map(r => ({ ...r, name: r.key }))

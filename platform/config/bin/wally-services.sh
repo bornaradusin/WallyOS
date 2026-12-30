@@ -118,6 +118,8 @@ crash_note() {
 # 15 minutes after 00:00, 08:00 and 16:00 (UTC), or as soon as he is on if he was off then; if it fails, again every hour
 # until it gets through. The server counts each robot once a day and keeps his newest version, so a robot that updated
 # overnight shows the new version the same day (except on the day he gets his secret, see count_secret).
+# From 1.4.7 the same message also carries a week code (new every Monday) and a month code (new on the 1st), made the same
+# way, so the server can count each robot once a week and once a month. Nothing else is sent and nothing more often.
 country() {
   tz=$(cat /data/etc/timezone 2> /dev/null)
   c=""
@@ -149,9 +151,12 @@ robot_count() {
   [ "$now" -ge "$2" ] || return
   esn=$(/bin/emr-cat e 2> /dev/null)
   id=$(printf 'wallyos-count|%s|%s|%s' "$(cat "$S/count-secret")" "$esn" "$today" | sha256sum | cut -c1-16)
+  week=$(( ($(date -u +%s) / 86400 + 3) / 7 ))         # weeks from Monday (day 0, 1970-01-01, was a Thursday)
+  wid=$(printf 'wallyos-count-week|%s|%s|%s' "$(cat "$S/count-secret")" "$esn" "$week" | sha256sum | cut -c1-16)
+  mid=$(printf 'wallyos-count-month|%s|%s|%s' "$(cat "$S/count-secret")" "$esn" "$(date -u +%Y-%m)" | sha256sum | cut -c1-16)
   ver=$(cat /etc/wallyos-version 2> /dev/null); [ -n "$ver" ] || ver=dev
   code=$(curl -s -m 10 -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' \
-         --data "{\"v\":\"$ver\",\"c\":\"$(country)\",\"id\":\"$id\"}" "$COUNT_URL" 2> /dev/null)
+         --data "{\"v\":\"$ver\",\"c\":\"$(country)\",\"id\":\"$id\",\"w\":\"$wid\",\"m\":\"$mid\"}" "$COUNT_URL" 2> /dev/null)
   case "$code" in
     2*) echo "$slot $2 $(( $3 + 1 )) 1" > "$S/count"; say "robot count: counted ($ver)" ;;
     *)  echo "$slot $(( now + 3600 )) $(( $3 + 1 )) 0" > "$S/count" ;;   # try again in an hour

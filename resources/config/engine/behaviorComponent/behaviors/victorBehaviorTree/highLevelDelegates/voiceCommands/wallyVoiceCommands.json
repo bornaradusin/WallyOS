@@ -69,12 +69,20 @@
       },
       "behaviors": [
         "DriveOffChargerFace",
-        "WallyTapGameInternal"
+        "WallyTapGameConnect"
       ],
       "anonymousBehaviors": [
         {
-          "behaviorClass": "WallyTapGame",
-          "behaviorName": "WallyTapGameInternal"
+          // the game needs a managed cube connection, which only a ConnectToCube parent gives
+          "behaviorClass": "ConnectToCube",
+          "behaviorName": "WallyTapGameConnect",
+          "delegateBehaviorID": "WallyTapGameInternal",
+          "anonymousBehaviors": [
+            {
+              "behaviorClass": "WallyTapGame",
+              "behaviorName": "WallyTapGameInternal"
+            }
+          ]
         }
       ]
     },

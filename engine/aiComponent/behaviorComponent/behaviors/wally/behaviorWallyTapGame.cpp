@@ -45,13 +45,12 @@ namespace {
   CONSOLE_VAR(int, kWallyTapGameEasePerPoint_ms, CONSOLE_GROUP, 90); // slower per point he is ahead
   CONSOLE_VAR(float, kWallyTapGameFallForFake, CONSOLE_GROUP, 0.17f);
   CONSOLE_VAR(int, kWallyTapGameLiftLand_ms, CONSOLE_GROUP, 250);    // from the start of his tap to the cube
-  // his gentle tap: the lift drops from HIGH_DOCK (76 mm) to just touch the top of the cube and goes back up.
-  // Lower = harder. Adjustable live on the robot (engine console), so it can be tuned without a rebuild.
-  CONSOLE_VAR(float, kWallyTapGameTapHeight_mm, CONSOLE_GROUP, 58.f);
-  // after parking (lift already up) he rolls this far forward so the lift is over the top of the cube
-  CONSOLE_VAR(float, kWallyTapGameNudge_mm, CONSOLE_GROUP, 25.f);
-  CONSOLE_VAR(float, kWallyTapGameTapDown_s, CONSOLE_GROUP, 0.18f);
-  CONSOLE_VAR(float, kWallyTapGameTapUp_s, CONSOLE_GROUP, 0.25f);
+  // his gentle tap, Anki's anim_spinner_tap_01 heights (rest 92 mm, tap 81 mm, from the Cube Spinner parking spot)
+  // but a slower drop than its 66 ms. Lower = harder. Adjustable live on the robot (engine console).
+  CONSOLE_VAR(float, kWallyTapGameRestHeight_mm, CONSOLE_GROUP, 92.f);
+  CONSOLE_VAR(float, kWallyTapGameTapHeight_mm, CONSOLE_GROUP, 81.f);
+  CONSOLE_VAR(float, kWallyTapGameTapDown_s, CONSOLE_GROUP, 0.15f);
+  CONSOLE_VAR(float, kWallyTapGameTapUp_s, CONSOLE_GROUP, 0.2f);
 #undef CONSOLE_GROUP
 
   const float kDistanceFromMarker_mm = 30.0f;
@@ -171,8 +170,8 @@ void BehaviorWallyTapGame::TransitionToApproach()
     drive
   }), [this](ActionResult result) {
     if( result == ActionResult::SUCCESS && InPosition() ) {
-      // Anki's tap animation leaned him forward onto the cube; the gentle tap doesn't, so park closer instead
-      DelegateIfInControl(new DriveStraightAction(kWallyTapGameNudge_mm, 30.f, false), [this]() { StartGame(); });
+      // lift to the rest height over the cube (Anki's tap starts from 92 mm)
+      DelegateIfInControl(new MoveLiftToHeightAction(kWallyTapGameRestHeight_mm, 4.f), [this]() { StartGame(); });
     } else if( ++_dVars.approachTries < kApproachTries ) {
       // his map often shifts just after he leaves the charger (the cube gets a new place): look it up again
       LOG_WARNING("BehaviorWallyTapGame.ApproachRetry", "try %d failed", _dVars.approachTries);
@@ -293,7 +292,7 @@ void BehaviorWallyTapGame::LiftBackUp(EngineTimeStamp_t now_ms)
   }
   _dVars.liftUpAt_ms = 0;
   CancelDelegates(false);
-  auto* up = new MoveLiftToHeightAction(LIFT_HEIGHT_HIGHDOCK, 4.f);
+  auto* up = new MoveLiftToHeightAction(kWallyTapGameRestHeight_mm, 4.f);
   up->SetDuration(kWallyTapGameTapUp_s);
   DelegateIfInControl(up);
 }
@@ -310,10 +309,10 @@ void BehaviorWallyTapGame::Fidget(EngineTimeStamp_t now_ms)
   _dVars.nextFidget_ms = now_ms + rng.RandIntInRange(1500, 3000);
   IActionRunner* move = nullptr;
   if( rng.RandDbl() < 0.5 ) {
-    const float dip = (float)rng.RandIntInRange(6, 12);
+    const float dip = (float)rng.RandIntInRange(4, 6); // stays above the cube (tap height 81)
     move = new CompoundActionSequential({
-      new MoveLiftToHeightAction(LIFT_HEIGHT_HIGHDOCK - dip, 3.f),
-      new MoveLiftToHeightAction(LIFT_HEIGHT_HIGHDOCK, 3.f)
+      new MoveLiftToHeightAction(kWallyTapGameRestHeight_mm - dip, 3.f),
+      new MoveLiftToHeightAction(kWallyTapGameRestHeight_mm, 3.f)
     });
   } else {
     move = new MoveHeadToAngleAction(DEG_TO_RAD((float)rng.RandIntInRange(-8, 12)));

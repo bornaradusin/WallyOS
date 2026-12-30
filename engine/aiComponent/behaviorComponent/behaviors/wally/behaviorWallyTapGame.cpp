@@ -40,17 +40,17 @@ namespace Vector {
 namespace {
 #define CONSOLE_GROUP "Wally.TapGame"
   CONSOLE_VAR(int, kWallyTapGamePointsToWin, CONSOLE_GROUP, 5);
-  CONSOLE_VAR(int, kWallyTapGameReactMin_ms, CONSOLE_GROUP, 700);
-  CONSOLE_VAR(int, kWallyTapGameReactMax_ms, CONSOLE_GROUP, 1200);
+  CONSOLE_VAR(int, kWallyTapGameReactMin_ms, CONSOLE_GROUP, 550);
+  CONSOLE_VAR(int, kWallyTapGameReactMax_ms, CONSOLE_GROUP, 950);
   CONSOLE_VAR(int, kWallyTapGameEasePerPoint_ms, CONSOLE_GROUP, 90); // slower per point he is ahead
   CONSOLE_VAR(float, kWallyTapGameFallForFake, CONSOLE_GROUP, 0.17f);
   CONSOLE_VAR(int, kWallyTapGameLiftLand_ms, CONSOLE_GROUP, 250);    // from the start of his tap to the cube
   // his gentle tap, Anki's anim_spinner_tap_01 heights (rest 92 mm, tap 81 mm, from the Cube Spinner parking spot)
   // but a slower drop than its 66 ms. Lower = harder. Adjustable live on the robot (engine console).
   CONSOLE_VAR(float, kWallyTapGameRestHeight_mm, CONSOLE_GROUP, 92.f);
-  CONSOLE_VAR(float, kWallyTapGameTapHeight_mm, CONSOLE_GROUP, 81.f);
-  CONSOLE_VAR(float, kWallyTapGameTapDown_s, CONSOLE_GROUP, 0.15f);
-  CONSOLE_VAR(float, kWallyTapGameTapUp_s, CONSOLE_GROUP, 0.2f);
+  CONSOLE_VAR(float, kWallyTapGameTapHeight_mm, CONSOLE_GROUP, 78.f); // 81 (Anki) stopped ~2 mm short
+  CONSOLE_VAR(float, kWallyTapGameTapDown_s, CONSOLE_GROUP, 0.09f);
+  CONSOLE_VAR(float, kWallyTapGameTapUp_s, CONSOLE_GROUP, 0.15f);
 #undef CONSOLE_GROUP
 
   const float kDistanceFromMarker_mm = 30.0f;
@@ -66,7 +66,7 @@ namespace {
   const int kHesitateMin_ms = 250;
   const int kHesitateMax_ms = 500;
   const u32 kIgnoreOwnTap_ms = 1200;
-  const u32 kIdleEnd_ms = 3 * 60 * 1000;       // nobody tapped for 3 minutes: the game ends
+  const u32 kIdleEnd_ms = 30 * 1000;           // nobody tapped for 30 s: the game ends (saves the cube battery)
   const float kSnapOdds = 0.22f;
   const float kFakeOdds = 0.14f;
 
@@ -404,7 +404,7 @@ void BehaviorWallyTapGame::BehaviorUpdate()
     return;
   }
   if( now > _dVars.lastPlayerTap_ms && now - _dVars.lastPlayerTap_ms > kIdleEnd_ms ) {
-    LOG_WARNING("BehaviorWallyTapGame.Idle", "nobody tapped for 3 minutes");
+    LOG_WARNING("BehaviorWallyTapGame.Idle", "nobody tapped for 30 s");
     if( _dVars.scorePlayer == 0 && _dVars.scoreWally == 0 ) {
       SayAndStop("Okay, let's play later.");
     } else {

@@ -41,6 +41,6 @@ Questions, ideas or a robot to show off? [**Join our Discord**](https://discord.
 
 ## Credits & license
 
-By [bornaradusin](https://github.com/bornaradusin), based on Anki's Vector source code, with work from [WireOS](https://github.com/os-vector/wire-os-victor), [Viccyware](https://github.com/The-Viccyware-Group/Viccyware), [1.6-claude](https://gitlab.com/gdh/victor-1.6-claude), [1.6-rebuild](https://github.com/Victor-Rebuild/victor-1.6-rebuild-2) ideas from [KuriGohan-Kamehameha](https://github.com/KuriGohan-Kamehameha) and the Vector community. [Full credits](https://github.com/bornaradusin/WallyOS/wiki#credits) · [License](LICENSE) · [License notes](LICENSE-README)
+By [bornaradusin](https://github.com/bornaradusin), based on Anki's Vector code and [WireOS](https://github.com/os-vector/wire-os-victor). [Credits](https://github.com/bornaradusin/WallyOS/wiki/Credits) · [License](LICENSE) · [License notes](LICENSE-README)
 
 An independent hobby project, not affiliated with Anki, Digital Dream Labs, WireOS or the Viccyware Group. AI is used in its development.

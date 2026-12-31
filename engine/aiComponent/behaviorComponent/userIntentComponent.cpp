@@ -44,6 +44,7 @@
 #include "util/console/consoleFunction.h"
 #include "util/logging/DAS.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/behaviorWallyScreen.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/wally/wallyFriends.h"
 #include "engine/aiComponent/behaviorComponent/behaviors/wally/wallyNotify.h"
 #include "webServerProcess/src/webVizSender.h"
 
@@ -1309,6 +1310,13 @@ void UserIntentComponent::OnAppIntent(const ExternalInterface::AppIntent& appInt
   // voice command, so they must not become a pending intent that expires); BehaviorWallyNotify plays them
   if( appIntent.intent == "intent_wally_notify" ) {
     WallyNotify::Push( appIntent.param );
+    return;
+  }
+
+  // WallyOS 1.4.9 (test feature): news about the other robots on his wire-pod (robot friends); it waits in its own
+  // queue until he has someone to tell (BehaviorWallySayToFace with "friendEvent"), never wakes him
+  if( appIntent.intent == "intent_wally_friend" ) {
+    WallyFriends::Push( appIntent.param );
     return;
   }
 

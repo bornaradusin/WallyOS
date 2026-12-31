@@ -19,12 +19,19 @@
  *                "requireFace"    false: also runs with nobody in view (voice commands); default true
  *                "seekFace"       after the pre-animation, look for the face again; say the line only when
  *                                 he sees it, otherwise play "missAnimName" (hide and seek)
+ *                "friendEvent"    WallyOS 1.4.9 (robot friends, test feature): runs only when news of this kind
+ *                                 from a robot friend is waiting (wallyFriends.h) and takes it; "{friend}" is the
+ *                                 friend's name and "{detail}" the person or message. On the charger he doesn't
+ *                                 turn or follow with his treads.
+ *                "selfChoices"    with friendEvent: choices used instead when the face he sees has the name in
+ *                                 {detail} ("Borna! My friend saw you!")
  **/
 
 #ifndef __Engine_Behaviors_BehaviorWallySayToFace_H__
 #define __Engine_Behaviors_BehaviorWallySayToFace_H__
 
 #include "engine/aiComponent/behaviorComponent/behaviors/iCozmoBehavior.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/wally/wallyFriends.h"
 #include "engine/aiComponent/faceSelectionComponent.h"
 #include "engine/smartFaceId.h"
 
@@ -63,6 +70,8 @@ private:
   };
 
   static Choice ParseChoice(const Json::Value& config, const Choice& defaults);
+  const Choice& Cur() const;
+  std::string FaceName(const SmartFaceID& face) const;
 
   SmartFaceID GetBestFace() const;
   void PlayPreAnim();
@@ -86,6 +95,8 @@ private:
     bool noTracking        = false;
     bool lockBodyOnCharger = false;
     bool onceAfterUpdate   = false;   // only once after each WallyOS update (see the .cpp)
+    std::string friendEvent;          // robot friends: the kind of news this one tells
+    std::vector<Choice> selfChoices;  // robot friends: when the person he sees is the one in the news
     FaceSelectionComponent::FaceSelectionFactorMap faceSelectionCriteria = FaceSelectionComponent::kDefaultSelectionCriteria;
   };
   struct DynamicVariables {
@@ -93,6 +104,9 @@ private:
     size_t choice = 0;
     bool onCharger = false;
     RobotTimeStamp_t searchStart_ms = 0;
+    std::string faceName;             // the name of the face he turned to ("friend" if unknown)
+    WallyFriends::Item friendItem;    // friendEvent: the news being told
+    bool useSelf = false;             // friendEvent: telling it from selfChoices
   };
 
   InstanceConfig   _iConfig;

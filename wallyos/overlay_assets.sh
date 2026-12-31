@@ -64,8 +64,6 @@ if [ -d "$STAGE" ]; then
   python3 "$T/sound_variety.py" "$STAGE"
   # engine JSON animations -> binary (faster boot); a clip is converted only if it reads back identical
   python3 "$T/anims_to_bin.py" "$STAGE/config/engine/animations"
-  # style switches: which group (WireOS, Viccyware, WallyOS) every shipped clip and sound came from (adds nothing)
-  python3 "$T/style_map.py" "$STAGE" "$A"
   echo "WallyOS assets staged in $STAGE"
 else
   echo "no staging folder at $STAGE (build first); merged sets left in $WORK"

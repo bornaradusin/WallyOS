@@ -10,10 +10,7 @@ Rules applied per clip name:
   3. a compiled clip that an engine JSON clip replaces is left out, so nothing is loaded twice
 Non-animation files (groups, sprites, composite images): Viccyware's, WireOS fills missing paths.
 Alexa's clips, groups and face pictures are left out (WallyOS has no Alexa; nothing else uses them).
-Output mirrors the robot's assets layout in banks-work/anim-merge/robot.
-It also writes banks-work/anim-merge/robot/clip_sources.json (not shipped): for every merged clip, the group it
-came from for the style switches, "viccyware" or "wireos". A Viccyware clip that is the same animation as
-WireOS's copy of that name counts as "wireos" (Viccyware only carried it over). tools/style_map.py reads it."""
+Output mirrors the robot's assets layout in banks-work/anim-merge/robot."""
 import os, sys, shutil, tarfile, json, glob, subprocess, tempfile, re
 ROOT = os.environ.get("WALLYOS_ROOT", "/mnt/media/builder/projects/wallyos")
 REPO = ROOT + "/wallyos"
@@ -28,40 +25,7 @@ FLATC = os.path.join(dep.get_flatc_dir(), "flatc")
 shutil.rmtree(OUT, ignore_errors=True); os.makedirs(M); os.makedirs(D + "/assets/animations")
 os.makedirs(D + "/config/engine/animations")
 TMP = tempfile.mkdtemp(dir=OUT)
-
-# ---------- where each clip came from (style switches): the copy that ships and WireOS's copy, compared later
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import anims_to_bin as a2b
-shipped_model = {}      # clip name -> its shipped copy: ("json", keyframes) or ("bin", path)
-wireos_model = {}       # clip name -> WireOS's copy, the same way
-clip_source = {}        # compiled clip name -> "viccy" / "wireos" (engine JSON clips: `engine` below)
-def keep_json(store, name, clip): store.setdefault(name, ("json", clip))
-def keep_bin(store, name, path): store.setdefault(name, ("bin", path))
-_bin_models = {}
-def resolve(ref):
-    """the animation as vic-anim builds it (anims_to_bin's model), or the raw JSON if it can't be modelled"""
-    kind, x = ref
-    if kind == "json":
-        try:
-            return {k: v for k, v in a2b.model_json(x).items() if v}
-        except a2b.Keep:
-            return ("raw", json.dumps(x, sort_keys=True))
-    if x not in _bin_models:
-        try:
-            _bin_models[x] = a2b.model_bin(x)
-        except a2b.Keep:
-            _bin_models[x] = {}
-    return ("bin", x)
-def model_of(name, ref):
-    m = resolve(ref)
-    return _bin_models[ref[1]].get(name) if isinstance(m, tuple) and m[0] == "bin" else m
-def same_clip(name):
-    a, b = model_of(name, shipped_model[name]), model_of(name, wireos_model[name])
-    if a is None or b is None:
-        return False
-    if isinstance(a, tuple) or isinstance(b, tuple):
-        return a == b
-    return not a2b.diff(a, b)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # merge_banks, below
 
 # ---------- Alexa (removed from WallyOS): its clips, groups and face pictures are not shipped
 def alexa_clip(n): return n.startswith("anim_avs_")
@@ -79,12 +43,10 @@ for src, base in (("viccy", VE), ("wireos", WE)):
         dj = json.load(open(f)); names = list(dj)
         if any(alexa_clip(n) for n in names):
             alexa_left_out["clips"] += len(names); continue
-        if src == "wireos":
-            for n in names: keep_json(wireos_model, n, dj[n])
         if any(n in engine for n in names):
             continue                          # Viccyware already has this clip
         shutil.copy2(f, D + "/config/engine/animations/")
-        for n in names: engine[n] = src; keep_json(shipped_model, n, dj[n])
+        for n in names: engine[n] = src
 print("engine json clips:", sum(v == "viccy" for v in engine.values()), "viccy,",
       sum(v == "wireos" for v in engine.values()), "wireos fill")
 
@@ -116,15 +78,7 @@ def add_tar(tar, bin_name, taken, src):
     for m in mem:
         p = os.path.join(o, m.name); nl = vad.get_anim_name_and_length(p)
         if any(alexa_clip(n) for n in nl): alexa_left_out["clips"] += len(nl); continue
-        try: dj = json.load(open(p))
-        except ValueError: dj = {}
-        if src == "wireos":
-            for n in nl:
-                if n in dj: keep_json(wireos_model, n, dj[n])
         if any(n in taken for n in nl): stats["dup_clips_left_out"] += len(nl); continue
-        for n in nl:
-            clip_source[n] = src
-            if n in dj: keep_json(shipped_model, n, dj[n])
         keep.append(p); mapping.update(nl); taken.update(nl)
     if not keep: stats["dropped_all_dup"] += 1; return
     if len(keep) < len(mem): stats["rebuilt_without_dups"] += 1
@@ -140,10 +94,7 @@ def add_bin(path, bin_name, taken, src):
     alexa_left_out["clips"] += len(alexa)
     clips = [c for c in clips if not alexa_clip(c["Name"])]
     if not clips: return
-    if src == "wireos":
-        for c in clips: keep_bin(wireos_model, c["Name"], path)
     keep = [c for c in clips if c["Name"] not in taken]
-    for c in keep: clip_source[c["Name"]] = src; keep_bin(shipped_model, c["Name"], path)
     stats["dup_clips_left_out"] += len(clips) - len(keep)
     if not keep: stats["dropped_all_dup"] += 1; return
     for c in keep: mapping[c["Name"]] = clip_length(c["keyframes"]); taken.add(c["Name"])
@@ -165,17 +116,6 @@ for src, base in (("viccy", VI), ("wireos", WO)):
     for b in sorted(glob.glob(a + "/*.bin")):        # then committed compiled files: only clips nobody has
         add_bin(b, out_name(os.path.basename(b)), taken, src)
 print("compiled:", stats)
-
-# ---------- 2b. where each shipped clip came from (read by tools/style_map.py, not shipped)
-sources = {}; carried = 0
-for n in list(engine) + list(mapping):
-    s = engine.get(n) or clip_source.get(n, "wireos")
-    if s == "viccy" and n in wireos_model and n in shipped_model and same_clip(n):
-        s = "wireos"; carried += 1             # Viccyware carried WireOS's own clip over unchanged
-    sources[n] = "viccyware" if s == "viccy" else "wireos"
-json.dump(sources, open(D + "/clip_sources.json", "w"), indent=0, sort_keys=True)
-print("clip sources: viccyware", sum(v == "viccyware" for v in sources.values()),
-      "| wireos", sum(v == "wireos" for v in sources.values()), "(of them carried over unchanged by Viccyware:", carried, ")")
 
 # ---------- 3. everything else: Viccyware first, WireOS fills missing paths
 def files(base):

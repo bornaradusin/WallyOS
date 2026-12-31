@@ -37,6 +37,10 @@
 
 #include "clad/types/featureGateTypes.h"
 #include "engine/utils/cozmoFeatureGate.h"
+#include "engine/aiComponent/behaviorComponent/behaviors/wally/wallyFriends.h"
+#include "coretech/common/engine/utils/wallyEvent.h"
+#include <chrono>
+#include <unordered_map>
 
 
 
@@ -437,6 +441,21 @@ namespace Vector {
       // is slightly different from the actual image timestamp when the face was observed, but should be close
       // enough. Only store if time is accurate.
       if( face.HasName() ) {
+        // WallyOS 1.4.9 robot friends (test feature, off by default): tell wire-pod who he recognised, so the
+        // other robots on it know that person is home; at most every 30 minutes per person, only while it's on
+        if( WallyFriends::Enabled() ) {
+          static std::unordered_map<std::string, std::chrono::steady_clock::time_point> told;
+          const auto now = std::chrono::steady_clock::now();
+          std::string name = face.GetName();
+          for( char& c : name ) {
+            if( c == '\n' || c == '\r' ) { c = ' '; }
+          }
+          auto it = told.find(name);
+          if( it == told.end() || now - it->second >= std::chrono::minutes(30) ) {
+            told[name] = now;
+            WallyEvent::Post("face=" + name + "\n");
+          }
+        }
         WallTime::TimePoint_t wallTime;
         if( WallTime::getInstance()->GetTime( wallTime ) ) {
           auto it = _wallTimesObserved.find(face.GetID());

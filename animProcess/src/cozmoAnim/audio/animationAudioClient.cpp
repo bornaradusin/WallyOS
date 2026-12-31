@@ -17,7 +17,6 @@
 #include "cozmoAnim/audio/cozmoAudioController.h"
 #include "cozmoAnim/textToSpeech/textToSpeechComponent.h"
 #include "cannedAnimLib/baseTypes/keyframe.h"
-#include "coretech/common/engine/utils/wallyStyles.h"
 #include "util/random/randomGenerator.h"
 #include "util/helpers/templateHelpers.h"
 #include "util/logging/logging.h"
@@ -85,40 +84,6 @@ namespace {
     }
     return false;
   }
-
-  // WallyOS style switches: a sound moment with several possible sounds doesn't pick one whose group (WireOS,
-  // Viccyware, WallyOS) is switched off. The others share its chance, so the moment is as likely to make a sound
-  // as before. If every choice is off, the moment plays as it always did.
-  const AudioEventGroupRef::EventDef* WallyStylePick( const AudioEventGroupRef& eventRef, Util::RandomGenerator* randomGen )
-  {
-    if( eventRef.Events.size() < 2 || randomGen == nullptr || WallyStyles::AllOn() ) {
-      return eventRef.RetrieveEvent( true, randomGen );
-    }
-    float total = 0.0f;
-    float allowed = 0.0f;
-    std::vector<bool> ok( eventRef.Events.size(), false );
-    for( size_t i = 0; i < eventRef.Events.size(); ++i ) {
-      const auto& e = eventRef.Events[i];
-      if( Util::IsFltNear( e.Probability, 0.0f ) ) { continue; }
-      total += e.Probability;
-      ok[i] = WallyStyles::SoundAllowed( static_cast<uint32_t>( e.AudioEvent ) );
-      if( ok[i] ) { allowed += e.Probability; }
-    }
-    if( allowed <= 0.0f || allowed >= total ) {
-      return eventRef.RetrieveEvent( true, randomGen );
-    }
-    const float scale = total / allowed;
-    const float r = randomGen->RandDbl( 1.0 );
-    float upTo = 0.0f;
-    for( size_t i = 0; i < eventRef.Events.size(); ++i ) {
-      if( !ok[i] ) { continue; }
-      upTo += eventRef.Events[i].Probability * scale;
-      if( r <= upTo ) {
-        return &eventRef.Events[i];
-      }
-    }
-    return nullptr;   // chance chose no sound, as often as before
-  }
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -168,7 +133,7 @@ void AnimationAudioClient::PlayAudioKeyFrame( const RobotAudioKeyFrame& keyFrame
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void AnimationAudioClient::HandleAudioRef( const AudioEventGroupRef& eventRef, Util::RandomGenerator* randomGen )
 {
-  const AudioEventGroupRef::EventDef* anEvent = WallyStylePick( eventRef, randomGen );
+  const AudioEventGroupRef::EventDef* anEvent = eventRef.RetrieveEvent( true, randomGen );
   if (nullptr == anEvent) {
     // Chance has chosen not to play an event
     return;

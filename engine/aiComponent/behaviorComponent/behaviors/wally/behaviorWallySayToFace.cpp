@@ -17,6 +17,8 @@
 #include "coretech/common/engine/jsonTools.h"
 #include "util/random/randomGenerator.h"
 #include "util/logging/logging.h"
+#include <algorithm>
+#include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
@@ -44,6 +46,8 @@ namespace {
   const char* kNoTrackingKey  = "noTracking";
   const char* kLockBodyKey    = "lockBodyOnCharger";
   const char* kOnceAfterUpdateKey = "onceAfterUpdate";
+  const char* kFriendEventKey = "friendEvent";
+  const char* kSelfChoicesKey = "selfChoices";
 
   // WallyOS version now running, and the last one he noted (onceAfterUpdate): that version on the first line,
   // when he last celebrated (seconds since 1970) on the second
@@ -114,6 +118,13 @@ BehaviorWallySayToFace::BehaviorWallySayToFace(const Json::Value& config)
   } else {
     _iConfig.choices.push_back(defaults);
   }
+  if( config[kSelfChoicesKey].isArray() ) {
+    for( const auto& c : config[kSelfChoicesKey] ) { _iConfig.selfChoices.push_back(ParseChoice(c, defaults)); }
+  }
+  for( const auto& c : _iConfig.selfChoices ) {
+    ANKI_VERIFY(!c.texts.empty(), "BehaviorWallySayToFace.Constructor.NoText", "%s: every self choice needs text or texts",
+                GetDebugLabel().c_str());
+  }
   for( const auto& c : _iConfig.choices ) {
     ANKI_VERIFY(!c.texts.empty(), "BehaviorWallySayToFace.Constructor.NoText", "%s: every choice needs text or texts",
                 GetDebugLabel().c_str());
@@ -126,6 +137,7 @@ BehaviorWallySayToFace::BehaviorWallySayToFace(const Json::Value& config)
   _iConfig.noTracking        = config.get(kNoTrackingKey, false).asBool();
   _iConfig.lockBodyOnCharger = config.get(kLockBodyKey, false).asBool();
   _iConfig.onceAfterUpdate   = config.get(kOnceAfterUpdateKey, false).asBool();
+  _iConfig.friendEvent       = config.get(kFriendEventKey, "").asString();
   if( _iConfig.onceAfterUpdate ) {
     // read once: the version only changes with a reboot
     _version = FirstLine(kVersionFile);
@@ -138,7 +150,7 @@ void BehaviorWallySayToFace::GetBehaviorJsonKeys(std::set<const char*>& expected
   const char* list[] = { kTextKey, kTextsKey, kPreAnimKey, kSpeakAnimKey, kAnimNameKey, kAnimLoopsKey,
                          kChoicesKey, kRequireFaceKey, kSeekFaceKey, kMissAnimKey, kThenTextKey, kThenSpeakKey,
                          kPreTextKey, kPreSpeakKey, kSearchAnimKey, kMissTextKey, kNoTrackingKey, kLockBodyKey,
-                         kOnceAfterUpdateKey };
+                         kOnceAfterUpdateKey, kFriendEventKey, kSelfChoicesKey };
   expectedKeys.insert(std::begin(list), std::end(list));
 }
 
@@ -146,6 +158,23 @@ void BehaviorWallySayToFace::GetBehaviorOperationModifiers(BehaviorOperationModi
 {
   modifiers.visionModesForActivatableScope->insert({ VisionMode::Faces, EVisionUpdateFrequency::Low });
   modifiers.visionModesForActiveScope->insert({ VisionMode::Faces, EVisionUpdateFrequency::Standard });
+}
+
+const BehaviorWallySayToFace::Choice& BehaviorWallySayToFace::Cur() const
+{
+  const auto& list = _dVars.useSelf ? _iConfig.selfChoices : _iConfig.choices;
+  return list[ std::min(_dVars.choice, list.size() - 1) ];
+}
+
+std::string BehaviorWallySayToFace::FaceName(const SmartFaceID& face) const
+{
+  if( face.IsValid() ) {
+    const auto* f = GetBEI().GetFaceWorld().GetFace(face);
+    if( f != nullptr && f->HasName() ) {
+      return f->GetName();
+    }
+  }
+  return "friend";
 }
 
 SmartFaceID BehaviorWallySayToFace::GetBestFace() const
@@ -174,6 +203,10 @@ bool BehaviorWallySayToFace::WantsToBeActivatedBehavior() const
       return false;
     }
   }
+  // WallyOS 1.4.9 robot friends: only with news of this kind waiting (and the feature on)
+  if( !_iConfig.friendEvent.empty() && !(WallyFriends::Enabled() && WallyFriends::Has(_iConfig.friendEvent)) ) {
+    return false;
+  }
   // normally only with someone to say it to; voice commands run anyway
   return !_iConfig.requireFace || GetBestFace().IsValid();
 }
@@ -189,7 +222,31 @@ void BehaviorWallySayToFace::OnBehaviorActivated()
   }
   _dVars.choice = (size_t) GetRNG().RandInt( (int)_iConfig.choices.size() );
   _dVars.face = GetBestFace();
+  _dVars.faceName = FaceName(_dVars.face);
   _dVars.onCharger = GetBEI().GetRobotInfo().IsOnChargerPlatform();
+  if( !_iConfig.friendEvent.empty() ) {
+    // take the news now, so it is told once even if something interrupts him
+    if( !WallyFriends::Take(_iConfig.friendEvent, _dVars.friendItem) ) {
+      return;
+    }
+    const auto lower = [](std::string t) {
+      std::transform(t.begin(), t.end(), t.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+      return t;
+    };
+    if( !_iConfig.selfChoices.empty() && _dVars.face.IsValid() && _dVars.faceName != "friend" &&
+        lower(_dVars.faceName) == lower(_dVars.friendItem.detail) ) {
+      _dVars.useSelf = true;
+      _dVars.choice = (size_t) GetRNG().RandInt( (int)_iConfig.selfChoices.size() );
+    }
+    PRINT_NAMED_WARNING("BehaviorWallySayToFace.Friend", "%s: telling %s news%s", GetDebugLabel().c_str(),
+                        _iConfig.friendEvent.c_str(), _dVars.useSelf ? " to the person in it" : "");
+    if( _dVars.onCharger ) {
+      // on the charger: head, face and voice only, no turning
+      _dVars.face.Reset();
+      PlayPreAnim();
+      return;
+    }
+  }
   // voice commands on the charger: no turning or following with the treads, he stays where he is
   if( !_iConfig.requireFace && GetBEI().GetRobotInfo().IsOnChargerPlatform() ) {
     _dVars.face.Reset();
@@ -213,7 +270,7 @@ void BehaviorWallySayToFace::OnBehaviorActivated()
 
 void BehaviorWallySayToFace::PlayPreAnim()
 {
-  const auto& c = _iConfig.choices[_dVars.choice];
+  const auto& c = Cur();
   if( c.preAnimName.empty() ) {
     SayPreText();
     return;
@@ -223,7 +280,7 @@ void BehaviorWallySayToFace::PlayPreAnim()
 
 void BehaviorWallySayToFace::SayPreText()
 {
-  const auto& c = _iConfig.choices[_dVars.choice];
+  const auto& c = Cur();
   auto next = [this]() {
     if( _iConfig.seekFace && !_iConfig.searchAnimName.empty() ) {
       SearchThenSeek();
@@ -256,6 +313,7 @@ void BehaviorWallySayToFace::SearchThenSeek()
     const SmartFaceID best = GetBestFace();
     if( seen >= _dVars.searchStart_ms && seen > 0 && best.IsValid() ) {
       _dVars.face = best;
+      _dVars.faceName = FaceName(best);
       SeekFace();
     } else {
       Missed();
@@ -278,18 +336,19 @@ void BehaviorWallySayToFace::Missed()
 
 std::string BehaviorWallySayToFace::Fill(const std::string& line) const
 {
-  const size_t at = line.find("{name}");
-  if( at == std::string::npos ) {
-    return line;
-  }
-  std::string name = "friend";
-  if( _dVars.face.IsValid() ) {
-    const auto* f = GetBEI().GetFaceWorld().GetFace(_dVars.face);
-    if( f != nullptr && f->HasName() ) {
-      name = f->GetName();
+  // {name}: the face he turned to; {friend} and {detail}: robot friends news
+  const std::pair<const char*, const std::string*> fields[] = {
+    { "{name}", &_dVars.faceName }, { "{friend}", &_dVars.friendItem.friendName }, { "{detail}", &_dVars.friendItem.detail } };
+  std::string out = line;
+  for( const auto& f : fields ) {
+    const std::string key = f.first;
+    size_t at = 0;
+    while( (at = out.find(key, at)) != std::string::npos ) {
+      out.replace(at, key.size(), *f.second);
+      at += f.second->size();
     }
   }
-  return line.substr(0, at) + name + line.substr(at + 6);
+  return out;
 }
 
 u8 BehaviorWallySayToFace::BodyLock() const
@@ -314,7 +373,7 @@ void BehaviorWallySayToFace::SeekFace()
 
 void BehaviorWallySayToFace::SayLine()
 {
-  const auto& c = _iConfig.choices[_dVars.choice];
+  const auto& c = Cur();
   const auto& line = c.texts[ GetRNG().RandInt( (int)c.texts.size() ) ];
   auto* say = new SayTextAction(Fill(line));
   if( c.speakAnimName.empty() ) {
@@ -329,7 +388,7 @@ void BehaviorWallySayToFace::SayLine()
 
 void BehaviorWallySayToFace::PlayWhileTracking()
 {
-  const auto& c = _iConfig.choices[_dVars.choice];
+  const auto& c = Cur();
   if( c.animName.empty() ) {
     SayThen();
     return;
@@ -349,7 +408,7 @@ void BehaviorWallySayToFace::PlayWhileTracking()
 
 void BehaviorWallySayToFace::SayThen()
 {
-  const auto& c = _iConfig.choices[_dVars.choice];
+  const auto& c = Cur();
   if( c.thenText.empty() ) {
     return;
   }

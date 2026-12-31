@@ -18,6 +18,12 @@
     "GreetAfterLongTime",
     "WallyAfterUpdate",
     "ReactToUncalibratedHeadAndLift",
+    "WallyFriendMessage",
+    "WallyFriendHome",
+    "WallyFriendAwake",
+    "WallyFriendBedtime",
+    "WallyFriendPet",
+    "WallyFriendMiss",
     "DanceToTheBeatCoordinator"
   ],
   "anonymousBehaviors": [
@@ -67,6 +73,84 @@
           "thenText": "",
           "thenSpeakAnimName": ""
         }
+      ]
+    },
+    // WallyOS 1.4.9 robot friends (test feature, off by default in wire-pod): news about the other robots on his
+    // wire-pod, told when someone is in front of him (wallyFriends.h). {friend} = the other robot's name.
+    {
+      "behaviorClass": "WallySayToFace",
+      "behaviorName": "WallyFriendMessage",
+      "friendEvent": "message",
+      "lockBodyOnCharger": true,
+      "preAnimName": "anim_wally_announce_hop_01",
+      "preText": "{friend} has a message for you!",
+      "preSpeakAnimName": "anim_wally_okay_okiedokie_01",
+      "text": "{friend} says: {detail}",
+      "speakAnimName": "anim_wally_announce_talk_01",
+      "animName": "anim_wally_happy_wiggle_02"
+    },
+    {
+      "behaviorClass": "WallySayToFace",
+      "behaviorName": "WallyFriendHome",
+      "friendEvent": "home",
+      "lockBodyOnCharger": true,
+      "choices": [
+        { "texts": [ "Guess what? {friend} just saw {detail}!" ], "speakAnimName": "anim_wally_cheer_nod_01" },
+        { "preAnimName": "anim_wally_okay_okiedokie_01", "texts": [ "{detail} is home! {friend} told me!" ],
+          "animName": "anim_wally_happy_wiggle_01" }
+      ],
+      "selfChoices": [
+        { "preAnimName": "anim_greeting_hello_01", "texts": [ "{detail}! {friend} told me you were here!" ],
+          "animName": "anim_wally_happy_wiggle_01" },
+        { "texts": [ "Hi {detail}! {friend} said you're home!" ], "speakAnimName": "anim_wally_cheer_nod_01",
+          "animName": "anim_wally_happy_wiggle_02" }
+      ]
+    },
+    {
+      "behaviorClass": "WallySayToFace",
+      "behaviorName": "WallyFriendAwake",
+      "friendEvent": "awake",
+      "lockBodyOnCharger": true,
+      "choices": [
+        { "preAnimName": "anim_greeting_goodmorning_01", "texts": [ "{friend} is awake! Yay!" ],
+          "animName": "anim_wally_happy_wiggle_01" },
+        { "texts": [ "Ooh, {friend} just woke up!" ], "speakAnimName": "anim_wally_okay_okiedokie_01",
+          "animName": "anim_wally_cheer_nod_01" }
+      ]
+    },
+    {
+      "behaviorClass": "WallySayToFace",
+      "behaviorName": "WallyFriendBedtime",
+      "friendEvent": "bedtime",
+      "lockBodyOnCharger": true,
+      "choices": [
+        { "texts": [ "{friend} went to bed." ], "speakAnimName": "anim_wally_yawn_01",
+          "thenText": "I'm getting sleepy too.", "thenSpeakAnimName": "anim_wally_yawn_02" },
+        { "texts": [ "Shh. {friend} is sleeping." ], "speakAnimName": "anim_wally_yawn_02" }
+      ]
+    },
+    {
+      "behaviorClass": "WallySayToFace",
+      "behaviorName": "WallyFriendPet",
+      "friendEvent": "pet",
+      "lockBodyOnCharger": true,
+      "choices": [
+        { "preAnimName": "anim_wally_pickme_01", "texts": [ "Hey! {friend} is getting all the pets!" ],
+          "speakAnimName": "anim_wally_pickme_ask_01", "thenText": "Me too, me too!",
+          "thenSpeakAnimName": "anim_wally_pickme_plead_01" },
+        { "texts": [ "What about me?" ], "speakAnimName": "anim_wally_pickme_ask_01",
+          "animName": "anim_wally_pickme_snuggle_01" }
+      ]
+    },
+    {
+      "behaviorClass": "WallySayToFace",
+      "behaviorName": "WallyFriendMiss",
+      "friendEvent": "miss",
+      "lockBodyOnCharger": true,
+      "choices": [
+        { "texts": [ "I miss {friend}." ], "speakAnimName": "anim_wally_lonely_01" },
+        { "texts": [ "I haven't seen {friend} all day." ], "speakAnimName": "anim_wally_lonely_02",
+          "thenText": "I hope they come back soon.", "thenSpeakAnimName": "anim_wally_pickme_wait_01" }
       ]
     }
   ]

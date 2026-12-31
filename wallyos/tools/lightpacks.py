@@ -19,13 +19,13 @@ OWN = os.path.join(REPO, "resources/config/engine/lights/backpackLights")
 OUT = os.path.join(REPO, "resources/config/engine/lights/lightPacks")
 
 PACKS = {   # id -> (name on wire-pod's page, credit)
-    "anki":      ("Anki (original)", "Anki Vector original lights (also 1.6/1.7/1.8-rebuild)"),
-    "wireos":    ("WireOS", "WireOS, os-vector/wire-os-victor (kercre123, Switch-modder)"),
-    "viccyware": ("Viccyware", "Viccyware, The-Viccyware-Group/Viccyware"),
-    "purplos":   ("purplOS", "purplOS, purpl-org/purplOS (froggitti)"),
-    "redos":     ("redOS", "redOS, purpl-org/redOS (froggitti)"),
-    "rainbos":   ("RainbOS", "RainbOS, gamingtimevr/new-victor"),
-    "claudos":   ("ClaudOS", "ClaudOS, Claudix29/claud-os-victor (claudix29)"),
+    "anki":      ("Original", "Anki Vector original lights (also 1.6/1.7/1.8-rebuild)"),
+    "wireos":    ("Colourful", "WireOS, os-vector/wire-os-victor (kercre123, Switch-modder)"),
+    "viccyware": ("Ocean", "Viccyware, The-Viccyware-Group/Viccyware"),
+    "purplos":   ("Purple", "purplOS, purpl-org/purplOS (froggitti)"),
+    "redos":     ("Red", "redOS, purpl-org/redOS (froggitti)"),
+    "rainbos":   ("Rainbow", "RainbOS, gamingtimevr/new-victor"),
+    "claudos":   ("Night glow", "ClaudOS, Claudix29/claud-os-victor (claudix29)"),
 }
 # short names for the pattern library (the collected names are generated from the first state that used them)
 LABELS = {

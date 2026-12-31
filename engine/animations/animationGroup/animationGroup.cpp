@@ -20,7 +20,6 @@
 #include "util/math/math.h"
 #include "util/random/randomGenerator.h"
 #include "coretech/common/engine/jsonTools.h"
-#include "coretech/common/engine/utils/wallyStyles.h"
 
 #define LOG_CHANNEL "Animations"
 
@@ -130,25 +129,10 @@ const std::string& AnimationGroup::GetAnimationName(SimpleMoodType mood,
       
   std::vector<const AnimationGroupEntry*> availableAnimations;
 
-  // WallyOS style switches (WireOS, Viccyware, WallyOS): a clip whose group is switched off isn't picked, as long
-  // as this animation group has another clip for that mood whose group is on. If none is on, the group plays as
-  // it always did, so no behaviour loses its animation.
-  const bool styleFilter = !WallyStyles::AllOn();
-  auto styleOk = [this, styleFilter](const AnimationGroupEntry& e) {
-    if( !styleFilter || WallyStyles::ClipAllowed(e.GetName()) ) {
-      return true;
-    }
-    for( const auto& other : _animations ) {
-      if( other.GetMood() == e.GetMood() && WallyStyles::ClipAllowed(other.GetName()) ) {
-        return false;
-      }
-    }
-    return true;
-  };
       
   for (auto entry = _animations.begin(); entry != _animations.end(); entry++)
   {
-    if(entry->GetMood() == mood && styleOk(*entry))
+    if(entry->GetMood() == mood)
     {
       anyAnimationsMatchingMood = true;
       bool validHeadAngle = true;
@@ -257,7 +241,7 @@ const std::string& AnimationGroup::GetAnimationName(SimpleMoodType mood,
 
     for (auto entry = _animations.begin(); entry != _animations.end(); entry++)
     {
-      if(entry->GetMood() == mood && styleOk(*entry)) {
+      if(entry->GetMood() == mood) {
         float timeLeft = animationGroupContainer.TimeUntilCooldownOver(entry->GetName(), currentTime_s);
 
         if( DEBUG_ANIMATION_GROUP_SELECTION ) {

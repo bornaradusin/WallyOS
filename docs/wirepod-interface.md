@@ -102,18 +102,16 @@ Setting `light_pack`, applied live (within ~2 s, no restart):
 | id | name on the page | source / credit |
 |---|---|---|
 | `wallyos` (default) | WallyOS | WallyOS, on Viccyware patterns |
-| `anki` | Anki (original) | Anki Vector original lights (also 1.6/1.7/1.8-rebuild) |
-| `wireos` | WireOS | os-vector/wire-os-victor (kercre123, Switch-modder) |
-| `viccyware` | Viccyware | The-Viccyware-Group/Viccyware |
-| `purplos` | purplOS | purpl-org/purplOS (froggitti) |
-| `redos` | redOS | purpl-org/redOS (froggitti) |
-| `rainbos` | RainbOS | gamingtimevr/new-victor (RainbOS branch) |
-| `claudos` | ClaudOS | Claudix29/claud-os-victor |
+| `anki` | Original | Anki Vector original lights (also 1.6/1.7/1.8-rebuild) |
+| `wireos` | Colourful | os-vector/wire-os-victor (kercre123, Switch-modder) |
+| `viccyware` | Ocean | The-Viccyware-Group/Viccyware |
+| `purplos` | Purple | purpl-org/purplOS (froggitti) |
+| `redos` | Red | purpl-org/redOS (froggitti) |
+| `rainbos` | Rainbow | gamingtimevr/new-victor (RainbOS branch) |
+| `claudos` | Night glow | Claudix29/claud-os-victor |
 | `custom` | Custom | your colour and pattern per state |
 
-Credits for the pages (show under the picker): "Light packs from Anki, WireOS (kercre123, Switch-modder),
-Viccyware (The Viccyware Group), purplOS and redOS (froggitti), RainbOS (gamingtimevr) and ClaudOS
-(claudix29). GPL-3.0 except the Anki originals." The full table ships on the robot as
+Under the picker the pages say who made the packs is on the Credits page of the WallyOS wiki. The full table ships on the robot as
 `/anki/data/assets/cozmo_resources/config/engine/lights/lightPacks/CREDITS.md`.
 Boot colours are not part of the packs (they stay WallyOS's).
 
@@ -186,22 +184,8 @@ pack folder.
 
 **Set** (unchanged mechanism): `AppIntent{ intent: "intent_wally_setting", param: "<key>=<value>" }`.
 New keys: `button_press`, `light_pack`, `light_custom` (values above), `habitat` (`on`/`off`, default off:
-habitat mode, white lines on the floor are the edge he doesn't drive over; nothing else changes), `styles` and
+habitat mode, white lines on the floor are the edge he doesn't drive over; nothing else changes) and
 `sleep_times` (WallyOS 1.3.6, below). Bad values are ignored and logged (`BehaviorWallyScreen.BadSetting`).
-
-**Style switches** (`features` has `styles`): `styles=<groups>`, the groups that are on, comma-separated, any of
-`wireos`, `viccyware`, `wallyos` (saved in canonical order). `wireos` (with Vector's own) and `wallyos`
-are always on and have no switch: they are added if missing, so only Viccyware can be turned off (WallyOS 1.4.5; before,
-WallyOS could be turned off too). Not set = all on (how he always was).
-Every clip and sound on the robot belongs to the group it came from (`config/engine/wally_styles.json`, made at build
-time by `wallyos/tools/style_map.py`; nothing is shipped twice, so turning a group off brings nothing back):
-- an animation group doesn't pick a clip whose group is off, as long as it has another clip (for that mood) whose
-  group is on; if it has none, it plays as before, so no behaviour loses its animation. Clips a behaviour plays by
-  name (not through a group) play as before;
-- a sound moment in a clip with several possible sounds doesn't pick one whose group is off; the others share its
-  chance. Only one possible sound, or all of them off: it plays as before. Sounds count as WireOS unless they are
-  Viccyware's own or changed by Viccyware, or Wally's own (his sound pack and the extra choices WallyOS added).
-Applied within a second, no restart.
 
 **Bedtime** (`features` has `sleep_times`): `sleep_times=HH:MM-HH:MM` (bedtime-wake-up time, 24-hour, in his own time
 zone, the two times different) or `sleep_times=off`. Not set = as before (night 21:00-07:00). When set:
@@ -234,6 +218,19 @@ starts the game. After each move he listens without the wake word (game mode). I
 `intent_wally_simon_move` with param `move` = `yes:<move>` ("Simon says turn around") or `no:<move>` (just "turn
 around"). Moves: `turn`, `spin`, `look_up`, `look_down`, `arms_up`, `arms_down`, `dance`, `sneeze`, `laugh`, `yawn`,
 `hello`, `nod`; an unknown move gets a nod.
+
+**Robot friends** (`features` has `friends`, WallyOS 1.4.9, test feature, needs more testing): news about the other
+robots on the same wire-pod. wire-pod's Test features switch "Robot friends" (off by default) sends the setting
+`friends=on|off` (saved, reported back as `friends`). While it is on:
+- the robot sends `face=<name>` (wally_event) when he recognises someone, at most every 30 min per person;
+- wire-pod sends `AppIntent{ intent: "intent_wally_friend", param: "<kind>|<friend's name>|<detail>" }` to the robots
+  that are awake. Kinds: `awake` / `bedtime` (the friend woke up / fell asleep), `pet` (the friend is being petted),
+  `miss` (the friend has been offline for 6 hours), `home` (detail = a person the friend recognised and this robot
+  hasn't seen in the last 30 min), `message` (detail = what was said in "tell <friend> ..." to the other robot);
+- the robot keeps the news in memory (a message 3 h, people seen and missing 30 min, petting 3 min, the rest 10 min)
+  and tells it the next time someone is in front of him (OptionalReactions, so never during a voice command; it
+  never wakes him). The same kind from the same friend is sent at most every 3 hours (petting every 30 min, missing
+  once a day, a person every 4 hours).
 
 **Update** (`features` has `update`, WallyOS 1.3.7): `intent_wally_setting` with `update=now` (an action, nothing
 is saved). The robot looks for a WallyOS update at once (the hourly check waits a random time up to an hour first),
@@ -328,7 +325,7 @@ New lines in the body:
 button_press=listen
 light_pack=wallyos
 habitat=off
-styles=                                                             (empty = all on)
+friends=                                                            (empty = off)
 sleep_times=                                                        (empty = not set)
 scanlines=                                                          (empty = normal)
 face_overlay=                                                       (empty = none)
@@ -341,7 +338,7 @@ update=idle
 light_custom={"streaming":{"color":"1FE3C3","pattern":"p040"}}     (compact JSON on one line, {} if none)
 version=1.3.7
 os_version=3.0.2.125d
-features=notify,button_press,light_packs,events,habitat,state_push,styles,sleep_times,power,update,scanlines,face_overlay,startle_wait,show_date,snake_best,tap_game,alarm,deep_sleep,mic,listen,okay_wont,simon_says
+features=notify,button_press,light_packs,events,habitat,state_push,sleep_times,power,update,scanlines,face_overlay,startle_wait,show_date,snake_best,tap_game,alarm,deep_sleep,mic,listen,okay_wont,simon_says,friends
 ```
 
 An empty value means the default (`listen`, `wallyos`).
@@ -379,6 +376,7 @@ New, sent by the robot as `wally_event` lines:
 | `button=home_assistant` / `button=time_weather` | single press, when that option is set |
 | `charger_flicker=1` | the charger contact dropped while he sat still and charging, and came back within the grace minute (WallyChargerGrace). Not sent when he drives off, is picked up or is full. wire-pod counts them on the robot page's Battery card (once a minute at most) |
 | `notify=<kind>:<result>` | see section 1 |
+| `face=<name>` | robot friends (section 4) only, while it is on: he recognised this person; at most every 30 min per person |
 
 Example body: `asleep=off\ntemp_c=31\ncpu_temp_c=61\nhead_temp_c=40`. Name them in Home Assistant as Battery temperature, CPU temperature and Head temperature.
 

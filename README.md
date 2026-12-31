@@ -40,6 +40,6 @@ Questions, ideas or a robot to show off? [**Join our Discord**](https://discord.
 
 ## Credits & license
 
-By [bornaradusin](https://github.com/bornaradusin), based on Anki's Vector code and [WireOS](https://github.com/os-vector/wire-os-victor). [Credits](https://github.com/bornaradusin/WallyOS/wiki/Credits) · [License](LICENSE) · [License notes](LICENSE-README)
+By [bornaradusin](https://github.com/bornaradusin). [Credits](https://github.com/bornaradusin/WallyOS/wiki/Credits) · [License](LICENSE) · [License notes](LICENSE-README)
 
-An independent hobby project, not affiliated with Anki, Digital Dream Labs, WireOS or the Viccyware Group. AI is used in its development.
+An independent hobby project, not affiliated with Anki or Digital Dream Labs. AI is used in its development.

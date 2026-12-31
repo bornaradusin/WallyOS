@@ -8,7 +8,7 @@
  *              persistent/wally/eye_size; vic-anim picks it up within a second and draws every face that size.
  *              App intent intent_wally_setting ("key=value", from wire-pod's robot page): the WallyOS settings
  *              kept in persistent/wally/<key> (remote_log, count, net_name, speech_glow, question_len, button_press,
- *              light_pack, habitat, styles, sleep_times, scanlines, face_overlay, face_overlay_opacity, startle_wait; light_custom is
+ *              light_pack, habitat, friends, sleep_times, scanlines, face_overlay, face_overlay_opacity, startle_wait; light_custom is
  *              merged into light_custom.json), alarm (wallyAlarm.h) and deep_sleep (wallySleepMode.h). These
  *              arrive through UserIntentComponent, which also handles mic and listen. "update=now" is an action, not a setting: it starts a WallyOS update
  *              straight away (/anki/bin/wally-update.sh). See docs/wirepod-interface.md.
@@ -182,7 +182,7 @@ void BehaviorWallyScreen::ApplySetting(const std::string& keyValue)
     return !value.empty() && value.size() <= 64 && value.find_first_not_of(allowed) == std::string::npos;
   };
   bool ok = false;
-  if( key == "count" || key == "speech_glow" || key == "habitat" ) {
+  if( key == "count" || key == "speech_glow" || key == "habitat" || key == "friends" ) {
     value = Lower(value);
     ok = (value == "on" || value == "off");
   } else if( key == "alarm" ) {
@@ -255,32 +255,6 @@ void BehaviorWallyScreen::ApplySetting(const std::string& keyValue)
     // percent, 10-100
     const int o = std::atoi(value.c_str());
     ok = allOf("0123456789") && value.size() <= 3 && o >= 10 && o <= 100;
-  } else if( key == "styles" ) {
-    // style switches: the groups that are on, any of the three (only viccyware can be off, there is no switch
-    // for it); read by vic-engine and vic-anim within a second (coretech/common/engine/utils/wallyStyles.h)
-    value = Lower(value);
-    bool on[3] = {false, false, false};
-    const char* names[3] = {"wireos", "viccyware", "wallyos"};
-    ok = allOf("abcdefghijklmnopqrstuvwxyz,");
-    size_t start = 0;
-    while( ok && start <= value.size() ) {
-      size_t end = value.find(',', start);
-      if( end == std::string::npos ) { end = value.size(); }
-      const std::string w = value.substr(start, end - start);
-      bool known = false;
-      for( int i = 0; i < 3; ++i ) {
-        if( w == names[i] ) { on[i] = true; known = true; }
-      }
-      ok = known;
-      start = end + 1;
-    }
-    if( ok ) {
-      on[0] = on[2] = true;  // WireOS (Vector's own) and Wally's own are always on
-      value.clear();
-      for( int i = 0; i < 3; ++i ) {
-        if( on[i] ) { value += (value.empty() ? "" : ",") + std::string(names[i]); }
-      }
-    }
   } else if( key == "sleep_times" ) {
     // bedtime and wake-up time, "HH:MM-HH:MM" in his own time zone, or "off" (SleepTracker reads it)
     value = Lower(value);

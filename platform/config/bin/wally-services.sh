@@ -238,7 +238,7 @@ speech_level=$(get speech_level)
 button_press=$(get button_press)
 light_pack=$(get light_pack)
 habitat=$(get habitat)
-styles=$(get styles)
+friends=$(get friends)
 sleep_times=$(get sleep_times)
 scanlines=$(get scanlines)
 face_overlay=$(get face_overlay)
@@ -251,7 +251,7 @@ update=$(update_state)
 light_custom=$([ -f "$P/light_custom.json" ] && tr -d '\r\n' < "$P/light_custom.json" || echo '{}')
 version=$(cat /etc/wallyos-version 2> /dev/null)
 os_version=$(cat /etc/os-version 2> /dev/null)
-features=notify,button_press,light_packs,events,habitat,state_push,styles,sleep_times,power,update,scanlines,face_overlay,startle_wait,show_date,snake_best,tap_game,alarm,deep_sleep,mic,listen,okay_wont,simon_says"
+features=notify,button_press,light_packs,events,habitat,state_push,sleep_times,power,update,scanlines,face_overlay,startle_wait,show_date,snake_best,tap_game,alarm,deep_sleep,mic,listen,okay_wont,simon_says,friends"
   host=$(wirepod_host); [ -n "$host" ] || return
   sum=$(printf '%s' "$b" | sha256sum | cut -c1-12)
   now=$(date +%s)
@@ -317,6 +317,7 @@ state_report() {
 clear_old_no_update() {
   # robots where an older WallyOS made this folder without group write: the engine couldn't save settings (#31)
   [ -d "$P" ] && chmod "$(stat -c %a "${P%/*}")" "$P" 2> /dev/null
+  rm -f "$P/styles"                                     # setting of a removed option
   [ -f "$P/no_update_flag_cleared" ] && return
   if [ ! -d "$P" ]; then
     mkdir -p "$P" || return

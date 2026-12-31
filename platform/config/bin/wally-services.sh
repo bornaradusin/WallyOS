@@ -44,7 +44,9 @@ LOG_PID=""
 LOG_FIRST=1
 # The log goes to wire-pod by default (it keeps 7 days per robot, port 8085); "off" or a host:port of your own also work.
 wirepod_host() {
-  h=$(tr -d ' \t\r\n' < /data/data/server_config.json 2> /dev/null | sed -n 's/.*"chipper":"\([^":]*\).*/\1/p')
+  # set up with wire-pod's own config, or Escape Pod mode (escapepod.local) with the built-in one (#31)
+  cfg=/data/data/server_config.json; [ -f "$cfg" ] || cfg=/anki/data/assets/cozmo_resources/config/server_config.json
+  h=$(tr -d ' \t\r\n' 2> /dev/null < "$cfg" | sed -n 's/.*"chipper":"\([^":]*\).*/\1/p')
   case "$h" in *.local|[0-9]*.[0-9]*.[0-9]*.[0-9]*) echo "$h" ;; esac
 }
 remote_log() {
@@ -313,10 +315,13 @@ state_report() {
 # once, on the first start of WallyOS 1.3.5 or later: drop a "don't auto-update" flag left by WireOS or Viccyware
 # (it would silently block WallyOS updates). The marker keeps a flag set again later on WallyOS.
 clear_old_no_update() {
+  # robots where an older WallyOS made this folder without group write: the engine couldn't save settings (#31)
+  [ -d "$P" ] && chmod "$(stat -c %a "${P%/*}")" "$P" 2> /dev/null
   [ -f "$P/no_update_flag_cleared" ] && return
   if [ ! -d "$P" ]; then
     mkdir -p "$P" || return
-    chown "$(stat -c %u:%g "${P%/*}")" "$P"      # the engine writes here too
+    chown "$(stat -c %u:%g "${P%/*}")" "$P"      # the engine writes here too:
+    chmod "$(stat -c %a "${P%/*}")" "$P"         # group-writable like persistent/ (#31)
   fi
   if [ -e /data/data/user-do-not-auto-update ]; then
     rm -f /data/data/user-do-not-auto-update && say "removed the don't-auto-update flag left by an earlier firmware"

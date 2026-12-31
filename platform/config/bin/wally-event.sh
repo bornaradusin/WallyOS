@@ -9,7 +9,9 @@
 #
 
 [ $# -gt 0 ] || exit 0
-h=$(tr -d ' \t\r\n' < /data/data/server_config.json 2> /dev/null | sed -n 's/.*"chipper":"\([^":]*\).*/\1/p')
+# wire-pod's own config, or Escape Pod mode (escapepod.local) with the built-in one (#31)
+f=/data/data/server_config.json; [ -f "$f" ] || f=/anki/data/assets/cozmo_resources/config/server_config.json
+h=$(tr -d ' \t\r\n' 2> /dev/null < "$f" | sed -n 's/.*"chipper":"\([^":]*\).*/\1/p')
 case "$h" in *.local|[0-9]*.[0-9]*.[0-9]*.[0-9]*) ;; *) exit 0 ;; esac
 esn=$(/bin/emr-cat e 2> /dev/null)
 body=$(printf '%s\n' "$@")

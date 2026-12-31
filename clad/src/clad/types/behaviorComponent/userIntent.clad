@@ -248,6 +248,9 @@ union dupes_allowed UserIntent
   UserIntent_Void             wally_show_date,
   UserIntent_Void             wally_snake_best,
   UserIntent_Void             wally_tap_game,
+  UserIntent_Void             wally_okay,
+  UserIntent_Void             wally_simon_says,
+  UserIntent_Level            wally_simon_move,
 
   // used for validation to know when the above "normal intents" end
   UserIntent_Void               test_SEPARATOR,

@@ -581,6 +581,22 @@
       "cloud_intent": "intent_wally_snakebest",
       "app_intent": "intent_wally_snakebest",
       "user_intent": "wally_snake_best"
+    },
+    {
+      "cloud_intent": "intent_wally_okay",
+      "user_intent": "wally_okay"
+    },
+    {
+      "cloud_intent": "intent_wally_simonsays",
+      "app_intent": "intent_wally_simonsays",
+      "user_intent": "wally_simon_says"
+    },
+    {
+      "cloud_intent": "intent_wally_simon_move",
+      "user_intent": "wally_simon_move",
+      "cloud_substitutions": {
+        "move": "level"
+      }
     }
   ],
 

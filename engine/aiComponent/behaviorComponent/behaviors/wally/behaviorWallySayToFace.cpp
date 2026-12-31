@@ -16,6 +16,10 @@
 #include "engine/faceWorld.h"
 #include "coretech/common/engine/jsonTools.h"
 #include "util/random/randomGenerator.h"
+#include "util/logging/logging.h"
+#include <cstdio>
+#include <cstdlib>
+#include <ctime>
 
 namespace Anki {
 namespace Vector {
@@ -39,6 +43,45 @@ namespace {
   const char* kMissTextKey    = "missText";
   const char* kNoTrackingKey  = "noTracking";
   const char* kLockBodyKey    = "lockBodyOnCharger";
+  const char* kOnceAfterUpdateKey = "onceAfterUpdate";
+
+  // WallyOS version now running, and the last one he noted (onceAfterUpdate): that version on the first line,
+  // when he last celebrated (seconds since 1970) on the second
+  const char* kVersionFile     = "/etc/wallyos-version";
+  const char* kCelebratedFile  = "/data/data/com.anki.victor/persistent/wally/celebrated_version";
+  const long  kCelebrateEvery_s = 7L * 24 * 3600; // owners who update often don't get it every morning
+  const long  kClockSet_s       = 1735689600L;    // 2025-01-01: before that his clock isn't set yet
+
+  long LastCelebrated()
+  {
+    long when = 0;
+    if( FILE* fp = fopen(kCelebratedFile, "r") ) {
+      char buf[64] = {0};
+      if( fgets(buf, sizeof(buf), fp) != nullptr && fgets(buf, sizeof(buf), fp) != nullptr ) { when = atol(buf); }
+      fclose(fp);
+    }
+    return when;
+  }
+
+  void SaveCelebrated(const std::string& version, long when)
+  {
+    if( FILE* fp = fopen(kCelebratedFile, "w") ) {
+      fprintf(fp, "%s\n%ld\n", version.c_str(), when);
+      fclose(fp);
+    }
+  }
+
+  std::string FirstLine(const char* path)
+  {
+    std::string line;
+    if( FILE* fp = fopen(path, "r") ) {
+      char buf[64] = {0};
+      if( fgets(buf, sizeof(buf), fp) != nullptr ) { line = buf; }
+      fclose(fp);
+    }
+    while( !line.empty() && (line.back() == '\n' || line.back() == '\r' || line.back() == ' ') ) { line.pop_back(); }
+    return line;
+  }
 }
 
 BehaviorWallySayToFace::Choice BehaviorWallySayToFace::ParseChoice(const Json::Value& config, const Choice& defaults)
@@ -82,13 +125,20 @@ BehaviorWallySayToFace::BehaviorWallySayToFace(const Json::Value& config)
   _iConfig.missText          = config.get(kMissTextKey, "").asString();
   _iConfig.noTracking        = config.get(kNoTrackingKey, false).asBool();
   _iConfig.lockBodyOnCharger = config.get(kLockBodyKey, false).asBool();
+  _iConfig.onceAfterUpdate   = config.get(kOnceAfterUpdateKey, false).asBool();
+  if( _iConfig.onceAfterUpdate ) {
+    // read once: the version only changes with a reboot
+    _version = FirstLine(kVersionFile);
+    _versionPending = !_version.empty() && (_version != FirstLine(kCelebratedFile));
+  }
 }
 
 void BehaviorWallySayToFace::GetBehaviorJsonKeys(std::set<const char*>& expectedKeys) const
 {
   const char* list[] = { kTextKey, kTextsKey, kPreAnimKey, kSpeakAnimKey, kAnimNameKey, kAnimLoopsKey,
                          kChoicesKey, kRequireFaceKey, kSeekFaceKey, kMissAnimKey, kThenTextKey, kThenSpeakKey,
-                         kPreTextKey, kPreSpeakKey, kSearchAnimKey, kMissTextKey, kNoTrackingKey, kLockBodyKey };
+                         kPreTextKey, kPreSpeakKey, kSearchAnimKey, kMissTextKey, kNoTrackingKey, kLockBodyKey,
+                         kOnceAfterUpdateKey };
   expectedKeys.insert(std::begin(list), std::end(list));
 }
 
@@ -105,6 +155,25 @@ SmartFaceID BehaviorWallySayToFace::GetBestFace() const
 
 bool BehaviorWallySayToFace::WantsToBeActivatedBehavior() const
 {
+  // WallyOS 1.4.8: once after each update, the first time he sees someone
+  if( _iConfig.onceAfterUpdate ) {
+    if( !_versionPending ) {
+      return false;
+    }
+    const long now = (long)time(nullptr);
+    if( now < kClockSet_s ) {
+      return false; // wait for the clock, to know how long ago the last one was
+    }
+    const long last = LastCelebrated();
+    if( last > 0 && now >= last && now - last < kCelebrateEvery_s ) {
+      // celebrated this week already: note the new version quietly
+      _versionPending = false;
+      SaveCelebrated(_version, last);
+      PRINT_NAMED_WARNING("BehaviorWallySayToFace.AfterUpdate", "%s: %s noted, celebrated less than a week ago",
+                          GetDebugLabel().c_str(), _version.c_str());
+      return false;
+    }
+  }
   // normally only with someone to say it to; voice commands run anyway
   return !_iConfig.requireFace || GetBestFace().IsValid();
 }
@@ -112,12 +181,24 @@ bool BehaviorWallySayToFace::WantsToBeActivatedBehavior() const
 void BehaviorWallySayToFace::OnBehaviorActivated()
 {
   _dVars = DynamicVariables();
+  if( _iConfig.onceAfterUpdate ) {
+    // saved at the start, so an interrupted one doesn't come back again and again
+    _versionPending = false;
+    SaveCelebrated(_version, (long)time(nullptr));
+    PRINT_NAMED_WARNING("BehaviorWallySayToFace.AfterUpdate", "%s: celebrating %s", GetDebugLabel().c_str(), _version.c_str());
+  }
   _dVars.choice = (size_t) GetRNG().RandInt( (int)_iConfig.choices.size() );
   _dVars.face = GetBestFace();
   _dVars.onCharger = GetBEI().GetRobotInfo().IsOnChargerPlatform();
   // voice commands on the charger: no turning or following with the treads, he stays where he is
   if( !_iConfig.requireFace && GetBEI().GetRobotInfo().IsOnChargerPlatform() ) {
     _dVars.face.Reset();
+  }
+  // the after-update one on the charger: no turn either, just his head, face and voice
+  if( _iConfig.onceAfterUpdate && _dVars.onCharger ) {
+    _dVars.face.Reset();
+    PlayPreAnim();
+    return;
   }
   if( !_dVars.face.IsValid() ) {
     if( _iConfig.requireFace ) {

@@ -85,6 +85,7 @@ private:
     std::string missText;
     bool noTracking        = false;
     bool lockBodyOnCharger = false;
+    bool onceAfterUpdate   = false;   // only once after each WallyOS update (see the .cpp)
     FaceSelectionComponent::FaceSelectionFactorMap faceSelectionCriteria = FaceSelectionComponent::kDefaultSelectionCriteria;
   };
   struct DynamicVariables {
@@ -96,6 +97,8 @@ private:
 
   InstanceConfig   _iConfig;
   DynamicVariables _dVars;
+  std::string      _version;               // onceAfterUpdate: the WallyOS version running
+  mutable bool     _versionPending = false; // onceAfterUpdate: not celebrated yet
 };
 
 } // namespace Vector

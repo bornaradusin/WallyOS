@@ -225,6 +225,16 @@ reboots. wire-pod should ask before sending them.
 **Tap game** (`features` has `tap_game`, WallyOS 1.4.7): `intent_wally_tapgame` (voice and app, no param) starts the
 cube tap game. wire-pod matches its phrases only for robots with the feature.
 
+**"Okay, I won't"** (`features` has `okay_wont`, WallyOS 1.4.8): `intent_wally_okay` (voice, no param). wire-pod
+sends it when a sentence tells him not to do one of his commands ("don't dance", "please never go to sleep"),
+instead of nothing or the AI. He nods and says "Okay!".
+
+**Simon says** (`features` has `simon_says`, WallyOS 1.4.8): `intent_wally_simonsays` (voice and app, no param)
+starts the game. After each move he listens without the wake word (game mode). In game mode wire-pod answers
+`intent_wally_simon_move` with param `move` = `yes:<move>` ("Simon says turn around") or `no:<move>` (just "turn
+around"). Moves: `turn`, `spin`, `look_up`, `look_down`, `arms_up`, `arms_down`, `dance`, `sneeze`, `laugh`, `yawn`,
+`hello`, `nod`; an unknown move gets a nod.
+
 **Update** (`features` has `update`, WallyOS 1.3.7): `intent_wally_setting` with `update=now` (an action, nothing
 is saved). The robot looks for a WallyOS update at once (the hourly check waits a random time up to an hour first),
 installs it into the other slot and restarts by himself to finish. Pressed while the hourly check is downloading, that
@@ -331,7 +341,7 @@ update=idle
 light_custom={"streaming":{"color":"1FE3C3","pattern":"p040"}}     (compact JSON on one line, {} if none)
 version=1.3.7
 os_version=3.0.2.125d
-features=notify,button_press,light_packs,events,habitat,state_push,styles,sleep_times,power,update,scanlines,face_overlay,startle_wait,show_date,snake_best,tap_game,alarm,deep_sleep,mic,listen
+features=notify,button_press,light_packs,events,habitat,state_push,styles,sleep_times,power,update,scanlines,face_overlay,startle_wait,show_date,snake_best,tap_game,alarm,deep_sleep,mic,listen,okay_wont,simon_says
 ```
 
 An empty value means the default (`listen`, `wallyos`).

@@ -50,9 +50,21 @@
   {"anim_wally_hot_fan_01", {{Type::Sweat, 0, 2400, 1200}}}, \
   {"anim_wally_hot_rest_01", {{Type::Sweat, 0, 2700, 2700}}}, \
   {"anim_wally_kiss_hearts_01", {{Type::Hearts, 100, 2300, 0}}}, \
+  {"anim_wally_okay_okiedokie_01", {{Type::Sparkle, 1500, 600, 0}}}, \
+  {"anim_wally_okay_salute_01", {{Type::Sparkle, 300, 700, 0}}}, \
+  {"anim_wally_okay_zip_01", {{Type::Blush, 1550, 800, 0}}}, \
   {"anim_wally_peekaboo_back_01", {{Type::Sparkle, 800, 1000, 0}}}, \
   {"anim_wally_proud_01", {{Type::Sparkle, 700, 900, 0}}}, \
   {"anim_wally_proud_02", {{Type::Sparkle, 750, 900, 0}}}, \
+  {"anim_wally_simon_armsup_01", {{Type::Sparkle, 600, 700, 0}}}, \
+  {"anim_wally_simon_champion_01", {{Type::Confetti, 200, 3000, 0}, {Type::Sparkle, 300, 900, 0}, {Type::Sparkle, 1900, 900, 0}}}, \
+  {"anim_wally_simon_dance_01", {{Type::Sparkle, 1200, 700, 0}, {Type::Sparkle, 2780, 700, 0}}}, \
+  {"anim_wally_simon_lookup_01", {{Type::Sparkle, 1700, 600, 0}}}, \
+  {"anim_wally_simon_oops_01", {{Type::Blush, 2570, 1100, 0}}}, \
+  {"anim_wally_simon_ready_01", {{Type::Sparkle, 1500, 800, 0}}}, \
+  {"anim_wally_simon_tada_01", {{Type::Sparkle, 250, 700, 0}}}, \
   {"anim_wally_tada_01", {{Type::Sparkle, 450, 900, 0}}}, \
-  {"anim_wally_thanks_01", {{Type::Sparkle, 800, 900, 0}}}
+  {"anim_wally_thanks_01", {{Type::Sparkle, 800, 900, 0}}}, \
+  {"anim_wally_tuneup_proud_01", {{Type::Sparkle, 1700, 600, 0}, {Type::Sparkle, 2200, 700, 0}}}, \
+  {"anim_wally_tuneup_wake_01", {{Type::Black, 0, 200, 0}, {Type::PowerOn, 200, 900, 0}, {Type::Sparkle, 4210, 900, 0}}}
 // clang-format on

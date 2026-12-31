@@ -16,7 +16,58 @@
   "behaviors": [
     "ReactToDarkness",
     "GreetAfterLongTime",
+    "WallyAfterUpdate",
     "ReactToUncalibratedHeadAndLift",
     "DanceToTheBeatCoordinator"
+  ],
+  "anonymousBehaviors": [
+    {
+      // WallyOS 1.4.8: once after each WallyOS update, the first time he sees someone. Updates are often fixes
+      // under the hood, so the line doesn't promise anything new.
+      "behaviorClass": "WallySayToFace",
+      "behaviorName": "WallyAfterUpdate",
+      "onceAfterUpdate": true,
+      "lockBodyOnCharger": true,
+      // at most once a week (updates in between are noted quietly), one of these at random
+      "preAnimName": "anim_wally_tuneup_wake_01",
+      "speakAnimName": "anim_wally_tuneup_proud_01",
+      "choices": [
+        {
+          "texts": [ "I just had a little tune-up. I feel great!" ],
+          "animName": "anim_wally_cheer_spin_01",
+          "thenText": "Woohoo!",
+          "thenSpeakAnimName": "anim_wally_happy_wiggle_01"
+        },
+        {
+          "texts": [ "Ooh, I feel all fresh and shiny!" ],
+          "animName": "anim_wally_happy_wiggle_02",
+          "thenText": "Hee hee!",
+          "thenSpeakAnimName": "anim_wally_simon_gotme_01"
+        },
+        {
+          "preAnimName": "anim_wally_okay_okiedokie_01",
+          "texts": [ "Beep boop! All my bits are happy!" ],
+          "speakAnimName": "anim_wally_okay_nod_01",
+          "animName": "anim_wally_simon_tada_01",
+          "thenText": "Ta-da!",
+          "thenSpeakAnimName": "anim_wally_happy_wiggle_02"
+        },
+        {
+          "preAnimName": "anim_wally_simon_armsup_01",
+          "texts": [ "Guess what? I got a little upgrade!" ],
+          "animName": "anim_wally_simon_dance_01",
+          "thenText": "I feel super!",
+          "thenSpeakAnimName": "anim_wally_happy_wiggle_01"
+        },
+        {
+          "preAnimName": "anim_wally_okay_salute_01",
+          "texts": [ "Everything's running smooth as butter!" ],
+          "speakAnimName": "anim_wally_okay_nod_01",
+          "animName": "anim_wally_simon_tada_02",
+          "thenText": "",
+          "thenSpeakAnimName": ""
+        }
+      ]
+    }
   ]
 }

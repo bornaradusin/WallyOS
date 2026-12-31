@@ -379,6 +379,7 @@ enum uint_16 BehaviorID {
   WallyPeekabooBack,
   WallyTooHot,
   WallyListenPrompt,
+  WallySimonPrompt,
   WallyBlessYouThanks,
   WallyBooCured,
 

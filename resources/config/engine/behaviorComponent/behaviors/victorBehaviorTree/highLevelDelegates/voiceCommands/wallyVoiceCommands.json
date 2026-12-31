@@ -39,9 +39,75 @@
     "WallyHowBad",
     "WallyShowDate",
     "WallySnakeBest",
-    "WallyTapGameVoice"
+    "WallyTapGameVoice",
+    "WallyOkay",
+    "WallySimonSaysVoice"
   ],
   "anonymousBehaviors": [
+    {
+      // WallyOS 1.4.8 "don't dance" / "never go to sleep": wire-pod sends intent_wally_okay, he nods and agrees
+      "behaviorClass": "WallySayToFace",
+      "behaviorName": "WallyOkay",
+      "respondToUserIntents": [{"type": "wally_okay"}],
+      "requireFace": false,
+      "noTracking": true,
+      "lockBodyOnCharger": true,
+      // a salute or a sing-song "okie-dokie", a bouncy nod while he says it, then "my lips are sealed" or a wiggle
+      "choices": [
+        {
+          "preAnimName": "anim_wally_okay_salute_01",
+          "text": "Okay!",
+          "speakAnimName": "anim_wally_okay_nod_01",
+          "animName": "anim_wally_okay_zip_01"
+        },
+        {
+          "preAnimName": "anim_wally_okay_okiedokie_01",
+          "text": "Okay, I won't!",
+          "speakAnimName": "anim_wally_okay_nod_01",
+          "animName": "anim_wally_happy_wiggle_02"
+        },
+        {
+          "preAnimName": "anim_wally_okay_salute_02",
+          "text": "You got it!",
+          "speakAnimName": "anim_wally_okay_nod_01",
+          "animName": "anim_wally_happy_wiggle_01"
+        },
+        {
+          "preAnimName": "anim_wally_okay_okiedokie_02",
+          "text": "Fine by me!",
+          "speakAnimName": "anim_wally_okay_nod_01",
+          "animName": "anim_wally_okay_zip_01"
+        }
+      ]
+    },
+    {
+      // WallyOS 1.4.8 "let's play Simon says": you are Simon. Off the charger first (turning and dancing are moves)
+      "behaviorClass": "DispatcherQueue",
+      "behaviorName": "WallySimonSaysVoice",
+      "respondToUserIntents": [{"type": "wally_simon_says"}],
+      "wantsToBeActivatedCondition": {
+        "conditionType": "Compound",
+        "or": [
+          {
+            "conditionType": "OffTreadsState",
+            "targetState": "OnTreads"
+          },
+          {
+            "conditionType": "OnCharger"
+          }
+        ]
+      },
+      "behaviors": [
+        "DriveOffChargerFace",
+        "WallySimonSaysInternal"
+      ],
+      "anonymousBehaviors": [
+        {
+          "behaviorClass": "WallySimonSays",
+          "behaviorName": "WallySimonSaysInternal"
+        }
+      ]
+    },
     {
       // "what's the date?": a calendar on his screen, and he says it
       "behaviorClass": "WallyCard",

@@ -275,6 +275,7 @@ enum uint_8 BehaviorClass {
   WallyScreen,
   WallyChargerGrace,
   WallyTapGame,
+  WallySimonSays,
   WallyNotify,
   WallyChaseLaser,
   WallyBigFright,

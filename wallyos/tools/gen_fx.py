@@ -412,6 +412,9 @@ FX.update(_fart.FX)
 # the butterfly on his nose (gen_butterfly.py)
 import gen_butterfly as _butterfly
 FX.update(_butterfly.FX)
+# the 1.4.8 set (gen_simon.py): okay, the tune-up and Simon says
+import gen_simon as _simon
+FX.update(_simon.FX)
 GROUP_ADDS += _friends.GROUP_ADDS
 NEW_GROUPS.update(_friends.NEW_GROUPS)
 

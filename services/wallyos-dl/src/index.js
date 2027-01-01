@@ -1,18 +1,16 @@
 // WallyOS downloads over plain http, for robots: a robot's update download (BLE "ota-start") only
 // works with http addresses, and GitHub release downloads are https. Nothing is stored here except our
-// copy of the community unlock (Unlock-Prod.ota from websetup.skittle.dev by Froggitti and kercre123),
-// kept in KV as 20 MB pieces. WallyOS files are streamed straight from the GitHub releases.
+// copy of the community unlock (Unlock-Prod.ota by Froggitti and kercre123), kept in KV as 20 MB
+// pieces. WallyOS files are streamed straight from the GitHub releases.
 //
 // GET /latest.json               newest WallyOS: version, size, sha256, robot software version, http URLs
 // GET /wallyos/latest.ota        newest WallyOS release's wallyos-*.ota
 // GET /wallyos/<x.y.z>.ota       a specific release
 // GET /unlock/Unlock-Prod.ota    our copy of the unlock
-// GET /unlock/check              is websetup.skittle.dev's copy reachable? (the setup page tries it first)
 // Range requests are passed through. HEAD works on every file.
 
 const REPO = "bornaradusin/WallyOS";
 const GH = `https://github.com/${REPO}`;
-const FROGGITTI_UNLOCK = "http://websetup.skittle.dev/static/firmware/utility/Unlock-Prod.ota";
 
 // our unlock copy: KV keys unlock-prod/0..8, 20 MiB each (the last is shorter)
 const UNLOCK = {
@@ -160,18 +158,6 @@ async function pump(env, start, end, writable) {
   }
 }
 
-// is the original unlock (websetup.skittle.dev) reachable and the same size? Checked at most every 5 minutes.
-async function froggittiOK() {
-  return cached("froggitti", 5 * 60e3, async () => {
-    try {
-      const r = await fetch(FROGGITTI_UNLOCK, { method: "HEAD", headers: UA, signal: AbortSignal.timeout(8000) });
-      return r.ok && Number(r.headers.get("content-length")) > 1e6;
-    } catch {
-      return false;
-    }
-  });
-}
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -190,7 +176,7 @@ export default {
           ...info,
           url: `${self}/wallyos/${info.version}.ota`,
           latest_url: `${self}/wallyos/latest.ota`,
-          unlock: { size: UNLOCK.size, sha256: UNLOCK.sha256, urls: [FROGGITTI_UNLOCK, `${self}/unlock/Unlock-Prod.ota`] },
+          unlock: { size: UNLOCK.size, sha256: UNLOCK.sha256, url: `${self}/unlock/Unlock-Prod.ota`, urls: [`${self}/unlock/Unlock-Prod.ota`] }, // urls: read by wire-pod 1.4.9 and older
         });
       }
       if (p === "/wallyos/latest.ota") {
@@ -200,7 +186,6 @@ export default {
       const m = p.match(/^\/wallyos\/(\d+\.\d+\.\d+)\.ota$/);
       if (m) return streamGitHub(request, assetURL(m[1]), `wallyos-${m[1]}.ota`);
       if (p === "/unlock/Unlock-Prod.ota") return serveUnlock(request, env);
-      if (p === "/unlock/check") return json({ froggitti: await froggittiOK() }, 200, 60);
       if (p === "/") {
         return text(
           "WallyOS downloads for robots (plain http). /latest.json, /wallyos/latest.ota, /wallyos/<version>.ota, /unlock/Unlock-Prod.ota\n" +

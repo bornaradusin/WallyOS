@@ -9,7 +9,9 @@
 // GET  /v1/card.svg   a summary picture for the README
 
 const MAX_PER_IP = 100;          // robots one connection can add per day
-const HOLD_HOURS = 12;         // "robots running WallyOS" keeps yesterday's number until this hour (UTC)
+const HOLD_MINUTES = 8 * 60 + 30; // "robots running WallyOS" keeps yesterday's number until 08:30 UTC: by then every robot that
+                                  // was on at 00:00 or 08:00 has checked in (each window is the first 15 minutes)
+const LATE_MINUTES = 2;          // just after midnight: a code already counted yesterday is a late retry, not a new robot
 const KEEP_DAYS = 365;         // daily totals, for the history chart
 
 import { MAP, MAP_W } from "./map.js";
@@ -48,6 +50,13 @@ async function ping(request, env) {
     return json({ ok: false }, 400);
 
   const day = today();
+  // A retry made just before midnight can land just after it, still with yesterday's code; the robot's first report
+  // of the new day, with the new code, comes a few minutes later. Don't count yesterday's code as a new robot today.
+  const mins = Math.floor((Date.now() % 86400000) / 60000);
+  if (mins < LATE_MINUTES) {
+    const late = await env.DB.prepare("SELECT 1 FROM seen WHERE day = ? AND id = ?").bind(dayBefore(day), id).first();
+    if (late) return json({ ok: true });
+  }
   const ip = request.headers.get("cf-connecting-ip") || "";
   const ipHash = (await sha256hex(env.IP_SALT + "|" + day + "|" + ip)).slice(0, 24);
 
@@ -99,9 +108,9 @@ function dayTotals(rows) {
 }
 
 // The one number "robots running WallyOS": every count starts at 0 at midnight and climbs as the robots check in again,
-// so yesterday's stays up until HOLD_HOURS, unless today's is higher. Everything else shows today and yesterday as they are.
-function running(t, y, hour) {
-  return hour < HOLD_HOURS ? Math.max(t.total, y.total) : t.total;
+// so yesterday's stays up until HOLD_MINUTES, unless today's is higher. Everything else shows today and yesterday as they are.
+function running(t, y, minutes) {
+  return minutes < HOLD_MINUTES && y.total > t.total ? "yesterday" : "today";
 }
 
 async function summary(env) {
@@ -130,10 +139,12 @@ async function summary(env) {
       countryInfo[c] = { name: c === "??" ? "Unknown" : COUNTRY.of(c) || c };
 
   // countries: where the robots in "running WallyOS" are (the same day that number shows)
-  const shown = running(t, y, now.getUTCHours()) === t.total ? t : y;
+  const shownDay = running(t, y, now.getUTCHours() * 60 + now.getUTCMinutes());
+  const shown = shownDay === "today" ? t : y;
 
   return {
-    running: running(t, y, now.getUTCHours()),
+    running: shown.total,
+    shown: shownDay,       // which day "running", countries and the map show
     countries: Object.keys(shown.countries).filter((c) => c !== "??").length,
     today: { total: t.total, countries: t.countries, versions: t.versions },
     yesterday: { total: y.total, countries: y.countries, versions: y.versions },
@@ -160,7 +171,7 @@ async function card(env) {
 
   const nCountries = s.countries;
   // the map and top countries: the same day as "robots running WallyOS" (summary's shown day)
-  const counts = s.running === s.today.total ? s.today.countries : s.yesterday.countries;
+  const counts = s.shown === "today" ? s.today.countries : s.yesterday.countries;
 
   o.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="WallyOS robots: ${s.running} running WallyOS, ${s.yesterday.total} yesterday, ${nCountries} countries">`);
   o.push(`<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="14" fill="${bg}" stroke="${line}"/>`);

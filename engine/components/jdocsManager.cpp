@@ -632,16 +632,20 @@ bool JdocsManager::GetJdoc(const external_interface::JdocType jdocTypeKey,
   jdocOut.set_fmt_version(jdocItem._jdocFormatVersion);
   jdocOut.set_client_metadata(jdocItem._jdocClientMetadata);
 
-  Json::StyledWriter writer;
+  // No comments in the text that goes out: a comment jsoncpp kept (a settings default's, or one
+  // already saved in the jdoc) isn't JSON, and the SDK and wire-pod refused RobotSettings (#37).
+  Json::StreamWriterBuilder writer;
+  writer["commentStyle"] = "None";
+  writer["indentation"] = "   ";
   std::string jdocBodyString;
   if (transformFunc != nullptr)
   {
     const auto& json = transformFunc(jdocItem._jdocBody);
-    jdocBodyString = writer.write(json);
+    jdocBodyString = Json::writeString(writer, json);
   }
   else
   {
-    jdocBodyString = writer.write(jdocItem._jdocBody);
+    jdocBodyString = Json::writeString(writer, jdocItem._jdocBody);
   }
   jdocOut.set_json_doc(jdocBodyString);
 

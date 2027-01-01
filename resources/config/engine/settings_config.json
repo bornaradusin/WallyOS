@@ -1,5 +1,7 @@
 // This serves to define the settings stored on the robot,
 // as well as their default values and other information.
+// WallyOS: custom_eye_color gives amber-gold eyes by default (can still be changed in the app).
+// No comments inside the settings: jsoncpp copies them into the RobotSettings jdoc (issue #37).
 {
   "clock_24_hour" :
   {
@@ -17,7 +19,7 @@
       "hue": 0.10,
       "saturation": 0.90,
       "enabled": true
-    },  // WallyOS: amber-gold eyes by default (can still be changed in the app)
+    },
     "updateCloudOnChange" : false
   },
   "default_location" :

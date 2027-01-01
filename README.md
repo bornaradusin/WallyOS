@@ -12,7 +12,6 @@ Custom firmware for the Anki / Digital Dream Labs **Vector** robot. It turns him
     <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" width="140">
     </a><br>
   <sub>☕ All support goes to the Claude subscription and other costs that keep these projects going. Every coffee helps keep the updates coming. Thank you!</sub>
-  </a>
 </p>
 
 ## What he can do

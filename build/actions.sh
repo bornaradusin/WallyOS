@@ -25,7 +25,7 @@ echo $HOST
 if [[ ! -d "$ADEPS/vicos-sdk/dist/4.0.0-r05/prebuilt" ]]; then
 	mkdir -p "$ADEPS/vicos-sdk/dist/4.0.0-r05"
 	cd "$ADEPS/vicos-sdk/dist/4.0.0-r05"
-	wget -q --show-progress https://github.com/os-vector/wire-os-externals/releases/download/4.0.0-r05/vicos-sdk_4.0.0-r05_$HOST.tar.gz
+	wget -q --show-progress https://github.com/bornaradusin/wire-os-externals/releases/download/4.0.0-r05/vicos-sdk_4.0.0-r05_$HOST.tar.gz
 	tar -zxf vicos-sdk_4.0.0-r05_$HOST.tar.gz
 	rm -f vicos-sdk_4.0.0-r05_$HOST.tar.gz
 fi
@@ -35,7 +35,7 @@ cd "$DIR"
 if [[ ! -d "$ADEPS/wwise" ]]; then
 	mkdir -p "$ADEPS/wwise/versions/2017.2.7_a"
 	cd "$ADEPS/wwise/versions/2017.2.7_a"
-	wget -q --show-progress https://github.com/os-vector/wire-os-externals/releases/download/4.0.0-r05/wwise-2017.2.7_a.tar.gz
+	wget -q --show-progress https://github.com/bornaradusin/wire-os-externals/releases/download/4.0.0-r05/wwise-2017.2.7_a.tar.gz
 	tar -zxf wwise-2017.2.7_a.tar.gz
 	rm -f wwise-2017.2.7_a.tar.gz
 fi

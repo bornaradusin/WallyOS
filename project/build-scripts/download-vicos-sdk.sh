@@ -33,7 +33,7 @@ if [[ ! -d "$ADEPS/vicos-sdk/dist/${TOOLCHAIN_VERSION}/prebuilt" ]]; then
     mkdir -p "$ADEPS/vicos-sdk/dist/${TOOLCHAIN_VERSION}"
     cd "$ADEPS/vicos-sdk/dist/${TOOLCHAIN_VERSION}"
 	echo "Downloading vicos-sdk ${TOOLCHAIN_VERSION}..."
-    wget -q --show-progress https://github.com/os-vector/wire-os-externals/releases/download/${TOOLCHAIN_VERSION}/vicos-sdk_${TOOLCHAIN_VERSION}_$HOST.tar.gz
+    wget -q --show-progress https://github.com/bornaradusin/wire-os-externals/releases/download/${TOOLCHAIN_VERSION}/vicos-sdk_${TOOLCHAIN_VERSION}_$HOST.tar.gz
 	echo "Extracting vicos-sdk ${TOOLCHAIN_VERSION}..."
     tar -zxf vicos-sdk_${TOOLCHAIN_VERSION}_$HOST.tar.gz
     rm -f vicos-sdk_${TOOLCHAIN_VERSION}_$HOST.tar.gz

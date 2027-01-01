@@ -54,6 +54,7 @@
   {"anim_wally_okay_salute_01", {{Type::Sparkle, 300, 700, 0}}}, \
   {"anim_wally_okay_zip_01", {{Type::Blush, 1550, 800, 0}}}, \
   {"anim_wally_peekaboo_back_01", {{Type::Sparkle, 800, 1000, 0}}}, \
+  {"anim_wally_plant_sign_01", {{Type::Plant, 1100, 5200, 0}}}, \
   {"anim_wally_proud_01", {{Type::Sparkle, 700, 900, 0}}}, \
   {"anim_wally_proud_02", {{Type::Sparkle, 750, 900, 0}}}, \
   {"anim_wally_simon_armsup_01", {{Type::Sparkle, 600, 700, 0}}}, \

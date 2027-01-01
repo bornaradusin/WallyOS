@@ -336,7 +336,18 @@ function decide() {
     if (!S.steps.install || S.steps.install.state !== "done") step("install", "skip", "newest WallyOS already");
     return connectPod();
   }
-  install();
+  have ? install() : freshOffer();
+}
+
+// other firmware on the robot: WallyOS starts him fresh (the robot clears its data once, on his first WallyOS start)
+function freshOffer() {
+  step("install", "active");
+  panel(
+    "This robot runs other firmware. WallyOS starts him fresh: his name, the faces he knows, photos and settings from it are cleared. " +
+      "Wi-Fi and wire-pod stay, and this setup connects him again.",
+    button("Install WallyOS", install),
+    button("Cancel", () => location.reload(), "small")
+  );
 }
 
 /* ---------- Wi-Fi ---------- */

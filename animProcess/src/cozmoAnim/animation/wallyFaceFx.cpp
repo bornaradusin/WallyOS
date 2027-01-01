@@ -11,6 +11,7 @@
 #include "cozmoAnim/animation/wallyFaceFx.h"
 #include "cozmoAnim/animation/wallyButterfly.h"
 #include "cozmoAnim/animation/wallyLetterFont.h"
+#include "cozmoAnim/animation/wallyPlantSign.h"
 
 #include "cannedAnimLib/proceduralFace/proceduralFace.h"
 #include "cannedAnimLib/proceduralFace/proceduralFaceDrawer.h"
@@ -40,7 +41,7 @@ namespace {
 enum class Type : uint8_t {
   Glitch, Tremble, Static, Scatter, PowerOff, Black, Flash, Warning, Countdown, Meter, Viewfinder, Shutter, Sparkle,
   PowerOn, Stars, Effort, Treasure, Polaroid, Bell, Bars, LetterIn, LetterRead, LetterOut,
-  Hearts, Confetti, Sweat, Frost, Speed, SpeedShift, Blush, Butterfly
+  Hearts, Confetti, Sweat, Frost, Speed, SpeedShift, Blush, Butterfly, Plant
 };
 
 struct Item { Type type; int start; int dur; int param; };
@@ -1236,6 +1237,35 @@ void Butterfly(Frame& f, int t)
   });
 }
 
+// the plant sign (the owner's design, wallyPlantSign.h): his face fades to black with the glowing green sign on it, the
+// glow pulses, then it fades back to his face. The pictures are drawn for both screens; another size uses the 1.0 one.
+// It keeps its own colours and gets the same scan lines as his eyes (RowGain: his opacity and the scan lines setting).
+void Plant(Frame& f, int t, int d)
+{
+  const bool v2 = (f.W == kPlantV2W && f.H == kPlantV2H);
+  const int PW = v2 ? kPlantV2W : kPlantV1W, PH = v2 ? kPlantV2H : kPlantV1H;
+  const uint32_t* sign = v2 ? kPlantSignV2 : kPlantSignV1;
+  const uint8_t* glow = v2 ? kPlantGlowV2 : kPlantGlowV1;
+  const float fade = std::min(EaseInOut(t / 600.f), EaseInOut((d - t) / 700.f));
+  const float pulse = .3f + .7f * (.5f - .5f * std::cos(t * 6.2831853f / 1400.f));
+  for(int i = 0; i < f.H; ++i) {
+    Vision::PixelRGB565* row = f.img.GetRow(i);
+    const int py = (PH == f.H) ? i : i * PH / f.H;
+    const float rg = RowGain(i, f.op);
+    for(int j = 0; j < f.W; ++j) {
+      const int px = (PW == f.W) ? j : j * PW / f.W, k = py * PW + px;
+      const float ga = glow[k] / 255.f * pulse;
+      float r = 120.f * ga, g = 255.f * ga, b = 100.f * ga;
+      const uint32_t c = sign[k];
+      const float sa = (c >> 24) / 255.f;
+      r = Lerp(r, (float)((c >> 16) & 0xFF), sa) * rg; g = Lerp(g, (float)((c >> 8) & 0xFF), sa) * rg;
+      b = Lerp(b, (float)(c & 0xFF), sa) * rg;
+      int r0, g0, b0; GetRGB(row[j], r0, g0, b0);
+      SetRGB(row[j], (int)Lerp((float)r0, r, fade), (int)Lerp((float)g0, g, fade), (int)Lerp((float)b0, b, fade));
+    }
+  }
+}
+
 // frozen: icy frame around the screen with little snowflakes in the corners, eyes tinted cold
 void Frost(Frame& f, int t, int d)
 {
@@ -1547,6 +1577,7 @@ void Apply(const std::string& animName, u32 t_ms, f32 scanlineOpacity, Vision::I
       case Type::Frost:      Frost(f, t, item.dur); break;
       case Type::Blush:      Blush(f, t, item.dur); break;
       case Type::Butterfly:  Butterfly(f, t); break;
+      case Type::Plant:      Plant(f, t, item.dur); break;
       case Type::Speed: {
         bool burst = false; int since = -1;
         for(const auto& sh : *items) {

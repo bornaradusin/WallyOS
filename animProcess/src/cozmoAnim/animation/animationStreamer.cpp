@@ -1683,6 +1683,11 @@ namespace Anim {
             const auto it = s_cozmoSized.find(anim->GetName());
             if (it != s_cozmoSized.end()) {
               cozmoSized = it->second;
+            } else if (anim->GetName().compare(0, 11, "anim_wally_") == 0) {
+              // WallyOS's own clips are all made with Vector's eyes (wally_anim.py); guessing by width gets the
+              // ones that squint or hide their eyes a long time wrong (F1, cheer, stare, the plant sign)
+              cozmoSized = false;
+              s_cozmoSized[anim->GetName()] = cozmoSized;
             } else {
               // by the clip's typical eye width (the median over all its keyframes), not just its first keyframe,
               // which is often a blink or a squint

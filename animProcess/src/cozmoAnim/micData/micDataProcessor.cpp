@@ -102,7 +102,8 @@ namespace {
   #define ENABLE_MIC_PROCESSING_STATE_UPDATE_LOG 0
   using MicProcessingState = MicDataProcessor::ProcessingState;
   const MicProcessingState kDefaultProcessingState = MicProcessingState::SigEsBeamformingOff;
-  const MicProcessingState kLowPowerModeProcessingState = MicProcessingState::NoProcessingSingleMic;
+  // WallyOS 1.5.0: full hearing while asleep too (4 mics, beamforming, noise reduction; measured about +1 C)
+  const MicProcessingState kLowPowerModeProcessingState = MicProcessingState::SigEsBeamformingOn;
 
 } // anonymous namespace
 

@@ -50,6 +50,26 @@ for f in server_config.json wirepod-cert.crt; do
 done
 
 #
+# WallyOS: a fresh start on the first start after other firmware (WireOS, Viccyware, Anki's own...), never on a
+# WallyOS update. Every WallyOS since 1.3.5 leaves persistent/wally and /data/wally-services; a robot with neither
+# that has data last ran other firmware: its name, faces, photos, settings and mods are cleared once, before
+# the robot's programs start. Wi-Fi and the wire-pod address stay; the setup connects him to wire-pod again.
+#
+fresh_start() {
+  D=${1:-/data}
+  V=$D/data/com.anki.victor
+  [ -d "$V/persistent/wally" ] && return
+  [ -d "$D/wally-services" ] && return
+  mkdir -p "$D/wally-services" || return   # the marker first: this never runs twice
+  if [ -n "$(ls -A "$V" 2> /dev/null)" ] || [ -d "$D/wired/mods" ]; then
+    rm -rf "$V/persistent" "$V/cache" "$D/wired/mods"
+    date -u +%FT%TZ > "$D/wally-services/fresh-start"
+    echo "WallyOS: fresh start, data from the earlier firmware was cleared"
+  fi
+}
+fresh_start
+
+#
 # WallyOS background services (network name, remote log, vitals, crash note, robot count): one instance,
 # as its own unit so it keeps running after this script
 #

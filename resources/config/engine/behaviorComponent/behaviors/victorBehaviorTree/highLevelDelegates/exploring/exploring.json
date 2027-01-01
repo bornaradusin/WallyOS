@@ -147,6 +147,12 @@
           "cooldown_s": 5400.0
         },
         {
+          // WallyOS 1.5.0: he spots something and shows the plant sign
+          "behavior": "WallyPlantSign",
+          "weight": 1.0,
+          "cooldown_s": 3600.0
+        },
+        {
           "behavior": "WallyPatrol",
           "weight": 1.0,
           "cooldown_s": 1800.0
@@ -353,6 +359,13 @@
           "behaviorName": "WallyButterfly",
           "animNames": [
             "anim_wally_butterfly_01"
+          ]
+        },
+        {
+          "behaviorClass": "AnimSequence",
+          "behaviorName": "WallyPlantSign",
+          "animNames": [
+            "anim_wally_plant_sign_01"
           ]
         },
         {

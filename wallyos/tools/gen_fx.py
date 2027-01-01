@@ -36,7 +36,7 @@ SHY = dict(uLid=.28, lLid=.2, lBend=.3, sy=.86)
 # effect types (same order as WallyFaceFx::Type in the C++ table)
 TYPES = ["Glitch", "Tremble", "Static", "Scatter", "PowerOff", "Black", "Flash", "Warning", "Countdown", "Meter",
          "Viewfinder", "Shutter", "Sparkle", "PowerOn", "Stars", "Effort", "Treasure", "Polaroid", "Bell", "Bars",
-         "LetterIn", "LetterRead", "LetterOut", "Hearts", "Confetti", "Sweat", "Frost", "Speed", "SpeedShift", "Blush", "Butterfly"]
+         "LetterIn", "LetterRead", "LetterOut", "Hearts", "Confetti", "Sweat", "Frost", "Speed", "SpeedShift", "Blush", "Butterfly", "Plant"]
 FX = {}        # clip -> [(type, start_ms, dur_ms, param)]
 N = {}
 
@@ -412,6 +412,9 @@ FX.update(_fart.FX)
 # the butterfly on his nose (gen_butterfly.py)
 import gen_butterfly as _butterfly
 FX.update(_butterfly.FX)
+# the plant sign (gen_plant.py)
+import gen_plant as _plant
+FX.update(_plant.FX)
 # the 1.4.8 set (gen_simon.py): okay, the tune-up and Simon says
 import gen_simon as _simon
 FX.update(_simon.FX)

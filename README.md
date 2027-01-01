@@ -42,4 +42,4 @@ Questions, ideas or a robot to show off? [**Join our Discord**](https://discord.
 
 By [bornaradusin](https://github.com/bornaradusin). [Credits](https://github.com/bornaradusin/WallyOS/wiki/Credits) · [License](LICENSE) · [License notes](LICENSE-README)
 
-An independent hobby project, not affiliated with Anki or Digital Dream Labs. AI is used in its development.
+An independent hobby project, not affiliated with Anki or Digital Dream Labs. Built with heavy use of AI.

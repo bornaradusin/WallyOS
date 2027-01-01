@@ -39,11 +39,11 @@ jobs:
     timeout-minutes: 300
     env:
       WALLYOS_ROOT: ${{ github.workspace }}
-      # WallyOS System 3.0.2.122d (WireOS's system with WallyOS's changes: zram, per-robot SSH host keys,
+      # WallyOS System 3.0.2.141d (WireOS's system with WallyOS's changes: zram, per-robot SSH host keys,
       # no dev tools, auto-update allowed), built from bornaradusin/wallyos-system; its stock /anki is replaced.
-      BASE_OTA_URL: https://github.com/bornaradusin/wallyos-system/releases/download/system-v3.0.2.122d/wallyos-3.0.2.122d.ota
-      BASE_OTA_SHA256: 521ab23fe96a663472c06abd28e991b9572f451aa901920c48ab834ff60c0043
-      BASE_OS_CODE: 122          # robot software number of the base; releases always go above it
+      BASE_OTA_URL: https://github.com/bornaradusin/wallyos-system/releases/download/system-v3.0.2.141d/wallyos-3.0.2.141d.ota
+      BASE_OTA_SHA256: b8bd8ec163fe7fe478e6d5dbaf6b391178179bc08529ef23c2d35d2899a34bc6
+      BASE_OS_CODE: 141          # robot software number of the base; releases always go above it
       WIREOS_COMMIT: a6e4c3a88da42a08085b084791444f736164b62d                              # for ota/ota_test.pass
     steps:
       # goes on while the next steps run: deleting this takes a minute or two

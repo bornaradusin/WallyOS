@@ -59,6 +59,9 @@ namespace {
 #endif
 
   const float kSendWebVizDataPeriod_sec = 1.0f;
+
+  // WallyOS: How long to remember that a scan heard nothing from our cube
+  const float kCubeSilentMemory_sec = 60.f;
   
   const int kNumCubeLEDs = Util::EnumToUnderlying(CubeConstants::NUM_CUBE_LEDS);
   
@@ -545,6 +548,9 @@ void CubeCommsComponent::HandleObjectAvailable(const ExternalInterface::ObjectAv
 
   const bool cubeUnknown = (_cubeScanResults.find(msg.factory_id) == _cubeScanResults.end());
   _cubeScanResults[msg.factory_id] = msg.rssi;
+
+  // WallyOS: A cube is advertising, so forget any earlier "heard nothing" result
+  _cubeSilentUntil_sec = -1.f;
   
   if( cubeUnknown || _broadcastObjectAvailableMsg ) {
     using namespace ExternalInterface;
@@ -609,6 +615,9 @@ void CubeCommsComponent::HandleConnectionStateChange(const BleFactoryId& factory
 
 void CubeCommsComponent::OnCubeConnected(const BleFactoryId& factoryId)
 {
+  // WallyOS: We are talking to a cube again, so forget any earlier "heard nothing" result
+  _cubeSilentUntil_sec = -1.f;
+
   if (_factoryIdToActiveIdMap.find(factoryId) == _factoryIdToActiveIdMap.end()) {
     // Must be the first time we're connecting to this cube. Generate a new ActiveID.
     _factoryIdToActiveIdMap[factoryId] = GetNextActiveId();
@@ -681,6 +690,20 @@ void CubeCommsComponent::OnCubeDisconnected(const BleFactoryId& factoryId)
 
 void CubeCommsComponent::HandleScanForCubesFinished()
 {
+  // WallyOS: Remember for a while if this scan heard no cube at all, so cube behaviors don't wait
+  // through another full scan. Any cube heard counts (he connects to it below), the same rule as
+  // HandleObjectAvailable, so the flag is never up while a cube is advertising.
+  const bool heardOurCube = !_cubeScanResults.empty();
+  if (heardOurCube) {
+    _cubeSilentUntil_sec = -1.f;
+  } else {
+    const float now_sec = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+    _cubeSilentUntil_sec = now_sec + kCubeSilentMemory_sec;
+    LOG_INFO("CubeCommsComponent.HandleScanForCubesFinished.CubeSilent",
+             "Heard no cube during the scan. Remembering that for %.0f seconds.",
+             kCubeSilentMemory_sec);
+  }
+
   if (_cubeScanResults.empty()) {
     LOG_INFO("CubeCommsComponent.HandleScanForCubesFinished.NoCubesFound",
                      "List of available cubes is empty - no advertising cubes were found during scanning. Sad!");
@@ -751,6 +774,13 @@ void CubeCommsComponent::HandleConnectionFailed(const BleFactoryId& factoryId)
     callback(false);
   }
   _connectedCallbacks.clear();
+}
+
+
+bool CubeCommsComponent::IsCubeSilent() const
+{
+  const float now_sec = BaseStationTimer::getInstance()->GetCurrentTimeInSeconds();
+  return !IsConnectedToCube() && (now_sec < _cubeSilentUntil_sec);
 }
 
 

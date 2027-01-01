@@ -124,6 +124,11 @@ public:
   // True if a cube disconnection has been scheduled
   bool IsDisconnectScheduled() const { return _disconnectFromCubeTime_sec > 0.f; }
 
+  // WallyOS: True for about a minute after a cube scan heard nothing from our cube (no cube at all, or not
+  // the preferred cube when there is one), for example when the cube's battery is flat. Cube behaviors use
+  // this to skip another long connection attempt. Any cube advert or a cube connection clears it.
+  bool IsCubeSilent() const;
+
 protected:
   
   // Clients should not need access to these protected methods, except
@@ -235,6 +240,9 @@ private:
   
   // Next time we should send data to webviz
   float _nextSendWebVizDataTime_sec = 0.f;
+
+  // WallyOS: Until when the last scan's "heard nothing from our cube" result is remembered (see IsCubeSilent)
+  float _cubeSilentUntil_sec = -1.f;
 };
 
 

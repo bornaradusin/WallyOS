@@ -8,8 +8,34 @@
 
   "behaviors": [
     "DriveOffChargerCube",
-    "ConnectToCube",
-    "CubeDrive"
+    "CubeDriveConnect"
+  ],
+
+  "anonymousBehaviors": [
+    {
+      // WallyOS: cube drive sits behind its own connection gate so that, if he can't connect to the cube,
+      // he says why and plays one of these camera games with it instead
+      "behaviorName" : "CubeDriveConnect",
+      "behaviorClass" : "ConnectToCube",
+      "delegateBehaviorID" : "CubeDrive",
+      "cameraGameFallbacks" : [
+        "FetchCube",
+        "CubeDriveFallbackRollCube",
+        "CubeDriveFallbackPopAWheelie"
+      ],
+      "anonymousBehaviors": [
+        {
+          "behaviorName" : "CubeDriveFallbackRollCube",
+          "behaviorClass" : "FindCubeAndThen",
+          "followUpBehaviorID" : "PlayRollBlock"
+        },
+        {
+          "behaviorName" : "CubeDriveFallbackPopAWheelie",
+          "behaviorClass" : "FindCubeAndThen",
+          "followUpBehaviorID" : "PopAWheelie"
+        }
+      ]
+    }
   ],
 
   "postBehaviorSuggestion": "Socialize"

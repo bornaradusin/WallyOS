@@ -4,8 +4,28 @@
 
   "delegateBehaviorID" : "VectorPlaysCubeSpinner",
 
+  // WallyOS: if he can't connect to the cube, he says why and plays one of these camera games with it instead
+  "cameraGameFallbacks" : [
+    "FetchCube",
+    "CubeSpinnerFallbackRollCube",
+    "CubeSpinnerFallbackPopAWheelie"
+  ],
+
   "wantsToBeActivatedCondition": {
     "conditionType" : "FeatureGate",
     "feature" : "CubeSpinner"
-  }
+  },
+
+  "anonymousBehaviors": [
+    {
+      "behaviorName" : "CubeSpinnerFallbackRollCube",
+      "behaviorClass" : "FindCubeAndThen",
+      "followUpBehaviorID" : "PlayRollBlock"
+    },
+    {
+      "behaviorName" : "CubeSpinnerFallbackPopAWheelie",
+      "behaviorClass" : "FindCubeAndThen",
+      "followUpBehaviorID" : "PopAWheelie"
+    }
+  ]
 }

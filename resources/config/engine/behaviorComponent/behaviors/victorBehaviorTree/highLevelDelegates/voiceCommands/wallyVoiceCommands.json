@@ -143,10 +143,26 @@
           "behaviorClass": "ConnectToCube",
           "behaviorName": "WallyTapGameConnect",
           "delegateBehaviorID": "WallyTapGameInternal",
+          // if he can't connect to the cube, he says why and plays one of these camera games with it instead
+          "cameraGameFallbacks": [
+            "FetchCube",
+            "WallyTapGameFallbackRollCube",
+            "WallyTapGameFallbackPopAWheelie"
+          ],
           "anonymousBehaviors": [
             {
               "behaviorClass": "WallyTapGame",
               "behaviorName": "WallyTapGameInternal"
+            },
+            {
+              "behaviorClass": "FindCubeAndThen",
+              "behaviorName": "WallyTapGameFallbackRollCube",
+              "followUpBehaviorID": "PlayRollBlock"
+            },
+            {
+              "behaviorClass": "FindCubeAndThen",
+              "behaviorName": "WallyTapGameFallbackPopAWheelie",
+              "followUpBehaviorID": "PopAWheelie"
             }
           ]
         }

@@ -62,6 +62,8 @@ private:
     Connected,
     DelegatedWithoutConnection,
     ConnectionLost,
+    CubeSilent,
+    CameraGameFallback,
   };
 
   void TransitionToConnecting();
@@ -72,11 +74,21 @@ private:
   void TransitionToConnectionClosed();
   void TransitionToConnectionLost();
 
+  // WallyOS: Used when the last cube scan heard nothing, so we don't wait through another one
+  void TransitionToCubeSilent();
+  // WallyOS: Used by the powered cube games when there is no cube connection. Says why in his
+  // own voice, then plays one of his camera games with the cube instead.
+  void TransitionToCameraGameFallback();
+  std::string GetNoConnectionLine();
+  bool WasCubeSeenRecently();
+
   struct InstanceConfig {
     InstanceConfig();
     std::string delegateBehaviorIDString;
     std::shared_ptr<ICozmoBehavior> delegateBehavior;
     bool delegateOnFailedConnection;
+    std::vector<std::string> cameraGameFallbackIDStrings;
+    std::vector<ICozmoBehaviorPtr> cameraGameFallbacks;
   };
 
   struct DynamicVariables {

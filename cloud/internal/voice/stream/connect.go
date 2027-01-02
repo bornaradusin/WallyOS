@@ -25,6 +25,9 @@ const (
 	HeadRequestTimeout = 8 * time.Second
 )
 
+// for the connection check's plain http request
+var checkClient = &http.Client{Transport: &http.Transport{DialContext: util.DialWirePod, IdleConnTimeout: 90 * time.Second}}
+
 func (strm *Streamer) newChipperConn(ctx context.Context) (Conn, *CloudError) {
 	if strm.opts.checkOpts != nil {
 		// for connection check, first try the connection check URL with no tls
@@ -42,7 +45,7 @@ func (strm *Streamer) newChipperConn(ctx context.Context) (Conn, *CloudError) {
 		agent := "Victor-CCHECK/" + ankiver
 		req.Header.Set("User-Agent", agent)
 
-		if resp, err := http.DefaultClient.Do(req.WithContext(ctx)); err != nil {
+		if resp, err := checkClient.Do(req.WithContext(ctx)); err != nil {
 			log.Println("Error requesting head of CDN server:", err)
 			return nil, &CloudError{cloud.ErrorType_Connectivity, err}
 		} else {
@@ -53,6 +56,7 @@ func (strm *Streamer) newChipperConn(ctx context.Context) (Conn, *CloudError) {
 		// for connection check, next try a simple https connection to our connection check endpoint
 		httpsClient := &http.Client{
 			Transport: &http.Transport{
+				DialContext: util.DialWirePod,
 				TLSClientConfig: &tls.Config{
 					RootCAs: rootcerts.ServerCertPool(),
 				},
@@ -147,6 +151,7 @@ func (strm *Streamer) openChipperStream(ctx context.Context, creds credentials.P
 	}
 
 	if err != nil {
+		conn.Close() // or it keeps trying to connect in the background
 		return nil, nil, &CloudError{cloud.ErrorType_NewStream, err}
 	}
 	return conn, stream, nil

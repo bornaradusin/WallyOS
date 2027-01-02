@@ -5,7 +5,8 @@
 // robots one internet connection can add, and those rows are deleted after two days.
 //
 // POST /v1/ping       {"v":"1.3.2","c":"IE","id":"<16 hex>"}
-// GET  /v1/data.json  daily totals for the public page
+// GET  /v1/data.json  daily totals and country names for the public page (no numbers per country)
+// GET  /v1/map.json   the world map for the public page
 // GET  /v1/card.svg   a summary picture for the README
 
 const MAX_PER_IP = 100;          // robots one connection can add per day
@@ -153,8 +154,17 @@ async function summary(env) {
   };
 }
 
+// The public page's numbers: the last full day (UTC), so the count doesn't start again every morning. Countries only come
+// with a step for the map (0: 1-2 robots, 1: 3-9, 2: 10 or more), never with their number: one robot would stand out.
 async function data(env) {
-  return json(await summary(env), 200, { "cache-control": "public, max-age=300" });
+  const s = await summary(env);
+  const days = s.days.filter((d) => d.date < today());
+  const last = s.yesterday;
+  const countries = Object.entries(last.countries)
+    .filter(([c]) => c !== "??")
+    .map(([c, n]) => ({ code: c, name: s.countryInfo[c].name, step: n < 3 ? 0 : n < 10 ? 1 : 2 }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return json({ robots: last.total, countries, days: days.slice(-30) }, 200, { "cache-control": "public, max-age=300" });
 }
 
 // A picture of the count for the README (GitHub shows images, not scripts). Links to the full page.
@@ -260,6 +270,7 @@ export default {
       });
     if (url.pathname === "/v1/ping" && request.method === "POST") return ping(request, env);
     if (url.pathname === "/v1/data.json" && request.method === "GET") return data(env);
+    if (url.pathname === "/v1/map.json" && request.method === "GET") return json(MAP.map(([c, d]) => [c, d]), 200, { "cache-control": "public, max-age=86400" });
     if (url.pathname === "/v1/card.svg" && request.method === "GET") return card(env);
     return json({ ok: false }, 404);
   },

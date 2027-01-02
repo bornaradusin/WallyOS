@@ -5,215 +5,79 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WallyOS robot count</title>
 <style>
-  :root {
-    --bg: #14110b; --panel: #1f1a10; --line: #3a301c; --text: #f3ead7; --muted: #b8a888;
-    --gold: #f2b233; --gold-dark: #8a5a10; --map-empty: #2a2416;
-  }
+  :root { --bg: #14110b; --line: #3a301c; --text: #f3ead7; --muted: #b8a888; --gold: #f2b233; --map-empty: #2a2416; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 20px 16px 48px; }
   header { text-align: center; }
-  header img { max-width: 860px; width: 100%; height: auto; }
-  h1 { font-size: 26px; margin: 8px 0 4px; color: var(--gold); }
-  h2 { font-size: 17px; margin: 0 0 12px; color: var(--gold); }
-  .sub { color: var(--muted); margin: 0 0 24px; }
-  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
-  .tile, .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
-  .tile .n { font-size: 38px; font-weight: 700; color: var(--text); line-height: 1.1; font-variant-numeric: tabular-nums; }
-  .tile .l { color: var(--muted); font-size: 13px; }
-  .card { margin-bottom: 16px; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
-  th { color: var(--muted); font-weight: 600; font-size: 13px; }
-  td.num, th.num { text-align: right; }
-  #map svg, #chart svg { width: 100%; height: auto; display: block; }
-  .country { stroke: var(--bg); stroke-width: 0.5px; }
-  .country:hover { stroke: var(--text); stroke-width: 1px; }
-  .legend { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; margin-top: 8px; }
-  .legend .ramp { width: 140px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, #96691d, var(--gold)); }
-  .axis text { fill: var(--muted); font-size: 11px; }
-  .axis path, .axis line { stroke: var(--line); }
-  .grid line { stroke: var(--line); stroke-opacity: 0.6; }
-  .grid path { display: none; }
-  #tip { position: fixed; pointer-events: none; background: #000d; color: var(--text); border: 1px solid var(--line);
-         border-radius: 6px; padding: 6px 8px; font-size: 13px; display: none; z-index: 10; }
-  .note { color: var(--muted); font-size: 13px; }
-  .empty { color: var(--muted); padding: 12px 0; }
+  header img { width: 100%; max-width: 620px; height: auto; }
+  h1 { margin: 12px 0 0; font-size: clamp(22px, 4.4vw, 34px); line-height: 1.25; font-weight: 650; text-wrap: balance; }
+  h1 b { color: var(--gold); font-size: 1.5em; font-variant-numeric: tabular-nums; }
+  #map { margin-top: 24px; }
+  svg { width: 100%; height: auto; display: block; }
+  .names { text-align: center; max-width: 720px; margin: 14px auto 0; text-wrap: balance; }
+  .grow { max-width: 720px; margin: 40px auto 0; }
+  .grow h2 { font-size: 16px; font-weight: 600; margin: 0 0 8px; text-align: center; }
+  footer { border-top: 1px solid var(--line); margin-top: 40px; padding-top: 18px; color: var(--muted); font-size: 14px; }
+  footer p { margin: 0 0 10px; max-width: 70ch; }
   a { color: var(--gold); }
-  @media (max-width: 720px) { .two, .tiles { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <img src="banner-v2.png" alt="WallyOS — A little robot. A lot of personality.">
-    <h1>How many robots run WallyOS?</h1>
-    <p class="sub">Each WallyOS robot is counted once a day. Times are UTC. The first number changes to the new day at 08:30, once every robot that is on has checked in.</p>
+    <img src="banner-v2.png" alt="WallyOS: A little robot. A lot of personality.">
+    <h1 id="big">&nbsp;</h1>
   </header>
-
-  <section class="tiles" aria-label="Totals">
-    <div class="tile"><div class="n" id="t-today">–</div><div class="l">robots running WallyOS</div></div>
-    <div class="tile"><div class="n" id="t-sofar">–</div><div class="l">robots checked in so far</div></div>
-    <div class="tile"><div class="n" id="t-yesterday">–</div><div class="l">robots yesterday</div></div>
-    <div class="tile"><div class="n" id="t-countries">–</div><div class="l">countries</div></div>
-  </section>
-
-  <section class="card">
-    <h2>Where they are</h2>
-    <div id="map" role="img" aria-label="World map shaded by robots per country"></div>
-    <div class="legend"><span>fewer</span><span class="ramp"></span><span id="map-day">more robots today</span></div>
-  </section>
-
-  <section class="card">
-    <h2>Robots per day <small style="color:var(--muted);font-weight:400">(last 30 days)</small></h2>
-    <div id="chart" role="img" aria-label="Bar chart of robots per day"></div>
-  </section>
-
-  <section class="two">
-    <div class="card"><h2>By country</h2><div id="countries"></div></div>
-    <div class="card"><h2>By version</h2><div id="versions"></div></div>
-  </section>
-
-  <section class="card">
-    <h2>How it works</h2>
-    <p>Up to three times a day, a robot running WallyOS sends one small message. It holds only:</p>
-    <ul>
-      <li>the WallyOS version, for example 1.3.9</li>
-      <li>a country guessed from its time zone, used only if Cloudflare can't look up the country of its internet connection</li>
-      <li>a code that changes every day, so a robot is counted once a day</li>
-    </ul>
-    <p>The robot's name, serial number and IP address are not stored. The codes are made from the serial number,
-      the date and, from WallyOS 1.4.0, a random secret that never leaves the robot, so they can't be traced back to him or linked from one day to the next. Codes and salted hashes of addresses, which stop fake counts, are deleted within about two days. For the
-      history chart, we keep how many robots there were each day, per country and version, for one year.</p>
-    <p class="note">WallyOS on <a href="https://github.com/bornaradusin/WallyOS">GitHub</a>. Come and say hello on <a href="https://discord.gg/z4WhFkU2ms">Discord</a>. The idea for this
-      page comes from gdh's 1.6-claude robot count.</p>
-  </section>
+  <div id="map"></div>
+  <p class="names" id="names"></p>
+  <div class="grow">
+    <h2>Robots per day</h2>
+    <div id="bars"></div>
+  </div>
+  <footer>
+    <p>Come and say hello on <a href="https://discord.gg/z4WhFkU2ms">Discord</a>, or find WallyOS on <a href="https://github.com/bornaradusin/WallyOS">GitHub</a>.</p>
+    <p>This is the last full day (UTC). Each robot is counted once a day. It sends its WallyOS version, a country guessed from its time zone (only used if the country of its connection can't be looked up) and a code that changes every day. Names, serial numbers and IP addresses are not stored, and a robot can't be followed from one day to the next. The codes, and scrambled forms of addresses that stop fake counts, are deleted within about two days. The number of robots per day, country and version is kept for a year. <a href="https://github.com/bornaradusin/WallyOS/wiki#robot-count">More about the count</a></p>
+    <p>The idea for this page comes from gdh's 1.6-claude robot count.</p>
+  </footer>
 </main>
-<div id="tip" role="tooltip"></div>
-
-<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
 <script>
-const DATA_URL = "https://wallyos-count.pc5-results.workers.dev/v1/data.json";
-const ATLAS_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
-const CODES_URL = "https://cdn.jsdelivr.net/npm/i18n-iso-countries@7/codes.json";   // [alpha2, alpha3, numeric]
-
-const tip = document.getElementById("tip");
-function showTip(e, html) {
-  tip.innerHTML = html; tip.style.display = "block";
-  const x = Math.min(e.clientX + 12, window.innerWidth - tip.offsetWidth - 8);
-  tip.style.left = x + "px"; tip.style.top = (e.clientY + 12) + "px";
+const day = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const COLOURS = ["#96691d", "#c48e28", "#f2b233"];   // 1-2 robots, 3-9, 10 or more
+function draw(data) {
+  const n = data.robots, c = data.countries.length;
+  document.getElementById("big").innerHTML = `<b>${n}</b> robot${n === 1 ? "" : "s"} in <b>${c}</b> countr${c === 1 ? "y" : "ies"} run${n === 1 ? "s" : ""} WallyOS`;
+  document.getElementById("names").textContent = data.countries.map((x) => x.name.replace(/ /g, "\u00a0")).join(" · ");
+  const shown = data.days;
+  // one bar a day for the last 30 days at most; every day's number shows on hover, and as text while there is room
+  const phone = innerWidth < 600, W = phone ? 400 : 720, H = 190, base = H - 24;
+  const top = Math.max(1, ...shown.map((d) => d.total)), step = W / shown.length, bw = Math.min(44, step * 0.7);
+  const every = Math.ceil(shown.length / (phone ? 7 : 15));
+  const short = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  document.getElementById("bars").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Robots per day">` + shown.map((d, i) => {
+    const x = i * step + step / 2, h = Math.max(2, d.total / top * (base - 24)), label = (shown.length - 1 - i) % every === 0;
+    return `<g><title>${day(d.date)}: ${d.total}</title><rect x="${x - step / 2}" y="0" width="${step}" height="${H}" fill="transparent"/>` +
+      `<rect x="${x - bw / 2}" y="${base - h}" width="${bw}" height="${h}" rx="3" fill="#f2b233"/>` +
+      (label || shown.length <= 15 ? `<text x="${x}" y="${base - h - 7}" text-anchor="middle" font-size="13" fill="#f3ead7">${d.total}</text>` : "") +
+      (label ? `<text x="${x}" y="${H - 6}" text-anchor="middle" font-size="11.5" fill="#b8a888">${short(d.date)}</text>` : "") + "</g>";
+  }).join("") + "</svg>";
 }
-function hideTip() { tip.style.display = "none"; }
-
-const regionNames = (typeof Intl !== "undefined" && Intl.DisplayNames) ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
-function countryName(code, info) {
-  if (code === "??") return "Unknown";
-  if (info && info[code] && info[code].name) return info[code].name;
-  try { return regionNames ? regionNames.of(code) : code; } catch (_) { return code; }
+function drawMap(map, countries) {
+  const by = new Map(countries.map((x) => [x.code, x]));
+  document.getElementById("map").innerHTML = `<svg viewBox="0 0 560 270" role="img" aria-label="World map of the countries with WallyOS robots">` +
+    map.map(([code, d]) => {
+      const x = by.get(code);
+      return `<path d="${d}" fill="${x ? COLOURS[x.step] : "var(--map-empty)"}" stroke="var(--bg)" stroke-width=".4">${x ? `<title>${esc(x.name)}</title>` : ""}</path>`;
+    }).join("") + "</svg>";
 }
-const fmt = d3.format(",");
-
-function table(el, rows, head) {
-  if (!rows.length) { el.innerHTML = '<div class="empty">No robots counted yet.</div>'; return; }
-  el.innerHTML = "<table><thead><tr><th>" + head + '</th><th class="num">Today</th><th class="num">Yesterday</th></tr></thead><tbody>' +
-    rows.map(r => "<tr><td>" + r.name + '</td><td class="num">' + fmt(r.today) + '</td><td class="num">' + fmt(r.yesterday) + "</td></tr>").join("") +
-    "</tbody></table>";
-}
-function merge(a, b) {
-  const keys = new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
-  return [...keys].map(k => ({ key: k, today: (a || {})[k] || 0, yesterday: (b || {})[k] || 0 }))
-                  .sort((x, y) => (y.today + y.yesterday) - (x.today + x.yesterday) || x.key.localeCompare(y.key));
-}
-
-function drawChart(days, todayDate) {
-  const el = document.getElementById("chart");
-  if (!days || !days.length) { el.innerHTML = '<div class="empty">No days counted yet.</div>'; return; }
-  // always the last 30 days, with the days nobody was counted as zero
-  const have = new Map(days.map(d => [d.date, d.total]));
-  const last = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00Z");
-  days = [];
-  for (let i = 29; i >= 0; i--) {
-    const d = new Date(last - i * 86400000).toISOString().slice(0, 10);
-    days.push({ date: d, total: have.get(d) || 0 });
-  }
-  const W = 1000, H = 260, m = { t: 10, r: 10, b: 28, l: 40 };
-  const svg = d3.select(el).append("svg").attr("viewBox", `0 0 ${W} ${H}`);
-  const x = d3.scaleBand().domain(days.map(d => d.date)).range([m.l, W - m.r]).padding(0.25);
-  const top = Math.max(1, d3.max(days, d => d.total));
-  const y = d3.scaleLinear().domain([0, top]).nice().range([H - m.b, m.t]);
-  const yTicks = y.ticks(Math.min(4, top)).filter(Number.isInteger);   // whole robots only
-  svg.append("g").attr("class", "grid").attr("transform", `translate(${m.l},0)`)
-     .call(d3.axisLeft(y).tickValues(yTicks).tickSize(-(W - m.l - m.r)).tickFormat(""));
-  svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(yTicks).tickFormat(d3.format("d")));
-  const every = Math.ceil(days.length / 10);
-  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`)
-     .call(d3.axisBottom(x).tickValues(days.filter((d, i) => i % every === 0).map(d => d.date)).tickFormat(d => d.slice(5)));
-  const bw = Math.min(28, x.bandwidth());
-  const g = svg.append("g");
-  g.selectAll("path.bar").data(days).join("path").attr("class", "bar").attr("fill", "var(--gold)")
-    .attr("fill-opacity", d => d.date === todayDate ? 0.4 : 1)   // today isn't over yet
-    .attr("d", d => {
-      const x0 = x(d.date) + (x.bandwidth() - bw) / 2, y0 = y(d.total), h = (H - m.b) - y0, r = Math.min(4, h, bw / 2);
-      return h <= 0 ? "" : `M${x0},${H - m.b}V${y0 + r}Q${x0},${y0} ${x0 + r},${y0}H${x0 + bw - r}Q${x0 + bw},${y0} ${x0 + bw},${y0 + r}V${H - m.b}Z`;
-    });
-  // hover targets the full column, bigger than the bar
-  g.selectAll("rect.hit").data(days).join("rect").attr("class", "hit").attr("fill", "transparent")
-    .attr("x", d => x(d.date)).attr("width", x.bandwidth()).attr("y", m.t).attr("height", H - m.b - m.t)
-    .on("mousemove", (e, d) => showTip(e, `<b>${d.date}</b><br>${fmt(d.total)} robot${d.total === 1 ? "" : "s"}${d.date === todayDate ? " so far" : ""}`))
-    .on("mouseleave", hideTip);
-}
-
-async function drawMap(counts, info, dayWord) {
-  const el = document.getElementById("map");
-  try {
-    const [atlas, codes] = await Promise.all([fetch(ATLAS_URL).then(r => r.json()), fetch(CODES_URL).then(r => r.json())]);
-    const numToA2 = {};
-    for (const c of codes) numToA2[String(c[2]).padStart(3, "0")] = c[0];
-    const land = topojson.feature(atlas, atlas.objects.countries).features.filter(f => f.id !== "010");   // no Antarctica
-    const W = 1000, H = 480;
-    const proj = d3.geoNaturalEarth1().fitSize([W, H], { type: "FeatureCollection", features: land });
-    const path = d3.geoPath(proj);
-    // the same colours as the README card (worker wallyos-count, card.svg)
-    const max = Math.max(1, ...Object.values(counts));
-    const ramp = d3.interpolateRgb("#96691d", "#f2b233"), color = n => ramp(max === 1 ? 1 : (n - 1) / (max - 1));
-    const svg = d3.select(el).append("svg").attr("viewBox", `0 0 ${W} ${H}`);
-    svg.selectAll("path").data(land).join("path").attr("class", "country").attr("d", path)
-      .attr("fill", f => { const n = counts[numToA2[f.id]] || 0; return n ? color(n) : "var(--map-empty)"; })
-      .on("mousemove", (e, f) => {
-        const a2 = numToA2[f.id], n = counts[a2] || 0;
-        showTip(e, `<b>${countryName(a2, info) || f.properties.name}</b><br>${fmt(n)} robot${n === 1 ? "" : "s"} ${dayWord}`);
-      })
-      .on("mouseleave", hideTip);
-  } catch (_) {
-    el.innerHTML = '<div class="empty">The map couldn\'t load. The tables below have the same numbers.</div>';
-  }
-}
-
-(async function () {
-  let data;
-  try {
-    data = await fetch(DATA_URL, { cache: "no-store" }).then(r => { if (!r.ok) throw 0; return r.json(); });
-  } catch (_) {
-    data = { today: { total: 0, countries: {}, versions: {} }, yesterday: { total: 0, countries: {}, versions: {} }, days: [], countryInfo: {} };
-    document.querySelector(".sub").textContent = "The count couldn't be loaded just now. Try again in a minute.";
-  }
-  const today = data.today || {}, yest = data.yesterday || {}, info = data.countryInfo || {};
-  const both = merge(today.countries, yest.countries);
-  document.getElementById("t-today").textContent = fmt(data.running ?? today.total ?? 0);   // yesterday's until 08:30 UTC
-  document.getElementById("t-sofar").textContent = fmt(today.total || 0);
-  document.getElementById("t-yesterday").textContent = fmt(yest.total || 0);
-  document.getElementById("t-countries").textContent = fmt(data.countries ?? both.filter(r => r.key !== "??").length);
-  table(document.getElementById("countries"), both.map(r => ({ ...r, name: countryName(r.key, info) })), "Country");
-  table(document.getElementById("versions"), merge(today.versions, yest.versions).map(r => ({ ...r, name: r.key }))
-    .sort((x, y) => y.key.localeCompare(x.key, "en", { numeric: true })), "Version");
-  drawChart(data.days || [], new Date().toISOString().slice(0, 10));
-  // the map shows the same day as "robots running WallyOS"
-  const dayWord = data.shown === "yesterday" ? "yesterday" : "today";
-  document.getElementById("map-day").textContent = "more robots " + dayWord;
-  drawMap((data.shown === "yesterday" ? yest.countries : today.countries) || {}, info, dayWord);
-})();
+const get = (path) => fetch(path).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+get("/v1/data.json").then((data) => {
+  draw(data);
+  return get("/v1/map.json").then((map) => drawMap(map, data.countries));
+}).catch(() => {
+  if (!document.getElementById("names").textContent) document.getElementById("big").textContent = "The count couldn't be loaded just now. Try again in a minute.";
+});
 </script>
 </body>
 </html>

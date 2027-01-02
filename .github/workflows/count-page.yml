@@ -1,21 +1,17 @@
 name: Count page
 
-# Publishes site/ to GitHub Pages: the robot count page (bornaradusin.github.io/WallyOS/count) and the
-# setup page (bornaradusin.github.io/WallyOS/setup). Nothing here touches releases or updates.
+# One last publish to GitHub Pages: the old addresses (bornaradusin.github.io/WallyOS/count and /setup) now send people
+# to the pages on Cloudflare (services/wallyos-count).
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'docs/wallyos-banner-dark.png', '.github/workflows/count-page.yml']
+    paths: ['.github/workflows/count-page.yml']
   workflow_dispatch:
 
 permissions:
   contents: read
   pages: write
   id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
   deploy:
@@ -24,12 +20,21 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
       - run: |
-          cp docs/wallyos-banner-dark.png site/count/banner-v2.png
-          cp docs/wallyos-banner-dark.png site/setup/banner-v2.png
+          B=https://wallyos-count.pc5-results.workers.dev
+          page() { mkdir -p "out/$1"; cat > "out/$1/index.html" <<HTML
+          <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>WallyOS</title>
+          <meta http-equiv="refresh" content="0; url=$2">
+          <script>location.replace("$2" + location.search + location.hash)</script></head>
+          <body><a href="$2">$2</a></body></html>
+          HTML
+          }
+          page . https://github.com/bornaradusin/WallyOS
+          page count "$B/count/"
+          page setup "$B/setup/"
+          cat out/setup/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: out
       - id: deploy
         uses: actions/deploy-pages@v4

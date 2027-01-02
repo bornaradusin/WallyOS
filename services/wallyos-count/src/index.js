@@ -15,7 +15,7 @@ const LATE_MINUTES = 2;          // just after midnight: a code already counted 
 const KEEP_DAYS = 365;         // daily totals, for the history chart
 
 import { MAP, MAP_W } from "./map.js";
-import { everyFiveMinutes, weeklySummary } from "./discord.js";
+import { everyFiveMinutes } from "./discord.js";
 
 const COUNTRY = new Intl.DisplayNames(["en"], { type: "region" });
 
@@ -243,11 +243,9 @@ async function card(env) {
   });
 }
 
-// Discord posts (src/discord.js): new releases every five minutes (and the hourly start of the status picture
-// workflow on GitHub), the summary on Mondays.
-// These must be the same texts as the crons in wrangler.toml.
+// Discord posts (src/discord.js): new releases every five minutes.
+// This must be the same text as the cron in wrangler.toml.
 const STATUS_CRON = "*/5 * * * *";
-const WEEKLY_CRON = "41 9 * * 1";
 
 export default {
   async fetch(request, env) {
@@ -266,11 +264,10 @@ export default {
     return json({ ok: false }, 404);
   },
 
-  // Every five minutes: Discord releases (hourly: the status picture). Monday morning: the Discord summary. Each night: the per-day robot codes
+  // Every five minutes: Discord releases. Each night: the per-day robot codes
   // and address hashes are deleted after two days, and the daily totals after KEEP_DAYS.
   async scheduled(event, env) {
     if (event.cron === STATUS_CRON) return everyFiveMinutes(event, env);
-    if (event.cron === WEEKLY_CRON) return weeklySummary(env);
     const keep = dayBefore(today(), 1);
     await env.DB.batch([
       env.DB.prepare("DELETE FROM seen WHERE day < ?").bind(keep),

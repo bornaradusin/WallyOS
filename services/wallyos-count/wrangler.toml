@@ -1,21 +1,25 @@
 # WallyOS robot count and Discord posts (see src/index.js and src/discord.js). Deploy from this folder with wrangler deploy.
 # Tables: schema.sql (wrangler d1 execute wallyos-count --remote --file schema.sql).
 # Secrets, set once: IP_SALT, a long random text (addresses are only used as salted daily hashes); the Discord webhook
-# addresses DISCORD_WALLYOS, DISCORD_WIREPOD, DISCORD_ANNOUNCEMENTS and DISCORD_STATUS; and GITHUB_TOKEN, a fine-grained
-# GitHub token for the WallyOS repository only, with Actions read and write (starts the status picture workflow, and
-# reads public GitHub data).
+# addresses DISCORD_WALLYOS, DISCORD_WIREPOD and DISCORD_ANNOUNCEMENTS; and GITHUB_TOKEN, a fine-grained GitHub token
+# that only reads public GitHub data.
+# The count page and the setup page (../../site) are served from here too: deploy with ./deploy.sh, which copies them
+# into public/ with the banner, then runs wrangler deploy.
 name = "wallyos-count"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
+
+# /count/ and /setup/ are plain files; everything else (/v1/...) goes to src/index.js
+[assets]
+directory = "./public"
+html_handling = "auto-trailing-slash"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "wallyos-count"
 database_id = "6dc3cd2a-6c2f-4da0-bb0b-6181a7b53dfb"
 
-# Every five minutes: new releases to Discord; at minute 15 it also starts the GitHub status picture workflow
-# (the same text as STATUS_CRON in src/index.js).
-# Monday 09:41 UTC: last week's development summary (WEEKLY_CRON).
+# Every five minutes: new releases to Discord (the same text as STATUS_CRON in src/index.js).
 # Each night: daily robot codes and address hashes older than two days are deleted.
 [triggers]
-crons = ["*/5 * * * *", "41 9 * * 1", "23 3 * * *"]
+crons = ["*/5 * * * *", "23 3 * * *"]

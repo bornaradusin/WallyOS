@@ -154,7 +154,8 @@ async function summary(env) {
   };
 }
 
-// The public page's numbers: the last full day (UTC), so the count doesn't start again every morning. Countries only come
+// The public page's numbers: the last full day (UTC), so the count doesn't start again every morning; today's so far comes
+// apart. Countries only come
 // with a step for the map (0: 1-2 robots, 1: 3-9, 2: 10 or more), never with their number: one robot would stand out.
 async function data(env) {
   const s = await summary(env);
@@ -164,7 +165,7 @@ async function data(env) {
     .filter(([c]) => c !== "??")
     .map(([c, n]) => ({ code: c, name: s.countryInfo[c].name, step: n < 3 ? 0 : n < 10 ? 1 : 2 }))
     .sort((a, b) => a.name.localeCompare(b.name));
-  return json({ robots: last.total, countries, days: days.slice(-30) }, 200, { "cache-control": "public, max-age=300" });
+  return json({ robots: last.total, countries, days: days.slice(-29), today: { date: today(), total: s.today.total } }, 200, { "cache-control": "public, max-age=300" });
 }
 
 // A picture of the count for the README (GitHub shows images, not scripts). Links to the full page.

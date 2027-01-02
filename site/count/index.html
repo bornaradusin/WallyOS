@@ -37,7 +37,7 @@
   </div>
   <footer>
     <p>Come and say hello on <a href="https://discord.gg/z4WhFkU2ms">Discord</a>, or find WallyOS on <a href="https://github.com/bornaradusin/WallyOS">GitHub</a>.</p>
-    <p>This is the last full day (UTC). Each robot is counted once a day. It sends its WallyOS version, a country guessed from its time zone (only used if the country of its connection can't be looked up) and a code that changes every day. Names, serial numbers and IP addresses are not stored, and a robot can't be followed from one day to the next. The codes, and scrambled forms of addresses that stop fake counts, are deleted within about two days. The number of robots per day, country and version is kept for a year. <a href="https://github.com/bornaradusin/WallyOS/wiki#robot-count">More about the count</a></p>
+    <p>The number at the top and the map are the last full day (UTC); the grey bar is today so far. Each robot is counted once a day. It sends its WallyOS version, a country guessed from its time zone (only used if the country of its connection can't be looked up) and a code that changes every day. Names, serial numbers and IP addresses are not stored, and a robot can't be followed from one day to the next. The codes, and scrambled forms of addresses that stop fake counts, are deleted within about two days. The number of robots per day, country and version is kept for a year. <a href="https://github.com/bornaradusin/WallyOS/wiki#robot-count">More about the count</a></p>
     <p>The idea for this page comes from gdh's 1.6-claude robot count.</p>
   </footer>
 </main>
@@ -49,7 +49,7 @@ function draw(data) {
   const n = data.robots, c = data.countries.length;
   document.getElementById("big").innerHTML = `<b>${n}</b> robot${n === 1 ? "" : "s"} in <b>${c}</b> countr${c === 1 ? "y" : "ies"} run${n === 1 ? "s" : ""} WallyOS`;
   document.getElementById("names").textContent = data.countries.map((x) => x.name.replace(/ /g, "\u00a0")).join(" · ");
-  const shown = data.days;
+  const shown = [...data.days, { ...data.today, now: true }];   // today, greyed out: still counting
   // one bar a day for the last 30 days at most; every day's number shows on hover, and as text while there is room
   const phone = innerWidth < 600, W = phone ? 400 : 720, H = 190, base = H - 24;
   const top = Math.max(1, ...shown.map((d) => d.total)), step = W / shown.length, bw = Math.min(44, step * 0.7);
@@ -57,10 +57,10 @@ function draw(data) {
   const short = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
   document.getElementById("bars").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Robots per day">` + shown.map((d, i) => {
     const x = i * step + step / 2, h = Math.max(2, d.total / top * (base - 24)), label = (shown.length - 1 - i) % every === 0;
-    return `<g><title>${day(d.date)}: ${d.total}</title><rect x="${x - step / 2}" y="0" width="${step}" height="${H}" fill="transparent"/>` +
-      `<rect x="${x - bw / 2}" y="${base - h}" width="${bw}" height="${h}" rx="3" fill="#f2b233"/>` +
-      (label || shown.length <= 15 ? `<text x="${x}" y="${base - h - 7}" text-anchor="middle" font-size="13" fill="#f3ead7">${d.total}</text>` : "") +
-      (label ? `<text x="${x}" y="${H - 6}" text-anchor="middle" font-size="11.5" fill="#b8a888">${short(d.date)}</text>` : "") + "</g>";
+    return `<g><title>${d.now ? "Today so far" : day(d.date)}: ${d.total}</title><rect x="${x - step / 2}" y="0" width="${step}" height="${H}" fill="transparent"/>` +
+      `<rect x="${x - bw / 2}" y="${base - h}" width="${bw}" height="${h}" rx="3" fill="${d.now ? "#6b6250" : "#f2b233"}"/>` +
+      (label || shown.length <= 15 ? `<text x="${x}" y="${base - h - 7}" text-anchor="middle" font-size="13" fill="${d.now ? "#b8a888" : "#f3ead7"}">${d.total}</text>` : "") +
+      (label ? `<text x="${x}" y="${H - 6}" text-anchor="middle" font-size="11.5" fill="#b8a888">${d.now ? "So far" : short(d.date)}</text>` : "") + "</g>";
   }).join("") + "</svg>";
 }
 function drawMap(map, countries) {

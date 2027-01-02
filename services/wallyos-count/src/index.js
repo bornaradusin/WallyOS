@@ -10,7 +10,7 @@
 
 const MAX_PER_IP = 100;          // robots one connection can add per day
 const HOLD_MINUTES = 8 * 60 + 30; // "robots running WallyOS" keeps yesterday's number until 08:30 UTC: by then every robot that
-                                  // was on at 00:00 or 08:00 has checked in (each window is the first 15 minutes)
+                                  // is on has checked in (every 8 hours in his own time zone, in the first 15 minutes)
 const LATE_MINUTES = 2;          // just after midnight: a code already counted yesterday is a late retry, not a new robot
 const KEEP_DAYS = 365;         // daily totals, for the history chart
 

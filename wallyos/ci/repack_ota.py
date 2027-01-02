@@ -123,6 +123,15 @@ try:
                                            ("REBOOTER_LATEST:-18000", "REBOOTER_LATEST:-900")))
         edit("/etc/systemd/system/rebooter.timer", swap(("between 1AM and 5AM", "between 00:00 and 00:15"),
                                                         ("*-*-* 01:00:00", "*-*-* 00:00:00")))
+        # his time zone can change while he is on (set in wire-pod), which the timer may not notice: it asks every 15
+        # minutes and the script goes on only between 00:00 and 00:15 his time, also with an update waiting
+        edit("/etc/systemd/system/rebooter.timer", swap(("OnCalendar=*-*-* 00:00:00", "OnCalendar=*-*-* *:00/15:00")))
+        gate = "[ $(now_secs) -lt $LATEST ] || exit 0   # not his midnight\n\n"
+        first = "if ! os_update_pending; then\n  [ ! -e \"$LOCALTIME_FILE\" ]"
+        def add_gate(s):
+            assert s.count(first) == 1, "rebooter: start not found"
+            return s if gate in s else s.replace(first, gate + first)
+        edit("/usr/sbin/rebooter.sh", add_gate)
         # system name: WallyOS instead of the base image's msm-perf (ID stays, in case something reads it)
         osr = os.path.join(mnt, "etc/os-release")
         if os.path.islink(osr):

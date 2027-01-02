@@ -117,7 +117,7 @@ crash_note() {
 # robot count: version, country (the server uses its own lookup of the connection; the time zone is only a fallback) and a
 # code that changes every day. The code is made from his serial number, the date and a random secret that stays on the robot:
 # without the secret nobody can find the serial number by trying them all. Three times a day, at a random time in the first
-# 15 minutes after 00:00, 08:00 and 16:00 (UTC), or as soon as he is on if he was off then; if it fails, again every hour
+# 15 minutes after 00:00, 08:00 and 16:00 in his own time zone, or as soon as he is on if he was off then; if it fails, again every hour
 # until it gets through. The server counts each robot once a day and keeps his newest version, so a robot that updated
 # overnight shows the new version the same day (except on the day he gets his secret, see count_secret).
 country() {
@@ -137,9 +137,9 @@ count_secret() {
 }
 robot_count() {
   [ "$(date -u +%Y)" -ge 2026 ] || return            # the clock isn't set yet
-  today=$(date -u +%Y-%m-%d)
-  now=$(( $(date -u +%s) % 86400 ))
-  slot="$today/$(( now / 28800 ))"                    # 0: from 00:00, 1: from 08:00, 2: from 16:00
+  today=$(date -u +%Y-%m-%d)                         # the code's day is the server's, so he isn't counted twice in one
+  now=$(date +%T | awk -F: '{ print $1 * 3600 + $2 * 60 + $3 }')    # his own time of day
+  slot="$(date +%Y-%m-%d)/$(( now / 28800 ))"         # 0: from 00:00, 1: from 08:00, 2: from 16:00
   set -- $(cat "$S/count" 2> /dev/null)              # slot due_seconds tries done
   count_secret "$today" "$1" "$4" || return
   [ "$(cat "$S/count-skip" 2> /dev/null)" = "$today" ] && return

@@ -49,7 +49,7 @@ function draw(data) {
   const n = data.robots, c = data.countries.length;
   document.getElementById("big").innerHTML = `<b>${n}</b> robot${n === 1 ? "" : "s"} in <b>${c}</b> countr${c === 1 ? "y" : "ies"} run${n === 1 ? "s" : ""} WallyOS`;
   document.getElementById("names").textContent = data.countries.map((x) => x.name.replace(/ /g, "\u00a0")).join(" · ");
-  const shown = [...data.days, { ...data.today, now: true }];   // today, greyed out: still counting
+  const shown = [...data.days, { ...data.today, now: true }];   // today, darker: still counting
   // one bar a day for the last 30 days at most; every day's number shows on hover, and as text while there is room
   const phone = innerWidth < 600, W = phone ? 400 : 720, H = 190, base = H - 24;
   const top = Math.max(1, ...shown.map((d) => d.total)), step = W / shown.length, bw = Math.min(44, step * 0.7);
@@ -58,7 +58,7 @@ function draw(data) {
   document.getElementById("bars").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Robots per day">` + shown.map((d, i) => {
     const x = i * step + step / 2, h = Math.max(2, d.total / top * (base - 24)), label = (shown.length - 1 - i) % every === 0;
     return `<g><title>${d.now ? "Today so far" : day(d.date)}: ${d.total}</title><rect x="${x - step / 2}" y="0" width="${step}" height="${H}" fill="transparent"/>` +
-      `<rect x="${x - bw / 2}" y="${base - h}" width="${bw}" height="${h}" rx="3" fill="${d.now ? "#6b6250" : "#f2b233"}"/>` +
+      `<rect x="${x - bw / 2}" y="${base - h}" width="${bw}" height="${h}" rx="3" fill="${d.now ? "#8f691e" : "#f2b233"}"/>` +
       (label || shown.length <= 15 ? `<text x="${x}" y="${base - h - 7}" text-anchor="middle" font-size="13" fill="${d.now ? "#b8a888" : "#f3ead7"}">${d.total}</text>` : "") +
       (label ? `<text x="${x}" y="${H - 6}" text-anchor="middle" font-size="11.5" fill="#b8a888">${d.now ? "So far" : short(d.date)}</text>` : "") + "</g>";
   }).join("") + "</svg>";

@@ -5,7 +5,7 @@
 
 Custom firmware for the Anki / Digital Dream Labs **Vector** robot. It turns him into a playful little companion with his own behaviours, moods, games and sounds, and he still listens and answers questions.
 
-[**Set up a robot**](https://bornaradusin.github.io/WallyOS/setup/) · [**Wiki**](https://github.com/bornaradusin/WallyOS/wiki) · [**Voice commands**](https://github.com/bornaradusin/WallyOS/wiki/Voice-commands) · [**Releases**](https://github.com/bornaradusin/WallyOS/releases) · [**Discord**](https://discord.gg/z4WhFkU2ms) · [**Log a bug**](https://github.com/bornaradusin/WallyOS/issues/new?template=bug-report.yml)
+[**Set up a robot**](https://wallyos-count.pc5-results.workers.dev/setup/) · [**Wiki**](https://github.com/bornaradusin/WallyOS/wiki) · [**Voice commands**](https://github.com/bornaradusin/WallyOS/wiki/Voice-commands) · [**Releases**](https://github.com/bornaradusin/WallyOS/releases) · [**Discord**](https://discord.gg/z4WhFkU2ms) · [**Log a bug**](https://github.com/bornaradusin/WallyOS/issues/new?template=bug-report.yml)
 
 <p align="right">
   <a href="https://www.buymeacoffee.com/bornaradusin">
@@ -25,14 +25,14 @@ Custom firmware for the Anki / Digital Dream Labs **Vector** robot. It turns him
 ## Get started
 
 1. [Install wire-pod](https://github.com/bornaradusin/wire-pod/wiki/Install), the free server he talks to.
-2. Open the [setup page](https://bornaradusin.github.io/WallyOS/setup/) in Chrome or Edge and follow the steps. It works with **any Vector** and takes about 20 minutes.
+2. Open the [setup page](https://wallyos-count.pc5-results.workers.dev/setup/) in Chrome or Edge and follow the steps. It works with **any Vector** and takes about 20 minutes.
 3. Say "Hey Wally".
 
 [What you need, and other ways to install](https://github.com/bornaradusin/WallyOS/wiki/Install) · [Build it yourself](https://github.com/bornaradusin/WallyOS/wiki/For-developers)
 
 ## Community
 
-[![WallyOS robot count](https://wallyos-count.pc5-results.workers.dev/v1/card.svg)](https://bornaradusin.github.io/WallyOS/count/)
+[![WallyOS robot count](https://wallyos-count.pc5-results.workers.dev/v1/card.svg)](https://wallyos-count.pc5-results.workers.dev/count/)
 
 Questions, ideas or a robot to show off? [**Join our Discord**](https://discord.gg/z4WhFkU2ms).
 
